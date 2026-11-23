@@ -430,8 +430,6 @@ public final class FormScreen {
         StackPane formOrQuiz = new StackPane(fields, quiz.node());
         formOrQuiz.setAlignment(Pos.TOP_LEFT);
 
-        Region push = new Region(); // pushes the footer to the bottom of the panel
-        VBox.setVgrow(push, Priority.ALWAYS);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         Hyperlink aboutLink = new Hyperlink("About");
@@ -450,7 +448,14 @@ public final class FormScreen {
         VBox noteBox = new VBox(LABEL_GAP, noteTitle, note);
         noteBox.setStyle(Styles.TINT_BOX);
 
-        VBox panel = new VBox(SECTION_GAP, brandRow, intro, formOrQuiz, push, new VBox(LABEL_GAP * 2, controls, noteBox));
+        // the form and its footer stay together, centered in the space under the wordmark, so a tall
+        // window leaves even margins instead of one empty gap above the footer
+        VBox block = new VBox(SECTION_GAP, intro, formOrQuiz, new VBox(LABEL_GAP * 2, controls, noteBox));
+        Region above = new Region();
+        Region below = new Region();
+        VBox.setVgrow(above, Priority.ALWAYS);
+        VBox.setVgrow(below, Priority.ALWAYS);
+        VBox panel = new VBox(SECTION_GAP, brandRow, above, block, below);
         panel.setPadding(FORM_PADDING); // no fixed min width: the panel never gets narrower than its headline
         return panel;
     }
