@@ -288,6 +288,10 @@ classDiagram
         +String ICON_LOCK$
         +String ICON_INFO$
         +String ICON_KEY$
+        +String ICON_DOLLAR$
+        +String ICON_WALLET$
+        +String ICON_LINE$
+        +String ICON_BARS$
         +String SMALL_BUTTON$
         +String SMALL_BUTTON_HOVER$
         +Duration TIP_DELAY$
@@ -296,6 +300,7 @@ classDiagram
         +shadowed(Region panel, double radius, String shadow)$ StackPane
         +wordmark()$ HBox
         +icon(String path)$ SVGPath
+        +sectionTitle(Label title, String path)$ HBox
         +iconButton(String path, String name)$ Button
         +setIcon(Button button, String path)$
         +setName(Button button, String name)$
