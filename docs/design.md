@@ -222,11 +222,6 @@ classDiagram
         +images()$ List~Image~
         +mark()$ HBox
     }
-    class DotField {
-        -double[] offsetX
-        -double[] offsetY
-        ~node() Canvas
-    }
     class StarField {
         <<utility>>
         +build()$ Pane
@@ -473,7 +468,6 @@ classDiagram
     RiskQuizPanel ..> RiskQuiz
     StockApp *-- VisitStore
     StockApp ..> AppIcon : window icon
-    Backdrop *-- DotField
     Styles ..> AppIcon : wordmark
     VisitStore ..> Visit : saves and loads
     FormScreen ..> StarField

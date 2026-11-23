@@ -115,9 +115,6 @@ public final class Backdrop {
             backdrop.getChildren().add(group);
         }
 
-        // a fine dot grid gives the page one shared structure; its dots part around the mouse
-        backdrop.getChildren().add(new DotField(backdrop).node());
-
 
         Region vignette = new Region();
         vignette.setStyle(VIGNETTE_STYLE);

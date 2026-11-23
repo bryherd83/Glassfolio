@@ -27,7 +27,7 @@ final class RiskQuizPanel {
     /** The tinted box the quiz question or result sits in; no shadow, so its text stays sharp. */
     private static final String CARD_STYLE = Styles.TINT_BOX + "-fx-padding: 26 28;";
     private static final String QUESTION_STYLE = Styles.SECTION + "-fx-font-size: 21px;";
-    /** Answers are big, tall pills, so the quiz fills the panel the form leaves. */
+    /** Answers are big, tall buttons, so the quiz fills the panel the form leaves. */
     private static final String ANSWER_SIZE = "-fx-alignment: center-left; -fx-font-size: 15px; -fx-padding: 16 24 18 24;";
     private static final String ANSWER_STYLE = Styles.SECONDARY_BUTTON + ANSWER_SIZE;
     private static final String ANSWER_HOVER_STYLE = Styles.SECONDARY_BUTTON_HOVER + ANSWER_SIZE;

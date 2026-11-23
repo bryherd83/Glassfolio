@@ -483,7 +483,7 @@ public final class FormScreen {
     }
 
     /**
-     * Builds the Stability / Growth picker: two choices in one pill-shaped groove.
+     * Builds the Stability / Growth picker: two choices in one rounded groove.
      *
      * @return the picker
      */

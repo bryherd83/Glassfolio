@@ -80,7 +80,7 @@ java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls -cp 
 | Package | What it holds | Classes |
 |---|---|---|
 | `glassfolio` | Starts the app | `Main` |
-| `glassfolio.gui` | Screens, look and sound | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `DotField`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `ParticleChart`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `WhatIfCard`, `MoodGauge`, `YearBarsCard`, `CashCard`, `AboutDialog`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
+| `glassfolio.gui` | Screens, look and sound | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `ParticleChart`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `WhatIfCard`, `MoodGauge`, `YearBarsCard`, `CashCard`, `AboutDialog`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
 | `glassfolio.model` | Rules and market objects | `Strategy`, `Stability`, `Growth`, `Suggestion`, `User`, `Market`, `MarketConditions`, `Stock`, `EconomySnapshot`, `Period`, `LongHistory`, `Recession`, `PastInvestment`, `MarketMood`, `YearlyReturns`, `PickSummary`, `RiskQuiz` |
 | `glassfolio.data` | Loading data from FRED | `MarketDataSource`, `FredClient`, `HistoryCache`, `ApiKeyStore`, `VisitStore` |
 

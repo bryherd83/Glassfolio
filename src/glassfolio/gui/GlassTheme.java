@@ -71,7 +71,7 @@ public final class GlassTheme {
     }
 
     /**
-     * Builds the round button that switches between the light and dark theme. It
+     * Builds the icon button that switches between the light and dark theme. It
      * shows the theme it switches to: a moon in the light theme, a sun in the dark.
      * The listener is weak, so screens that were left can still be garbage collected.
      *
@@ -101,7 +101,7 @@ public final class GlassTheme {
     }
 
     /**
-     * Builds the round button that closes the app. The app opens full screen with no
+     * Builds the icon button that closes the app. The app opens full screen with no
      * window bar, so this is the one exit that needs no keyboard shortcut.
      *
      * @return the button

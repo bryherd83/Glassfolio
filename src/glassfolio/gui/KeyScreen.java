@@ -109,7 +109,7 @@ public final class KeyScreen {
         note.setStyle(Styles.BOX_TEXT);
         note.setWrapText(true);
 
-        // the field and Connect share one pill, so it reads as one step
+        // the field and Connect share one well, so it reads as one step
         keyField.setStyle(Styles.BARE_FIELD);
         HBox.setHgrow(keyField, Priority.ALWAYS);
         HBox keyWell = new HBox(keyField, connectButton);

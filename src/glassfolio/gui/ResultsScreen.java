@@ -12,9 +12,14 @@ import java.util.function.DoubleFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javafx.animation.PauseTransition;
+import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
@@ -109,15 +114,15 @@ public final class ResultsScreen {
             -fx-background-color: -accent; -fx-background-radius: %s;
             -fx-text-fill: -accent-text; -fx-font-size: 14px;
             """.formatted(RANK_SIZE / 2) + Styles.HEADING;
-    // plain grey text, so it can't be mistaken for a rank badge or a "Not suggested" pill
+    // plain grey text, so it can't be mistaken for a rank badge or the "Not suggested" tag
     private static final String PROFILE_CHIP_STYLE = Styles.HEADING + "-fx-font-size: 13px; -fx-text-fill: -text-3;";
     private static final String BACK_STYLE = "-fx-background-color: transparent; -fx-text-fill: -accent; "
             + "-fx-font-size: 13px; -fx-padding: 8 10; -fx-cursor: hand;";
     private static final String MISSED_NAME_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-text-fill: -text;";
-    /** The "Not suggested" title as a small violet pill, so the card has a clear start. */
+    /** The "Not suggested" title as a small violet tag, so the card has a clear start. */
     private static final String MISSED_HEADING_STYLE = Styles.HEADING
             + "-fx-font-size: 13px; -fx-text-fill: -rank-text; -fx-background-color: -rank-bg;"
-            + " -fx-background-radius: 999; -fx-padding: 4 12 4 12;";
+            + " -fx-background-radius: 6; -fx-padding: 4 12 4 12;";
     /** Each left-out index sits in its own soft row, marked by a red edge. */
     private static final String MISSED_ROW_STYLE = "-fx-background-color: -rank-bg;"
             + " -fx-background-radius: 14; -fx-border-color: transparent transparent transparent -down;"
@@ -151,6 +156,8 @@ public final class ResultsScreen {
     private static final String WHY_SHORT = "Why?";
     /** Link text while an explanation is open. */
     private static final String WHY_CLOSE = "Hide";
+    /** Id of the top pick card, which gets keyboard focus when the screen opens. */
+    private static final String TOP_PICK_ID = "top-pick";
 
     /**
      * What every card needs besides its own suggestion.
@@ -164,6 +171,7 @@ public final class ResultsScreen {
 
     private final VBox root;
     private final Region screenRoot;
+    private final ScrollPane scroll;
 
     /**
      * Builds the results screen.
@@ -202,7 +210,7 @@ public final class ResultsScreen {
         content.getChildren().add(chartCard);
         content.getChildren().add(YearBarsCard.build(data.indexes(), data.history()));
         content.setPadding(new Insets(CLIP_ROOM));
-        ScrollPane scroll = new ScrollPane(content);
+        scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -229,6 +237,37 @@ public final class ResultsScreen {
     public void show(Stage stage) {
         stage.getScene().setRoot(screenRoot); // same Scene, so full screen stays on
         Motion.playEntrance(root);
+        focusTopPick(stage.getScene());
+    }
+
+    /**
+     * Moves the scene's first focus to the top pick card. The scene picks its own
+     * first focus (the first button) a moment after a new root swaps in, so this
+     * waits for that pick and redirects it once. A focus change from a control
+     * still on screen is the user's own Tab or click, so it is left alone. With
+     * no pick, focus stays on the first button.
+     *
+     * @param scene the app's scene
+     */
+    private void focusTopPick(Scene scene) {
+        scene.focusOwnerProperty().addListener(new ChangeListener<>() {
+            @Override
+            public void changed(ObservableValue<? extends Node> obs, Node old, Node now) {
+                scene.focusOwnerProperty().removeListener(this);
+                boolean userMoved = old != null && old.getScene() == scene;
+                if (userMoved) {
+                    return;
+                }
+                Platform.runLater(() -> { // a request made while the scene is still setting focus is lost
+                    // looked up now: the scroll pane adds its content to the scene only once its skin exists
+                    Node topPick = screenRoot.lookup("#" + TOP_PICK_ID);
+                    if (topPick != null) {
+                        topPick.requestFocus();
+                        scroll.setVvalue(0); // focusing scrolls the card into view; keep the page at its top
+                    }
+                });
+            }
+        });
     }
 
     /**
@@ -431,6 +470,11 @@ public final class ResultsScreen {
         VBox card = new VBox(CARD_SPACING, head, tiles, why);
         card.setPadding(ROW_PADDING);
         card.setStyle(top ? TOP_CARD_STYLE : CARD_STYLE);
+        if (top) { // keyboard focus starts here, so Back doesn't look like the main action
+            card.setId(TOP_PICK_ID);
+            card.setFocusTraversable(true);
+            card.setAccessibleText("Top pick: " + stock.getName() + ". " + suggestion.reason());
+        }
         return card;
     }
 

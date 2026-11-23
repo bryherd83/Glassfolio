@@ -70,9 +70,9 @@ public final class Styles {
     /** A softly tinted callout box with a thin edge, for text that should stand apart. */
     public static final String TINT_BOX = "-fx-background-color: -rank-bg;"
             + " -fx-background-radius: 16; -fx-border-color: -surface-border; -fx-border-radius: 16; -fx-padding: 10 14 10 14;";
-    /** The wordmark in its own white pill, so the app name reads apart from the page title. */
-    public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 999;"
-            + " -fx-border-color: -edge; -fx-border-radius: 999; -fx-padding: 6 16 6 12;";
+    /** The wordmark in its own white tag, so the app name reads apart from the page title. */
+    public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 10;"
+            + " -fx-border-color: -edge; -fx-border-radius: 10; -fx-padding: 6 16 6 12;";
     /** Small caption over a number: bold, small and grey; callers pass the text in capitals. */
     public static final String CAPS = HEADING + "-fx-font-size: 11px; -fx-text-fill: -text-3;";
     /** A small title for a callout box, in the box's own text color so the accent stays on the main action. */
@@ -96,7 +96,7 @@ public final class Styles {
     public static final String PRIMARY_BUTTON = """
             -fx-background-color: linear-gradient(to right, -accent, -series-2),
                 linear-gradient(to bottom, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%);
-            -fx-background-insets: 0, 1; -fx-background-radius: 999;
+            -fx-background-insets: 0, 1; -fx-background-radius: 999; -fx-border-radius: 999;
             -fx-effect: dropshadow(gaussian, -edge, 18, 0.2, 0, 6);
             -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
@@ -105,26 +105,26 @@ public final class Styles {
     public static final String PRIMARY_BUTTON_HOVER = """
             -fx-background-color: linear-gradient(to right, derive(-accent, 12%), derive(-series-2, 12%)),
                 linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0) 55%);
-            -fx-background-insets: 0, 1; -fx-background-radius: 999;
+            -fx-background-insets: 0, 1; -fx-background-radius: 999; -fx-border-radius: 999;
             -fx-effect: dropshadow(gaussian, -edge, 26, 0.28, 0, 8);
             -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
-    /** Style for less important buttons, like Back: a light outlined pill. */
+    /** Style for less important buttons, like Back: a light outlined button. */
     public static final String SECONDARY_BUTTON = """
             -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999;
+            -fx-background-radius: 10;
             -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
-    /** A pill-shaped well that holds other controls, like a field and its button. */
+    /** A rounded well that holds other controls, like a field and its button. */
     public static final String WELL = """
             -fx-background-color: -field-border, -field-bg; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999; -fx-padding: 4;
+            -fx-background-radius: 14; -fx-padding: 4;
             """;
     /** The same well while the control inside has keyboard focus. */
     public static final String WELL_FOCUSED = """
             -fx-background-color: -accent, -field-bg; -fx-background-insets: 0, 1.5;
-            -fx-background-radius: 999; -fx-padding: 4;
+            -fx-background-radius: 14; -fx-padding: 4;
             """;
     /** A text field that sits inside a well, so it draws no box of its own. */
     public static final String BARE_FIELD = """
@@ -133,13 +133,13 @@ public final class Styles {
     /** A choice in a segmented well that isn't picked. */
     public static final String SEGMENT = """
             -fx-background-color: transparent; -fx-text-fill: -text-2;
-            -fx-background-radius: 999; -fx-padding: 7 18; -fx-cursor: hand;
+            -fx-background-radius: 10; -fx-padding: 7 18; -fx-cursor: hand;
             """;
-    /** The picked choice: a raised accent pill that fades toward the second chart color, with a glow. */
+    /** The picked choice: a raised accent choice that fades toward the second chart color, with a glow. */
     public static final String SEGMENT_SELECTED = """
             -fx-background-color: derive(-accent, -30%), linear-gradient(to right, -accent, -series-2);
             -fx-background-insets: 0, 0 0 2 0; -fx-effect: dropshadow(gaussian, -glow, 14, 0, 0, 4);
-            -fx-background-radius: 999; -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
+            -fx-background-radius: 10; -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 7 18; -fx-cursor: hand;
             """;
     /**
@@ -193,14 +193,14 @@ public final class Styles {
         HBox wordmark = new HBox(WORDMARK_SPACING, mark, name);
         wordmark.setAlignment(Pos.CENTER_LEFT);
         wordmark.setStyle(BRAND_PILL);
-        wordmark.setMaxWidth(Region.USE_PREF_SIZE); // the pill hugs the name instead of filling the row
+        wordmark.setMaxWidth(Region.USE_PREF_SIZE); // the tag hugs the name instead of filling the row
         return wordmark;
     }
 
     /** A secondary button under the mouse: its outline turns the accent color. */
     public static final String SECONDARY_BUTTON_HOVER = """
             -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999;
+            -fx-background-radius: 10;
             -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
     /** A text link: the accent color, a hand cursor, underlined only under the mouse (see the sheet). */
@@ -243,19 +243,19 @@ public final class Styles {
     private static final String ICON_STROKE = "-fx-fill: transparent; -fx-stroke: -text; -fx-stroke-width: 1.7;"
             + " -fx-stroke-line-cap: round; -fx-stroke-line-join: round;";
     private static final double ICON_BUTTON_SIZE = 40;
-    /** A round icon-only button: the same light outline as the secondary buttons. */
+    /** A square icon-only button: the same light outline as the secondary buttons. */
     private static final String ICON_BUTTON = """
             -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999; -fx-padding: 0; -fx-cursor: hand;
+            -fx-background-radius: 10; -fx-padding: 0; -fx-cursor: hand;
             """;
-    /** A round icon button under the mouse: its outline turns the accent color. */
+    /** A square icon button under the mouse: its outline turns the accent color. */
     private static final String ICON_BUTTON_HOVER = """
             -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999; -fx-padding: 0; -fx-cursor: hand;
+            -fx-background-radius: 10; -fx-padding: 0; -fx-cursor: hand;
             """;
 
     /**
-     * Builds a round button that shows only an icon. Its name is the tooltip and
+     * Builds a square button that shows only an icon. Its name is the tooltip and
      * what screen readers say, since there is no visible text.
      *
      * @param path the icon outline, one of the ICON_ constants
@@ -391,7 +391,7 @@ public final class Styles {
             }
             .scroll-bar .increment-arrow, .scroll-bar .decrement-arrow { -fx-shape: " "; -fx-padding: 0; }
             .button, .toggle-button {
-                -fx-border-color: transparent; -fx-border-width: 2; -fx-border-radius: 999;
+                -fx-border-color: transparent; -fx-border-width: 2; -fx-border-radius: 10;
             }
             .button:focused, .toggle-button:focused { -fx-border-color: -accent; }
             .button, .toggle-button, .check-box { -fx-font-family: 'Poppins SemiBold'; }
