@@ -57,7 +57,7 @@ public final class FormScreen {
     private static final Insets FORM_PADDING = new Insets(28, 44, 24, 44);
     private static final double LABEL_GAP = 5;
     private static final double FORM_SPACING = 10;
-    private static final double SECTION_GAP = 18;
+    private static final double SECTION_GAP = 28;
     private static final double BUTTON_ROW_SPACING = 12;
     private static final double SPINNER_SIZE = 24;
     private static final Insets CAPTION_PADDING = new Insets(22, 26, 0, 26);
@@ -78,12 +78,12 @@ public final class FormScreen {
     private static final String HINT_STYLE = Styles.BODY;
     /** One quiet line under the risk picker; a boxed callout made the form feel crowded. */
     private static final String PROFILE_HINT_STYLE = Styles.META;
-    private static final double FIELD_GAP = 20; // room between the form's groups, so each reads as one step
+    private static final double FIELD_GAP = 24; // room between the form's groups, so each reads as one step
     private static final String WELCOME_STYLE = Styles.LABEL;
     private static final DateTimeFormatter VISIT_DATE = DateTimeFormatter.ofPattern("MMM d", Locale.US);
     private static final double PERCENT = 100;
     private static final String PICK_PROMPT = "Stability picks steadier indexes. Growth picks the one that rose most.";
-    private static final String NOTE_STYLE = Styles.BOX_TEXT + "-fx-font-size: 12px;";
+    private static final String NOTE_STYLE = Styles.META; // small print, like the legal line on a sign-in page
     private static final String CAPTION_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-text-fill: -scene-text;";
     private static final String LINK_STYLE = Styles.LINK;
 
@@ -435,27 +435,24 @@ public final class FormScreen {
         Hyperlink aboutLink = new Hyperlink("About");
         aboutLink.setStyle(Styles.QUIET_LINK);
         aboutLink.setOnAction(e -> AboutDialog.show(aboutLink.getScene().getWindow(), theme));
-        HBox controls = new HBox(BRAND_SPACING, changeKeyLink, aboutLink, gap, GlassTheme.buildThemeSwitch(theme),
-                GlassTheme.buildExitButton());
-        controls.setAlignment(Pos.CENTER_LEFT);
-        Label note = new Label(ProfileGuide.NOTE);
+        // a sign-in style footer: small links on the left, the window's controls on the right
+        HBox footer = new HBox(BRAND_SPACING, aboutLink, changeKeyLink, gap,
+                GlassTheme.buildThemeSwitch(theme), GlassTheme.buildExitButton());
+        footer.setAlignment(Pos.CENTER_LEFT);
+        Label note = new Label("Not financial advice. " + ProfileGuide.NOTE);
         note.setStyle(NOTE_STYLE);
         note.setWrapText(true);
         note.setMinHeight(Region.USE_PREF_SIZE);
 
-        Label noteTitle = new Label("Not financial advice");
-        noteTitle.setStyle(Styles.BOX_TITLE);
-        VBox noteBox = new VBox(LABEL_GAP, noteTitle, note);
-        noteBox.setStyle(Styles.TINT_BOX);
 
-        // the form and its footer stay together, centered in the space under the wordmark, so a tall
-        // window leaves even margins instead of one empty gap above the footer
-        VBox block = new VBox(SECTION_GAP, intro, formOrQuiz, new VBox(LABEL_GAP * 2, controls, noteBox));
+        // the wordmark on top, the footer at the foot, and the form centered between them, so the
+        // free space splits evenly instead of pooling in one gap
         Region above = new Region();
         Region below = new Region();
         VBox.setVgrow(above, Priority.ALWAYS);
         VBox.setVgrow(below, Priority.ALWAYS);
-        VBox panel = new VBox(SECTION_GAP, brandRow, above, block, below);
+        VBox panel = new VBox(SECTION_GAP, brandRow, above, new VBox(SECTION_GAP, intro, formOrQuiz), below,
+                new VBox(LABEL_GAP * 2, note, footer));
         panel.setPadding(FORM_PADDING); // no fixed min width: the panel never gets narrower than its headline
         return panel;
     }

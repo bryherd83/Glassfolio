@@ -133,14 +133,14 @@ public final class Styles {
     /** A choice in a segmented well that isn't picked. */
     public static final String SEGMENT = """
             -fx-background-color: transparent; -fx-text-fill: -text-2;
-            -fx-background-radius: 10; -fx-padding: 7 18; -fx-cursor: hand;
+            -fx-background-radius: 10; -fx-padding: 11 18; -fx-cursor: hand;
             """;
     /** The picked choice: a raised accent choice that fades toward the second chart color, with a glow. */
     public static final String SEGMENT_SELECTED = """
             -fx-background-color: derive(-accent, -30%), linear-gradient(to right, -accent, -series-2);
             -fx-background-insets: 0, 0 0 2 0; -fx-effect: dropshadow(gaussian, -glow, 14, 0, 0, 4);
             -fx-background-radius: 10; -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
-            -fx-padding: 7 18; -fx-cursor: hand;
+            -fx-padding: 11 18; -fx-cursor: hand;
             """;
     /**
      * Puts a soft shadow behind a panel without touching the panel itself. JavaFX
@@ -351,7 +351,7 @@ public final class Styles {
                 -fx-background-color: -field-bg; -fx-background-radius: 10;
                 -fx-border-color: -field-border; -fx-border-radius: 10;
                 -fx-text-fill: -text; -fx-prompt-text-fill: -text-3;
-                -fx-highlight-fill: -accent; -fx-highlight-text-fill: -accent-text; -fx-padding: 10 14;
+                -fx-highlight-fill: -accent; -fx-highlight-text-fill: -accent-text; -fx-padding: 14 16;
                 -fx-font-size: 14px;
             }
             .text-field:focused, .combo-box:focused { -fx-border-color: -accent; }
