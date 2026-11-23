@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import javafx.geometry.Bounds;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -13,6 +14,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
 
 /**
@@ -50,18 +53,23 @@ public final class Styles {
     private static final double WORDMARK_SPACING = 10;
     /** Corner radius of the big frame each screen sits in. */
     public static final double FRAME_RADIUS = 30;
-    /** The big rounded frame each screen sits in, so every screen reads as one object. */
-    public static final String FRAME = "-fx-background-color: -surface; -fx-background-radius: " + FRAME_RADIUS
+    /**
+     * The big rounded frame each screen sits in, so every screen reads as one object: a
+     * see-through glass sheet with a light edge and a soft sheen along its top.
+     */
+    public static final String FRAME = "-fx-background-color: -frame, linear-gradient(to bottom, -sheen, transparent 16%);"
+            + " -fx-background-radius: " + FRAME_RADIUS
             + "; -fx-border-color: -glass-border; -fx-border-radius: " + FRAME_RADIUS + "; -fx-border-width: 1;";
     /** The frame's soft shadow, drawn on a plate behind it (see {@link #shadowed}). */
     public static final String FRAME_SHADOW = "dropshadow(gaussian, rgba(15, 23, 42, 0.22), 60, 0, 0, 28)";
+    /** How far past its panel a shadow can reach: FRAME_SHADOW's blur plus its drop. */
+    private static final double SHADOW_REACH = 100;
     /** A tinted callout box with a glowing edge, for text that should stand out. */
     public static final String TINT_BOX = "-fx-background-color: linear-gradient(to right, -tint-1, -tint-2);"
             + " -fx-background-radius: 16; -fx-border-color: -edge; -fx-border-radius: 16; -fx-padding: 10 14 10 14;";
     /** The wordmark in its own white pill, so the app name reads apart from the page title. */
     public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 999;"
-            + " -fx-border-color: -edge; -fx-border-radius: 999; -fx-padding: 6 16 6 12;"
-            + " -fx-effect: dropshadow(gaussian, -glow, 12, 0, 0, 3);";
+            + " -fx-border-color: -edge; -fx-border-radius: 999; -fx-padding: 6 16 6 12;";
     /** Small caption over a number: bold, small and grey; callers pass the text in capitals. */
     public static final String CAPS = HEADING + "-fx-font-size: 11px; -fx-text-fill: -text-3;";
     /** A small accent title for a callout box. */
@@ -72,11 +80,10 @@ public final class Styles {
     public static final String UP = "-up";
     /** Named color for values that went down. */
     public static final String DOWN = "-down";
-    /** Solid surface for content (cards, text, charts). */
+    /** Flat surface for content (cards, text, charts): a thin border and no shadow, so its text stays sharp. */
     public static final String SOLID_CARD = """
             -fx-background-color: -surface; -fx-background-radius: 16;
             -fx-border-color: -surface-border; -fx-border-radius: 16; -fx-border-width: 1;
-            -fx-effect: dropshadow(gaussian, -glow, 20, 0, 0, 6);
             """;
     /**
      * Style for the main action button: a pill in the brand gradient (the same one as
@@ -100,10 +107,10 @@ public final class Styles {
             -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
-    /** Style for less important buttons, like Back: a light outlined pill with a soft shadow. */
+    /** Style for less important buttons, like Back: a light outlined pill. */
     public static final String SECONDARY_BUTTON = """
             -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999; -fx-effect: dropshadow(gaussian, -glow, 10, 0, 0, 3);
+            -fx-background-radius: 999;
             -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
     /** A pill-shaped well that holds other controls, like a field and its button. */
@@ -144,13 +151,30 @@ public final class Styles {
      */
     public static StackPane shadowed(Region panel, double radius, String shadow) {
         Region plate = new Region();
-        // an opaque plate, so it can't show through the panel's slightly see-through surface
         plate.setStyle("-fx-background-color: -bg; -fx-background-radius: " + radius + "; -fx-effect: " + shadow + ";");
         plate.setMouseTransparent(true);
+        // only the shadow outside the panel stays, so the backdrop shows through the see-through panel
+        plate.layoutBoundsProperty().addListener((obs, old, size) -> plate.setClip(outside(size, radius)));
         StackPane stack = new StackPane(plate, panel);
         stack.maxWidthProperty().bind(panel.maxWidthProperty());
         stack.maxHeightProperty().bind(panel.maxHeightProperty());
         return stack;
+    }
+
+    /**
+     * Builds a shape that covers everything around a rounded rectangle but not the rectangle itself.
+     *
+     * @param size   the rounded rectangle's size
+     * @param radius its corner radius
+     * @return the area around it, reaching far enough to keep the whole shadow
+     */
+    private static Shape outside(Bounds size, double radius) {
+        Rectangle around = new Rectangle(-SHADOW_REACH, -SHADOW_REACH,
+                size.getWidth() + 2 * SHADOW_REACH, size.getHeight() + 2 * SHADOW_REACH);
+        Rectangle inside = new Rectangle(size.getWidth(), size.getHeight());
+        inside.setArcWidth(2 * radius); // arcs are diameters
+        inside.setArcHeight(2 * radius);
+        return Shape.subtract(around, inside);
     }
 
     /**
@@ -173,7 +197,7 @@ public final class Styles {
     /** A secondary button under the mouse: its outline turns the accent color. */
     public static final String SECONDARY_BUTTON_HOVER = """
             -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1;
-            -fx-background-radius: 999; -fx-effect: dropshadow(gaussian, -edge, 14, 0, 0, 4);
+            -fx-background-radius: 999;
             -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
     /** A text link: the accent color, a hand cursor, underlined only under the mouse (see the sheet). */

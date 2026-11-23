@@ -28,6 +28,7 @@ public enum Theme {
             -series-1: #7c3aed; -series-2: #ec4899; -series-3: #0d9488;
             -tint-1: rgba(169,139,255,0.22); -tint-2: rgba(255,155,224,0.18);
             -glow: rgba(124,58,237,0.14); -edge: rgba(124,58,237,0.25);
+            -sheen: rgba(255,255,255,0.45); -frame: rgba(255,255,255,0.42);
             """, Color.web("#ffffff"), Color.web("#ffe3f7"), false),
 
     /** Dark teal and navy; lime accent. */
@@ -46,6 +47,7 @@ public enum Theme {
             -series-1: #3b82f6; -series-2: #f59e0b; -series-3: #10b981;
             -tint-1: rgba(20,184,166,0.20); -tint-2: rgba(184,242,61,0.10);
             -glow: rgba(184,242,61,0.18); -edge: rgba(184,242,61,0.35);
+            -sheen: rgba(255,255,255,0.06); -frame: rgba(10,28,30,0.62);
             """, Color.web("#b8f23d"), Color.web("#5eead4"), true);
 
     private final String stylesheet;
