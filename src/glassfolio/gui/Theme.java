@@ -44,7 +44,7 @@ public enum Theme {
             -blob-1: rgba(20,184,166,0.22); -blob-2: rgba(59,130,246,0.18); -blob-3: rgba(184,242,61,0.12);
             -star: #dbe4f5; -vignette: rgba(0,0,0,0.55);
             -scene-top: #0b4d4a; -scene-bottom: #0a1f4d; -scene-text: #d5dcea;
-            -series-1: #3b82f6; -series-2: #f59e0b; -series-3: #10b981;
+            -series-1: #3b82f6; -series-2: #d97706; -series-3: #059669;
             -tint-1: rgba(20,184,166,0.20); -tint-2: rgba(184,242,61,0.10);
             -glow: rgba(184,242,61,0.18); -edge: rgba(184,242,61,0.35);
             -sheen: rgba(255,255,255,0.06); -frame: rgba(10,28,30,0.62);

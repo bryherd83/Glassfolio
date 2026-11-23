@@ -17,6 +17,7 @@ import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -142,10 +143,28 @@ final class YearBarsCard {
                 worst = worst == null || percent < worst.percent() ? one : worst;
             }
             chart.getData().add(bars);
+            addTips(bars); // the bar nodes exist once their series is in the chart
         }
         note.setText(String.format("Best year: %d, %s %s. Worst year: %d, %s %s.",
                 best.year(), best.index(), ResultsScreen.signedPercent(best.percent()),
                 worst.year(), worst.index(), ResultsScreen.signedPercent(worst.percent())));
         card.getChildren().add(1, chart);
+    }
+
+    /**
+     * Gives every bar in a series a tip with its index, year and return, shown
+     * when the mouse rests on it. Screen readers already get the chart's own text
+     * for each bar, which the chart keeps bound.
+     *
+     * @param bars a series that is already in its chart
+     */
+    private static void addTips(XYChart.Series<String, Number> bars) {
+        for (XYChart.Data<String, Number> bar : bars.getData()) {
+            String text = String.format("%s, %s: %s", bars.getName(), bar.getXValue(),
+                    ResultsScreen.signedPercent(bar.getYValue().doubleValue()));
+            Tooltip tip = new Tooltip(text);
+            tip.setShowDelay(Styles.TIP_DELAY);
+            Tooltip.install(bar.getNode(), tip);
+        }
     }
 }

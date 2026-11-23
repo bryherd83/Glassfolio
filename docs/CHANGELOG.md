@@ -56,6 +56,9 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Start screen: the headline always shows in full, the small line in capitals above it is gone, and field labels read "Name", "Budget ($)" and "Risk profile".
 - No dot grid behind the screens. Only the main buttons keep the pill shape; other buttons, fields and tags have softly rounded corners.
 - The results screen starts with keyboard focus on the top pick, so Tab moves on from your best match.
+- "What your money became" draws a bar for each index from the money you put in: right for a gain, left for a loss. Point at a bar for the sentence.
+- "Year by year": point at any bar to see the index, the year and its return.
+- Dark theme chart colors are a little deeper, so all three indexes stay easy to tell apart.
 - Results: each pick's numbers sit in one plain row instead of four small boxes. Theme, Copy summary and Exit are round icon buttons (point at one to see its name).
 
 ### Fixed

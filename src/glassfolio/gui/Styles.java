@@ -376,6 +376,8 @@ public final class Styles {
             .default-color0.chart-bar { -fx-bar-fill: -series-1; -fx-background-radius: 4 4 0 0; }
             .default-color1.chart-bar { -fx-bar-fill: -series-2; -fx-background-radius: 4 4 0 0; }
             .default-color2.chart-bar { -fx-bar-fill: -series-3; -fx-background-radius: 4 4 0 0; }
+            .chart-bar.negative { -fx-background-radius: 0 0 4 4; } /* a loss bar's data end is its bottom */
+            .chart-bar:hover { -fx-opacity: 0.75; -fx-cursor: hand; } /* shows which bar the tip belongs to */
             .chart-legend { -fx-background-color: transparent; }
             .chart-legend-item { -fx-text-fill: -text-2; }
             .axis { -fx-tick-label-fill: -text-3; -fx-tick-label-font-size: 11px; }
