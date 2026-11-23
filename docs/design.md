@@ -308,10 +308,12 @@ classDiagram
     }
     class Motion {
         <<utility>>
+        +String ON_REVEAL$
+        +revealOnScroll(ScrollPane scroll, Node section)$
+        +addHoverEdge(Region card)$
         +playEntrance(Node node)$
         +addHoverPop(Button button)$
         +fadeInStaggered(Node node, int order)$
-        +addHoverLift(Node card)$
         +countUp(Label label, double value, DoubleFunction~String~ format, int order)$
     }
     class MarketStrip {

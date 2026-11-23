@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeSet;
+import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.scene.chart.BarChart;
@@ -31,6 +32,8 @@ final class YearBarsCard {
     private static final double CHART_HEIGHT = 240;
     private static final double BAR_GAP = 2;
     private static final double CATEGORY_GAP = 10;
+    private static final String GROW_KEY = "yearBars.grow";
+    private static final String REVEALED_KEY = "yearBars.revealed";
     private static final String HEADING_STYLE = Styles.SECTION;
     private static final String NOTE_STYLE = Styles.BODY;
     private static final String LOADING_TEXT = "Loading ten years... Each bar will be one calendar year's change.";
@@ -88,6 +91,13 @@ final class YearBarsCard {
             note.setText(FAILED_TEXT);
         });
         StockApp.startInBackground(load);
+        // the data may arrive before or after the card scrolls into view; the bars grow at whichever comes last
+        card.getProperties().put(Motion.ON_REVEAL, (Runnable) () -> {
+            card.getProperties().put(REVEALED_KEY, true);
+            if (card.getProperties().get(GROW_KEY) instanceof Runnable grow) {
+                grow.run();
+            }
+        });
         return card;
     }
 
@@ -136,7 +146,8 @@ final class YearBarsCard {
                 if (percent == null) {
                     continue; // an index that started later has no bar for that year
                 }
-                bars.getData().add(new XYChart.Data<>(String.valueOf(year), percent));
+                // starts at 0 and keeps its return aside, so the bar can grow to it when the card is revealed
+                bars.getData().add(new XYChart.Data<>(String.valueOf(year), 0, percent));
                 YearReturn one = new YearReturn(indexes.get(i).getName(), year, percent);
                 best = best == null || percent > best.percent() ? one : best;
                 worst = worst == null || percent < worst.percent() ? one : worst;
@@ -148,5 +159,13 @@ final class YearBarsCard {
                 worst.year(), worst.index(), ResultsScreen.signedPercent(worst.percent())));
         List<String> names = indexes.stream().map(Stock::getName).toList();
         card.getChildren().add(1, ChartReadout.attachBars(chart, yearAxis, names, returns));
+        Runnable grow = () -> Platform.runLater(() -> { // after the chart's first layout, so the growth shows
+            chart.setAnimated(true);
+            chart.getData().forEach(series -> series.getData().forEach(bar -> bar.setYValue((Double) bar.getExtraValue())));
+        });
+        card.getProperties().put(GROW_KEY, grow);
+        if (Boolean.TRUE.equals(card.getProperties().get(REVEALED_KEY))) {
+            grow.run(); // the card was scrolled to before the data arrived
+        }
     }
 }

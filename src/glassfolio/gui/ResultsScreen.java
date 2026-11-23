@@ -63,6 +63,8 @@ public final class ResultsScreen {
     private static final double CLIP_ROOM = 8; // keeps card borders, and the lifted top card, from being cut off by the scroll pane
     private static final double BAR_SPACING = 12;
     private static final double EXIT_GAP = 20;
+    /** The picks list plays its own entrance; every section after it builds in as it is scrolled to. */
+    private static final int FIRST_REVEALED_SECTION = 1;
     private static final Insets BAR_PADDING = new Insets(22, 24, 18, 24);
     private static final double TILE_SPACING = 2;
     private static final Insets TILE_PADDING = new Insets(12, 18, 12, 18);
@@ -207,6 +209,8 @@ public final class ResultsScreen {
         content.getChildren().add(YearBarsCard.build(data.indexes(), data.history()));
         content.setPadding(new Insets(CLIP_ROOM));
         scroll = new ScrollPane(content);
+        content.getChildren().subList(FIRST_REVEALED_SECTION, content.getChildren().size())
+                .forEach(section -> Motion.revealOnScroll(scroll, section));
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);

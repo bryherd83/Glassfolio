@@ -9,11 +9,15 @@ import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
+import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Region;
 import javafx.util.Duration;
 
@@ -30,6 +34,12 @@ public final class Motion {
     private static final Duration ROW_FADE = Duration.millis(350);
     private static final Duration ROW_STAGGER = Duration.millis(120);
     private static final double ROW_OFFSET = 16;
+    /** A section's node property holding a Runnable to run the moment it is revealed, for its own motion. */
+    public static final String ON_REVEAL = "glassfolio.onReveal";
+    private static final Duration REVEAL = Duration.millis(650);
+    private static final double REVEAL_OFFSET = 28;
+    /** How far into the view a section must come before it reveals, so it isn't wasted on the last pixels. */
+    private static final double REVEAL_MARGIN = 60;
     /** The edge a hovered card gets: the theme glow on both of its border lines. */
     private static final String HOVER_EDGE = "-fx-border-color: -edge, -edge;";
     private static final Duration COUNT = Duration.millis(900);
@@ -96,6 +106,44 @@ public final class Motion {
             String normal = card.getStyle().replace(HOVER_EDGE, "");
             card.setStyle(hover ? normal + HOVER_EDGE : normal);
         });
+    }
+
+    /**
+     * Hides a section until it is scrolled into view, then lets it rise and fade
+     * in once, so a long page builds itself as the user reads down it. If the
+     * section holds a Runnable under {@link #ON_REVEAL}, it runs at that moment.
+     *
+     * @param scroll  the scroll pane the section sits in
+     * @param section the section
+     */
+    public static void revealOnScroll(ScrollPane scroll, Node section) {
+        section.setOpacity(0);
+        section.setTranslateY(REVEAL_OFFSET);
+        InvalidationListener check = new InvalidationListener() {
+            @Override
+            public void invalidated(Observable obs) {
+                Bounds view = scroll.localToScene(scroll.getLayoutBounds());
+                Bounds own = section.localToScene(section.getLayoutBounds());
+                if (view.getHeight() <= 0 || own.getMinY() > view.getMaxY() - REVEAL_MARGIN) {
+                    return; // not on screen yet
+                }
+                scroll.vvalueProperty().removeListener(this);
+                scroll.viewportBoundsProperty().removeListener(this);
+                section.layoutYProperty().removeListener(this);
+                FadeTransition fade = new FadeTransition(REVEAL, section);
+                fade.setToValue(1);
+                TranslateTransition rise = new TranslateTransition(REVEAL, section);
+                rise.setToY(0);
+                rise.setInterpolator(EASE_OUT);
+                new ParallelTransition(fade, rise).play();
+                if (section.getProperties().get(ON_REVEAL) instanceof Runnable onReveal) {
+                    onReveal.run();
+                }
+            }
+        };
+        scroll.vvalueProperty().addListener(check);
+        scroll.viewportBoundsProperty().addListener(check);
+        section.layoutYProperty().addListener(check); // the first layout places sections already in view
     }
 
     /**

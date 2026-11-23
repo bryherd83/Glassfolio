@@ -5,6 +5,11 @@ import glassfolio.model.PastInvestment;
 import glassfolio.model.Stock;
 import java.util.ArrayList;
 import java.util.List;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
+import javafx.beans.property.DoubleProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -15,6 +20,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 
 /**
  * The "What your money became" card on the results screen: a slider picks how
@@ -39,6 +45,7 @@ final class WhatIfCard {
     private static final double MIN_SCALE_PERCENT = 5;
     private static final Insets CARD_PADDING = new Insets(16, 18, 16, 18);
     private static final double PERCENT = 100;
+    private static final Duration GROW_TIME = Duration.millis(900);
     private static final String HEADING_STYLE = Styles.SECTION;
     private static final String WHEN_STYLE = Styles.BODY;
     private static final String NAME_STYLE = Styles.LABEL;
@@ -101,12 +108,14 @@ final class WhatIfCard {
             chart.getChildren().add(layoutRow(row));
         }
 
+        DoubleProperty grow = new SimpleDoubleProperty(1); // how much of each bar is drawn, 0 to 1
         Runnable refresh = () -> {
             int picked = monthsOf(months);
             when.setText(picked == 1 ? "Put in 1 month ago, worth today:"
                     : "Put in " + picked + " months ago, worth today:");
-            showBars(rows, budget, picked);
+            showBars(rows, budget, picked, grow.get());
         };
+        grow.addListener((obs, old, now) -> refresh.run());
         months.valueProperty().addListener((obs, old, now) -> refresh.run());
         for (BarRow row : rows) {
             row.track().widthProperty().addListener((obs, old, now) -> refresh.run()); // bars follow the card's width
@@ -120,6 +129,11 @@ final class WhatIfCard {
         VBox card = new VBox(CARD_SPACING, Styles.sectionTitle(heading, Styles.ICON_DOLLAR), whenRow, months, chart, pastOnly);
         card.setPadding(CARD_PADDING);
         card.setStyle(Styles.SOLID_CARD);
+        // when the card scrolls into view, the bars grow out of the budget line
+        card.getProperties().put(Motion.ON_REVEAL, (Runnable) () -> {
+            grow.set(0);
+            new Timeline(new KeyFrame(GROW_TIME, new KeyValue(grow, 1, Motion.EASE_OUT))).play();
+        });
         return card;
     }
 
@@ -181,8 +195,9 @@ final class WhatIfCard {
      * @param rows   the rows
      * @param budget the money put in
      * @param months how many months ago it was put in
+     * @param grow   how much of each bar to draw, 0 to 1, for the grow-in animation
      */
-    private static void showBars(List<BarRow> rows, double budget, int months) {
+    private static void showBars(List<BarRow> rows, double budget, int months, double grow) {
         double[] percents = new double[rows.size()];
         double scale = MIN_SCALE_PERCENT;
         for (int i = 0; i < rows.size(); i++) {
@@ -210,7 +225,7 @@ final class WhatIfCard {
                 continue;
             }
             double half = row.track().getWidth() / 2;
-            double length = Math.abs(percents[i]) / scale * half;
+            double length = Math.abs(percents[i]) / scale * half * grow;
             boolean gain = percents[i] >= 0;
             row.bar().setVisible(true);
             row.bar().setStyle((gain ? GAIN_BAR_STYLE : LOSS_BAR_STYLE) + row.color() + ";");

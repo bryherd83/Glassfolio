@@ -60,6 +60,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Start screen fits its content: the logo, the form with taller fields, then About and Change API key as small buttons with icons beside the theme and exit buttons. No empty space.
 - About opens inside the app as a solid card over the dimmed screen, so it is easy to read and never shows up on its own. Esc, Close or a click outside shuts it.
 - "How did each year go?": moving over the chart highlights the year and shows every index's return in one box, like the line chart above it. No more flicker.
+- Results build themselves as you scroll: each section rises in the first time it comes into view, the "$1,000" bars grow out of their center line, and the yearly bars grow from zero.
 - Glass cards: every section card is see-through with a soft sheen and a light edge, and each section title has a small icon.
 - Results: Back moved to the far left with an arrow; Exit sits apart on the far right, so it isn't hit by mistake.
 - Cards glow at the edge under the mouse instead of rising, so they no longer flicker.
