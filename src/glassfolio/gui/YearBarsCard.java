@@ -160,6 +160,9 @@ final class YearBarsCard {
      */
     private static void addTips(XYChart.Series<String, Number> bars) {
         for (XYChart.Data<String, Number> bar : bars.getData()) {
+            if (bar.getNode() == null) {
+                continue; // no bar drawn for this value, so nothing to point at
+            }
             String text = String.format("%s, %s: %s", bars.getName(), bar.getXValue(),
                     ResultsScreen.signedPercent(bar.getYValue().doubleValue()));
             Tooltip tip = new Tooltip(text);

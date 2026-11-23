@@ -49,6 +49,7 @@ final class WhatIfCard {
     // rounded only at the bar's data end; the end on the baseline stays square
     private static final String GAIN_BAR_STYLE = "-fx-background-radius: 0 4 4 0; -fx-background-color: ";
     private static final String LOSS_BAR_STYLE = "-fx-background-radius: 4 0 0 4; -fx-background-color: ";
+    private static final String MONEY_FORMAT = "$%,.0f"; // whole dollars with thousands commas
     private static final String NO_DATA = "No data";
     private static final String PAST_ONLY_NOTE = "Past year only. Not a forecast.";
 
@@ -192,7 +193,7 @@ final class WhatIfCard {
             double value = PastInvestment.worth(budget, row.year(), months * PastInvestment.TRADING_DAYS_PER_MONTH);
             percents[i] = budget == 0 ? 0 : (value / budget - 1) * PERCENT;
             scale = Math.max(scale, Math.abs(percents[i]));
-            row.worth().setText(String.format("$%,.0f", value));
+            row.worth().setText(String.format(MONEY_FORMAT, value));
             row.change().setText(ResultsScreen.signedPercent(percents[i]));
             row.change().setStyle(CHANGE_STYLE + (percents[i] >= 0 ? Styles.UP : Styles.DOWN) + ";");
             String tip = String.format("%s: $%,.0f put in %d month%s ago is worth %s today (%s).", row.stock().getName(),
@@ -211,6 +212,7 @@ final class WhatIfCard {
             double half = row.track().getWidth() / 2;
             double length = Math.abs(percents[i]) / scale * half;
             boolean gain = percents[i] >= 0;
+            row.bar().setVisible(true);
             row.bar().setStyle((gain ? GAIN_BAR_STYLE : LOSS_BAR_STYLE) + row.color() + ";");
             row.bar().resizeRelocate(gain ? half : half - length, (TRACK_HEIGHT - BAR_HEIGHT) / 2, length, BAR_HEIGHT);
         }

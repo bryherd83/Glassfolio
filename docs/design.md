@@ -82,6 +82,7 @@ classDiagram
         +show(Stage stage, boolean canGoBack)
         +showBusy(boolean busy)
         +showError(String message)
+        +showConnected(Runnable then)
     }
     class ApiKeyStore {
         -Preferences preferences
@@ -134,6 +135,7 @@ classDiagram
         <<utility>>
         +build(List~Stock~ indexes, HistoryCache history)$ VBox
         -show(VBox card, Label note, List~Stock~ indexes, List~SortedMap~ returns)$
+        -addTips(XYChart.Series bars)$
     }
     class CashCard {
         <<utility>>
@@ -155,7 +157,9 @@ classDiagram
     class WhatIfCard {
         <<utility>>
         +build(List~Stock~ indexes, HistoryCache history, double budget)$ VBox
-        -showWorth(Label worth, Label change, List~Double~ year, double budget, int months)$
+        -newRow(Stock stock, String color, HistoryCache history)$ BarRow
+        -layoutRow(BarRow row)$ HBox
+        -showBars(List~BarRow~ rows, double budget, int months)$
     }
     class Recession {
         <<record>>
@@ -281,11 +285,13 @@ classDiagram
         +String ICON_CLOSE$
         +String ICON_COPY$
         +String ICON_CHECK$
+        +String ICON_LOCK$
         +Duration TIP_DELAY$
         +keepWholeText(Node node)$
         +clickable(Button button, String normal, String hover)$
         +shadowed(Region panel, double radius, String shadow)$ StackPane
         +wordmark()$ HBox
+        +icon(String path)$ SVGPath
         +iconButton(String path, String name)$ Button
         +setIcon(Button button, String path)$
         +setName(Button button, String name)$

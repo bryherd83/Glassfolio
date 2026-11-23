@@ -1,6 +1,7 @@
 package glassfolio.gui;
 
 import glassfolio.data.ApiKeyStore;
+import java.util.Objects;
 import java.util.function.Consumer;
 import javafx.animation.Interpolator;
 import javafx.animation.PauseTransition;
@@ -43,7 +44,7 @@ public final class KeyScreen {
     private static final String CHECK_ON_ACCENT = "-fx-stroke: -accent-text;";
     private static final double PULSE_SCALE = 1.08;
     private static final Duration PULSE_TIME = Duration.millis(140);
-    private static final int PULSE_STEPS = 2; // out and back, once
+    private static final int PULSE_CYCLES = 2; // out and back, once
     /** How long the "Connected" state stays before the form opens: long enough to read, short enough not to wait. */
     private static final Duration CONNECTED_HOLD = Duration.millis(650);
 
@@ -159,6 +160,8 @@ public final class KeyScreen {
         keyField.clear(); // don't leave a key sitting in the field
         connectButton.setText(CONNECT_TEXT); // undo the last "Connected", when the key is changed later
         connectButton.setGraphic(null);
+        connectButton.setMouseTransparent(false);
+        backButton.setDisable(false);
         statusLabel.setText("");
         showBusy(false);
         backButton.setVisible(canGoBack);
@@ -187,9 +190,15 @@ public final class KeyScreen {
      * short pulse and the chime, then the next screen opens.
      *
      * @param then what to show once the confirmation has been seen
+     * @throws NullPointerException if then is null
      */
     public void showConnected(Runnable then) {
+        Objects.requireNonNull(then, "then");
         spinner.setVisible(false);
+        // enabled so it keeps full color, but ignores clicks; Back waits too, so nothing interrupts the hand-off
+        connectButton.setDisable(false);
+        connectButton.setMouseTransparent(true);
+        backButton.setDisable(true);
         statusLabel.setText("");
         SVGPath check = Styles.icon(Styles.ICON_CHECK);
         check.setStyle(check.getStyle() + CHECK_ON_ACCENT);
@@ -199,7 +208,7 @@ public final class KeyScreen {
         pulse.setToX(PULSE_SCALE);
         pulse.setToY(PULSE_SCALE);
         pulse.setAutoReverse(true);
-        pulse.setCycleCount(PULSE_STEPS);
+        pulse.setCycleCount(PULSE_CYCLES);
         pulse.setInterpolator(Interpolator.EASE_OUT);
         PauseTransition hold = new PauseTransition(CONNECTED_HOLD);
         hold.setOnFinished(e -> then.run());
