@@ -9,8 +9,6 @@ import glassfolio.model.Stability;
  * classes, so the text can't drift from the rules.
  */
 public final class ProfileGuide {
-    /** The reminder shown under the form. */
-    public static final String NOTE = "Picks use the past year only, and the past doesn't predict the future.";
     private static final double PERCENT = 100;
 
     private ProfileGuide() {

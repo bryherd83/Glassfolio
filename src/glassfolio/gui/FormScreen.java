@@ -50,7 +50,6 @@ public final class FormScreen {
     private static final String GROWTH = "Growth";
     private static final double FORM_SHARE = 0.4; // the form panel takes 40% of the frame
     private static final double FRAME_MAX_WIDTH = 1360;
-    private static final double FRAME_MAX_HEIGHT = 860;
     private static final Insets FRAME_MARGIN = new Insets(28, 48, 28, 48); // leaves room to see the background
     private static final double FRAME_INSET = 12; // the gap between the frame's edge and the scene panel
     private static final double SCENE_RADIUS = 22;
@@ -83,7 +82,6 @@ public final class FormScreen {
     private static final DateTimeFormatter VISIT_DATE = DateTimeFormatter.ofPattern("MMM d", Locale.US);
     private static final double PERCENT = 100;
     private static final String PICK_PROMPT = "Stability picks steadier indexes. Growth picks the one that rose most.";
-    private static final String NOTE_STYLE = Styles.META; // small print, like the legal line on a sign-in page
     private static final String CAPTION_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-text-fill: -scene-text;";
     private static final String LINK_STYLE = Styles.LINK;
 
@@ -96,7 +94,7 @@ public final class FormScreen {
     private final Button suggestButton = new Button("Get suggestions");
     private final ProgressIndicator spinner = new ProgressIndicator();
     private final Label statusLabel = new Label();
-    private final Hyperlink changeKeyLink = new Hyperlink("Change API key");
+    private final Button changeKeyButton = new Button("Change API key");
     private final Consumer<User> onSubmit;
     private final ParticleChart chart;
     private final HBox frame;
@@ -128,8 +126,9 @@ public final class FormScreen {
             throw new IllegalArgumentException("FormScreen needs a submit listener and a change-key action");
         }
         this.onSubmit = onSubmit;
-        changeKeyLink.setStyle(Styles.QUIET_LINK);
-        changeKeyLink.setOnAction(e -> onChangeKey.run());
+        changeKeyButton.setGraphic(Styles.icon(Styles.ICON_KEY));
+        Styles.clickable(changeKeyButton, Styles.SMALL_BUTTON, Styles.SMALL_BUTTON_HOVER);
+        changeKeyButton.setOnAction(e -> onChangeKey.run());
 
         usernameField.setPromptText("Your first name");
         usernameField.setTextFormatter(new TextFormatter<String>(change ->
@@ -183,7 +182,9 @@ public final class FormScreen {
         HBox.setHgrow(scene, Priority.ALWAYS);
         frame.setPadding(new Insets(FRAME_INSET, FRAME_INSET, FRAME_INSET, 0));
         frame.setStyle(Styles.FRAME);
-        frame.setMaxSize(FRAME_MAX_WIDTH, FRAME_MAX_HEIGHT);
+        // as tall as the form needs, not the window: a taller frame only left empty space in the form panel
+        frame.setMaxSize(FRAME_MAX_WIDTH, Region.USE_PREF_SIZE);
+        scene.setPrefHeight(0); // the picture panel follows the form's height instead of setting it
 
         StackPane centered = new StackPane(Styles.shadowed(frame, Styles.FRAME_RADIUS, Styles.FRAME_SHADOW));
         centered.setPadding(FRAME_MARGIN);
@@ -375,8 +376,8 @@ public final class FormScreen {
     }
 
     /**
-     * Builds the left panel: wordmark, headline, the form and a footer with the
-     * key link, theme switch and the not-advice note.
+     * Builds the left panel: wordmark, headline, the form and a footer with
+     * About, Change API key, the theme switch and Exit.
      *
      * @param theme the app's current theme
      * @return the panel
@@ -432,27 +433,18 @@ public final class FormScreen {
 
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        Hyperlink aboutLink = new Hyperlink("About");
-        aboutLink.setStyle(Styles.QUIET_LINK);
-        aboutLink.setOnAction(e -> AboutDialog.show(aboutLink.getScene().getWindow(), theme));
+        Button aboutButton = new Button("About");
+        aboutButton.setGraphic(Styles.icon(Styles.ICON_INFO));
+        Styles.clickable(aboutButton, Styles.SMALL_BUTTON, Styles.SMALL_BUTTON_HOVER);
+        aboutButton.setOnAction(e -> AboutDialog.show(aboutButton.getScene()));
         // a sign-in style footer: small links on the left, the window's controls on the right
-        HBox footer = new HBox(BRAND_SPACING, aboutLink, changeKeyLink, gap,
+        HBox footer = new HBox(BRAND_SPACING, aboutButton, changeKeyButton, gap,
                 GlassTheme.buildThemeSwitch(theme), GlassTheme.buildExitButton());
         footer.setAlignment(Pos.CENTER_LEFT);
-        Label note = new Label("Not financial advice. " + ProfileGuide.NOTE);
-        note.setStyle(NOTE_STYLE);
-        note.setWrapText(true);
-        note.setMinHeight(Region.USE_PREF_SIZE);
 
 
-        // the wordmark on top, the footer at the foot, and the form centered between them, so the
-        // free space splits evenly instead of pooling in one gap
-        Region above = new Region();
-        Region below = new Region();
-        VBox.setVgrow(above, Priority.ALWAYS);
-        VBox.setVgrow(below, Priority.ALWAYS);
-        VBox panel = new VBox(SECTION_GAP, brandRow, above, new VBox(SECTION_GAP, intro, formOrQuiz), below,
-                new VBox(LABEL_GAP * 2, note, footer));
+        // packed top to bottom; the frame takes this panel's height, so there is no empty space to pool
+        VBox panel = new VBox(SECTION_GAP, brandRow, intro, formOrQuiz, footer);
         panel.setPadding(FORM_PADDING); // no fixed min width: the panel never gets narrower than its headline
         return panel;
     }

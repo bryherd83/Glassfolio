@@ -135,7 +135,6 @@ classDiagram
         <<utility>>
         +build(List~Stock~ indexes, HistoryCache history)$ VBox
         -show(VBox card, Label note, List~Stock~ indexes, List~SortedMap~ returns)$
-        -addTips(XYChart.Series bars)$
     }
     class CashCard {
         <<utility>>
@@ -147,7 +146,7 @@ classDiagram
     }
     class AboutDialog {
         <<utility>>
-        +show(Window owner, ObservableValue~Theme~ theme)$
+        +show(Scene scene)$
     }
     class PastInvestment {
         <<utility>>
@@ -183,6 +182,7 @@ classDiagram
     class ChartReadout {
         <<utility>>
         +attach(LineChart chart, NumberAxis days, NumberAxis change, List~String~ names, List~List~Double~~ values, IntFunction~String~ dateLabel)$ StackPane
+        +attachBars(BarChart chart, CategoryAxis years, List~String~ names, List~Map~ returns)$ StackPane
     }
     class ParticleChart {
         -Rotate turn
@@ -286,6 +286,10 @@ classDiagram
         +String ICON_COPY$
         +String ICON_CHECK$
         +String ICON_LOCK$
+        +String ICON_INFO$
+        +String ICON_KEY$
+        +String SMALL_BUTTON$
+        +String SMALL_BUTTON_HOVER$
         +Duration TIP_DELAY$
         +keepWholeText(Node node)$
         +clickable(Button button, String normal, String hover)$
@@ -312,7 +316,6 @@ classDiagram
     }
     class ProfileGuide {
         <<utility>>
-        +String NOTE$
         +describe(boolean stability)$ String
     }
     class Sparkline {

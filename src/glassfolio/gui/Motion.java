@@ -24,7 +24,6 @@ public final class Motion {
     private static final Duration ENTRANCE = Duration.millis(450);
     private static final double ENTRANCE_OFFSET = 30;
     private static final Duration HOVER = Duration.millis(150);
-    private static final double HOVER_RISE = -2;
     private static final double PRESS_SCALE = 0.95;
     private static final Duration PRESS = Duration.millis(80);
     private static final Duration ROW_FADE = Duration.millis(350);
@@ -56,31 +55,17 @@ public final class Motion {
     }
 
     /**
-     * Makes a button rise a little while the mouse is over it and squish
-     * while it is pressed, so a click feels physical.
+     * Makes a button squish a little while it is pressed, so a click feels
+     * physical. Hover only changes its colors: a button that moved under the
+     * mouse could slide out from under the pointer near its edge and flicker
+     * between hovered and not.
      *
      * @param button the button
      */
     public static void addHoverPop(Button button) {
         ScaleTransition scale = new ScaleTransition(HOVER, button);
-        TranslateTransition rise = new TranslateTransition(HOVER, button);
-        rise.setInterpolator(EASE_OUT);
-        button.setOnMouseEntered(e -> riseTo(rise, HOVER_RISE));
-        button.setOnMouseExited(e -> riseTo(rise, 0));
         button.setOnMousePressed(e -> scaleTo(scale, PRESS, PRESS_SCALE));
         button.setOnMouseReleased(e -> scaleTo(scale, HOVER, 1));
-    }
-
-    /**
-     * Restarts a rise animation from wherever the node is now.
-     *
-     * @param rise   the node's move animation
-     * @param target how far up to end, 0 for its normal place
-     */
-    private static void riseTo(TranslateTransition rise, double target) {
-        rise.stop();
-        rise.setToY(target);
-        rise.playFromStart();
     }
 
     /**

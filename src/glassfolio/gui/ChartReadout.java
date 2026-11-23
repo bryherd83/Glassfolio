@@ -2,10 +2,13 @@ package glassfolio.gui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.function.IntFunction;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.control.Label;
@@ -15,6 +18,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
 
 /**
  * Adds a crosshair to a line chart: while the mouse is over the plot, a guide
@@ -35,6 +39,8 @@ final class ChartReadout {
     private static final String DATE_STYLE = Styles.META;
     private static final String VALUE_STYLE = Styles.DISPLAY + "-fx-font-size: 13px; -fx-text-fill: ";
     private static final String DOT_STYLE = "-fx-stroke: -surface; -fx-stroke-width: 2; -fx-fill: ";
+    /** A faint band behind the hovered year, so the bars being read stand out. */
+    private static final String BAND_STYLE = "-fx-fill: -text; -fx-opacity: 0.06;";
 
     private ChartReadout() {
     }
@@ -119,6 +125,77 @@ final class ChartReadout {
             box.relocate(boxX, top.getY() + BOX_GAP);
             guide.setVisible(true);
             box.setVisible(true);
+        });
+        chart.addEventHandler(MouseEvent.MOUSE_EXITED, e -> setShown(layer, false));
+        return new StackPane(chart, layer);
+    }
+
+    /**
+     * Adds the same readout to a bar chart of yearly returns: while the mouse is
+     * over a year, a faint band marks it and the box lists every index's return
+     * that year. The layer takes no mouse events, so it can never flicker by
+     * covering the bars it describes.
+     *
+     * @param chart   the bar chart, already filled
+     * @param years   its category axis, one category per year
+     * @param names   each index's name, in the chart's series order
+     * @param returns each index's return by year, in the same order; 5.0 means +5%
+     * @return the chart with its readout layer, to put in the layout instead of the chart
+     */
+    static StackPane attachBars(BarChart<String, Number> chart, CategoryAxis years, List<String> names,
+                                List<? extends Map<Integer, Double>> returns) {
+        Pane layer = new Pane();
+        layer.setMouseTransparent(true);
+        Rectangle band = new Rectangle();
+        band.setStyle(BAND_STYLE);
+        Label yearLabel = new Label();
+        yearLabel.setStyle(DATE_STYLE);
+        VBox box = new VBox(BOX_SPACING, yearLabel);
+        box.setPadding(BOX_PADDING);
+        box.setStyle(BOX_STYLE);
+        List<Label> rows = new ArrayList<>();
+        for (int i = 0; i < names.size(); i++) {
+            Label row = new Label();
+            row.setStyle(VALUE_STYLE + "-series-" + (i + 1) + ";"); // matches the bar colors in the stylesheet
+            rows.add(row);
+        }
+        box.getChildren().addAll(rows);
+        layer.getChildren().addAll(band, box);
+        layer.getChildren().forEach(node -> node.setManaged(false));
+        setShown(layer, false);
+
+        chart.addEventHandler(MouseEvent.MOUSE_MOVED, e -> {
+            Node plot = chart.lookup(".chart-plot-background");
+            Point2D inPlot = plot == null ? null : plot.sceneToLocal(e.getSceneX(), e.getSceneY());
+            String year = inPlot == null || !plot.getLayoutBounds().contains(inPlot)
+                    ? null : years.getValueForDisplay(inPlot.getX());
+            if (year == null) {
+                setShown(layer, false);
+                return;
+            }
+            double center = years.getDisplayPosition(year);
+            double half = years.getCategorySpacing() / 2;
+            Point2D top = layer.sceneToLocal(plot.localToScene(center - half, 0));
+            Point2D bottom = layer.sceneToLocal(plot.localToScene(center + half, plot.getLayoutBounds().getHeight()));
+            band.setX(top.getX());
+            band.setY(top.getY());
+            band.setWidth(bottom.getX() - top.getX());
+            band.setHeight(bottom.getY() - top.getY());
+
+            yearLabel.setText(year);
+            int asNumber = Integer.parseInt(year);
+            for (int i = 0; i < names.size(); i++) {
+                Double percent = returns.get(i).get(asNumber);
+                rows.get(i).setText(names.get(i) + "   "
+                        + (percent == null ? "no data" : ResultsScreen.signedPercent(percent)));
+            }
+            box.autosize();
+            double boxX = bottom.getX() + BOX_GAP;
+            if (boxX + box.getWidth() > layer.getWidth()) { // flip to the left near the right edge
+                boxX = top.getX() - BOX_GAP - box.getWidth();
+            }
+            box.relocate(boxX, top.getY() + BOX_GAP);
+            setShown(layer, true);
         });
         chart.addEventHandler(MouseEvent.MOUSE_EXITED, e -> setShown(layer, false));
         return new StackPane(chart, layer);

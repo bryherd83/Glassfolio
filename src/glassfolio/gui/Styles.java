@@ -203,6 +203,18 @@ public final class Styles {
             -fx-background-radius: 10;
             -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
+    /** A small outlined button with an icon, for settings like About: clearly clickable, but quieter than the main action. */
+    public static final String SMALL_BUTTON = """
+            -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
+            -fx-background-radius: 10; -fx-text-fill: -text; -fx-font-size: 12px;
+            -fx-padding: 7 12 7 10; -fx-graphic-text-gap: 7; -fx-cursor: hand;
+            """;
+    /** A small button under the mouse: its outline turns the accent color. */
+    public static final String SMALL_BUTTON_HOVER = """
+            -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1;
+            -fx-background-radius: 10; -fx-text-fill: -text; -fx-font-size: 12px;
+            -fx-padding: 7 12 7 10; -fx-graphic-text-gap: 7; -fx-cursor: hand;
+            """;
     /** A text link: the accent color, a hand cursor, underlined only under the mouse (see the sheet). */
     public static final String LINK = "-fx-font-size: 13px; -fx-text-fill: -accent; -fx-padding: 0; -fx-cursor: hand;";
     /** A utility link (settings, about) in plain text color, so the accent stays on the main action. */
@@ -238,6 +250,11 @@ public final class Styles {
             + " M5 15H4.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v.5";
     /** A small padlock on a 16 px grid, for notes about privacy next to small text. */
     public static final String ICON_LOCK = "M5 7V5a3 3 0 0 1 6 0v2 M4 7h8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z";
+    /** An "i" in a circle on a 16 px grid, for the About button. */
+    public static final String ICON_INFO = "M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13 M8 7.2v4.3 M8 4.6v.2";
+    /** A key on a 16 px grid, for the Change API key button. */
+    public static final String ICON_KEY = "M10.5 2a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7 M8 7.5L2.5 13 M4 11.5l1.5 1.5"
+            + " M5.5 10l1.5 1.5";
     /** A check mark, shown briefly after a copy worked. */
     public static final String ICON_CHECK = "M5 12.5l4.5 4.5L19 7.5";
     /** How long the mouse rests on a control before its tip shows; the default 1 s makes help easy to miss. */
@@ -389,7 +406,6 @@ public final class Styles {
             .default-color1.chart-bar { -fx-bar-fill: -series-2; -fx-background-radius: 4 4 0 0; }
             .default-color2.chart-bar { -fx-bar-fill: -series-3; -fx-background-radius: 4 4 0 0; }
             .chart-bar.negative { -fx-background-radius: 0 0 4 4; } /* a loss bar's data end is its bottom */
-            .chart-bar:hover { -fx-opacity: 0.75; -fx-cursor: hand; } /* shows which bar the tip belongs to */
             /* one designed tip for the whole app: a small card in the theme's colors, lifted off the page */
             .tooltip {
                 -fx-background-color: -bg, -surface; -fx-background-radius: 10;
