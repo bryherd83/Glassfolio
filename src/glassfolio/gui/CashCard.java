@@ -44,7 +44,7 @@ final class CashCard {
                 ResultsScreen.signedPercent(real)));
         body.setStyle(BODY_STYLE);
         body.setWrapText(true);
-        VBox card = new VBox(CARD_SPACING, heading, answer, body);
+        VBox card = new VBox(CARD_SPACING, Styles.sectionTitle(heading, Styles.ICON_WALLET), answer, body);
         card.setPadding(CARD_PADDING);
         card.setStyle(Styles.SOLID_CARD);
         return card;

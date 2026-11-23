@@ -83,10 +83,16 @@ public final class Styles {
     public static final String UP = "-up";
     /** Named color for values that went down. */
     public static final String DOWN = "-down";
-    /** Flat surface for content (cards, text, charts): a thin border and no shadow, so its text stays sharp. */
+    /**
+     * A glass card for content (cards, text, charts): a see-through fill the backdrop
+     * tints, a soft sheen along the top and a light glass edge, like the frame. No
+     * shadow on the card itself, so its text stays sharp.
+     */
     public static final String SOLID_CARD = """
-            -fx-background-color: -surface; -fx-background-radius: 16;
-            -fx-border-color: -surface-border; -fx-border-radius: 16; -fx-border-width: 1;
+            -fx-background-color: -card, linear-gradient(to bottom, -sheen, transparent 45%);
+            -fx-background-radius: 16;
+            -fx-border-color: -glass-border, -surface-border; -fx-border-insets: 0, 1;
+            -fx-border-radius: 16, 15; -fx-border-width: 1;
             """;
     /**
      * Style for the main action button: a pill in the brand gradient (the same one as
@@ -255,6 +261,15 @@ public final class Styles {
     /** A key on a 16 px grid, for the Change API key button. */
     public static final String ICON_KEY = "M10.5 2a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7 M8 7.5L2.5 13 M4 11.5l1.5 1.5"
             + " M5.5 10l1.5 1.5";
+    /** A dollar sign on a 16 px grid, for money sections. */
+    public static final String ICON_DOLLAR = "M8 1.5v13 M11 4.5H6.8a2 2 0 0 0 0 4h2.4a2 2 0 0 1 0 4H5";
+    /** A wallet on a 16 px grid, for the savings section. */
+    public static final String ICON_WALLET = "M2.5 4.5h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-10a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h8"
+            + " M11 8.5h.5";
+    /** A rising line on a 16 px grid, for line charts. */
+    public static final String ICON_LINE = "M1.5 12l4-4 3 2.5 6-7 M1.5 14.5h13";
+    /** Bars on a 16 px grid, for bar charts. */
+    public static final String ICON_BARS = "M3 14V9 M6.5 14V5 M10 14V8 M13.5 14V3";
     /** A check mark, shown briefly after a copy worked. */
     public static final String ICON_CHECK = "M5 12.5l4.5 4.5L19 7.5";
     /** How long the mouse rests on a control before its tip shows; the default 1 s makes help easy to miss. */
@@ -262,6 +277,9 @@ public final class Styles {
     private static final String ICON_STROKE = "-fx-fill: transparent; -fx-stroke: -text; -fx-stroke-width: 1.7;"
             + " -fx-stroke-line-cap: round; -fx-stroke-line-join: round;";
     private static final double ICON_BUTTON_SIZE = 40;
+    private static final double ICON_TILE_SIZE = 32;
+    private static final double ICON_TILE_GAP = 12;
+    private static final String ICON_TILE = "-fx-background-color: -rank-bg; -fx-background-radius: 9;";
     /** A square icon-only button: the same light outline as the secondary buttons. */
     private static final String ICON_BUTTON = """
             -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
@@ -303,6 +321,26 @@ public final class Styles {
      */
     public static void setIcon(Button button, String path) {
         button.setGraphic(icon(path));
+    }
+
+    /**
+     * Puts a section title beside a small icon in a tinted tile, so each card
+     * announces what it shows at a glance.
+     *
+     * @param title the section's title label, which the caller may still update
+     * @param path  the icon outline, one of the 16 px ICON_ constants
+     * @return the title row
+     */
+    public static HBox sectionTitle(Label title, String path) {
+        SVGPath icon = icon(path);
+        icon.setStyle(icon.getStyle() + "-fx-stroke: -accent;");
+        StackPane tile = new StackPane(icon);
+        tile.setStyle(ICON_TILE);
+        tile.setMinSize(ICON_TILE_SIZE, ICON_TILE_SIZE);
+        tile.setMaxSize(ICON_TILE_SIZE, ICON_TILE_SIZE);
+        HBox row = new HBox(ICON_TILE_GAP, tile, title);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /**

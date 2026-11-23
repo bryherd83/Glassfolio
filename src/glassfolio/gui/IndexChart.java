@@ -115,7 +115,7 @@ final class IndexChart {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox header = new HBox(HEADER_SPACING, heading, spacer, picker);
+        HBox header = new HBox(HEADER_SPACING, Styles.sectionTitle(heading, Styles.ICON_LINE), spacer, picker);
         header.setAlignment(Pos.CENTER_LEFT);
         VBox card = new VBox(CARD_SPACING, header, holder);
         card.setPadding(CARD_PADDING);

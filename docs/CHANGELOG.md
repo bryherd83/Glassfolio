@@ -60,6 +60,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Start screen fits its content: the logo, the form with taller fields, then About and Change API key as small buttons with icons beside the theme and exit buttons. No empty space.
 - About opens inside the app as a solid card over the dimmed screen, so it is easy to read and never shows up on its own. Esc, Close or a click outside shuts it.
 - "How did each year go?": moving over the chart highlights the year and shows every index's return in one box, like the line chart above it. No more flicker.
+- Glass cards: every section card is see-through with a soft sheen and a light edge, and each section title has a small icon.
 - Buttons no longer jump when the mouse is over them; they change color and press in when clicked.
 - A working key gets a short confirmation: Connect turns into a check with "Connected", with a soft pulse and chime, then the form opens.
 - The key screen is shorter: "Connect to live market data", a "Get a free key" button, and a small lock note. The shared-computer advice moved to the Remember box's tip.

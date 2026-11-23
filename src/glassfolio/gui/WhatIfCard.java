@@ -117,7 +117,7 @@ final class WhatIfCard {
         whenRow.setAlignment(Pos.CENTER_LEFT);
         Label pastOnly = new Label(PAST_ONLY_NOTE); // said on screen, not just in the code
         pastOnly.setStyle(Styles.META);
-        VBox card = new VBox(CARD_SPACING, heading, whenRow, months, chart, pastOnly);
+        VBox card = new VBox(CARD_SPACING, Styles.sectionTitle(heading, Styles.ICON_DOLLAR), whenRow, months, chart, pastOnly);
         card.setPadding(CARD_PADDING);
         card.setStyle(Styles.SOLID_CARD);
         return card;

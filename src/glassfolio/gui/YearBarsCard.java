@@ -63,7 +63,7 @@ final class YearBarsCard {
         Label note = new Label(LOADING_TEXT);
         note.setStyle(NOTE_STYLE);
         note.setWrapText(true);
-        VBox card = new VBox(CARD_SPACING, heading, note);
+        VBox card = new VBox(CARD_SPACING, Styles.sectionTitle(heading, Styles.ICON_BARS), note);
         card.setPadding(CARD_PADDING);
         card.setStyle(Styles.SOLID_CARD);
 
