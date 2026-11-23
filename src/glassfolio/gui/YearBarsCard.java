@@ -22,7 +22,7 @@ import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /**
- * The "Year by year" card on the results screen: one bar per index for each
+ * The "How did each year go?" card on the results screen: one bar per index for each
  * finished year of the past ten, and a line naming the best and worst year.
  * The prices load in the background and are shared with the ten-year chart.
  */
@@ -59,7 +59,7 @@ final class YearBarsCard {
      * @return the card
      */
     static VBox build(List<Stock> indexes, HistoryCache history) {
-        Label heading = new Label("Year by year");
+        Label heading = new Label("How did each year go?");
         heading.setStyle(HEADING_STYLE);
         Label note = new Label(LOADING_TEXT);
         note.setStyle(NOTE_STYLE);

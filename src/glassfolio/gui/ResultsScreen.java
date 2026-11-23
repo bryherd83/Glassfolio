@@ -123,10 +123,9 @@ public final class ResultsScreen {
     private static final String MISSED_HEADING_STYLE = Styles.HEADING
             + "-fx-font-size: 13px; -fx-text-fill: -rank-text; -fx-background-color: -rank-bg;"
             + " -fx-background-radius: 6; -fx-padding: 4 12 4 12;";
-    /** Each left-out index sits in its own soft row, marked by a red edge. */
+    /** Each left-out index sits in its own soft row; its number in red marks the miss. */
     private static final String MISSED_ROW_STYLE = "-fx-background-color: -rank-bg;"
-            + " -fx-background-radius: 14; -fx-border-color: transparent transparent transparent -down;"
-            + " -fx-border-width: 0 0 0 3; -fx-border-radius: 14; -fx-padding: 10 14 10 14;";
+            + " -fx-background-radius: 10; -fx-padding: 10 14 10 14;";
     /** Reason text in a left-out row. */
     private static final String MISSED_TEXT_STYLE = "-fx-font-size: 14px; -fx-fill: -text-2;";
     /** The index's own number in a left-out row: bold and in the down color, since it missed. */
@@ -190,10 +189,7 @@ public final class ResultsScreen {
         Objects.requireNonNull(switchLabel, "switchLabel");
         Objects.requireNonNull(onSwitch, "onSwitch");
         Objects.requireNonNull(onBack, "onBack");
-        VBox content = new VBox(SECTION_SPACING);
-        if (data.economy() != null) {
-            content.getChildren().add(buildEconomyStrip(data.economy()));
-        }
+        VBox content = new VBox(SECTION_SPACING); // the answer first, then what it means, then the background
         Double savings = data.economy() == null ? null : data.economy().savingsWorth(data.budget());
         content.getChildren().add(buildList(data.strategyName(), data.picks(), data.history(), savings,
                 new CardContext(data.budget(), data.economy(), data.rule(), data.scoreLabel())));
@@ -201,7 +197,8 @@ public final class ResultsScreen {
             content.getChildren().add(buildMissedCard(data.missed(), data.rule()));
         }
         content.getChildren().add(WhatIfCard.build(data.indexes(), data.history(), data.budget()));
-        if (data.economy() != null) {
+        if (data.economy() != null) { // the economy numbers sit with the card that uses them
+            content.getChildren().add(buildEconomyStrip(data.economy()));
             content.getChildren().add(CashCard.build(data.economy(), data.budget()));
         }
         String topTicker = data.picks().isEmpty() ? null : data.picks().get(0).stock().getTicker();
