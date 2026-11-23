@@ -2,6 +2,9 @@ package glassfolio.gui;
 
 import glassfolio.data.ApiKeyStore;
 import java.util.function.Consumer;
+import javafx.animation.Interpolator;
+import javafx.animation.PauseTransition;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -15,7 +18,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Asks for the FRED API key, so nobody has to set an environment variable. The
@@ -32,10 +37,19 @@ public final class KeyScreen {
     private static final double CARD_PADDING = 30;
     private static final double BUTTON_ROW_SPACING = 12;
     private static final double SPINNER_SIZE = 24;
+    private static final String CONNECT_TEXT = "Connect";
+    private static final String CONNECTED_TEXT = "Connected";
+    /** The check drawn in the main button's own text color, so it reads on the gradient. */
+    private static final String CHECK_ON_ACCENT = "-fx-stroke: -accent-text;";
+    private static final double PULSE_SCALE = 1.08;
+    private static final Duration PULSE_TIME = Duration.millis(140);
+    private static final int PULSE_STEPS = 2; // out and back, once
+    /** How long the "Connected" state stays before the form opens: long enough to read, short enough not to wait. */
+    private static final Duration CONNECTED_HOLD = Duration.millis(650);
 
     private final PasswordField keyField = new PasswordField();
     private final CheckBox rememberBox = new CheckBox("Remember on this computer");
-    private final Button connectButton = new Button("Connect");
+    private final Button connectButton = new Button(CONNECT_TEXT);
     private final Button backButton = new Button("Back");
     private final ProgressIndicator spinner = new ProgressIndicator();
     private final Label statusLabel = new Label();
@@ -143,6 +157,8 @@ public final class KeyScreen {
      */
     public void show(Stage stage, boolean canGoBack) {
         keyField.clear(); // don't leave a key sitting in the field
+        connectButton.setText(CONNECT_TEXT); // undo the last "Connected", when the key is changed later
+        connectButton.setGraphic(null);
         statusLabel.setText("");
         showBusy(false);
         backButton.setVisible(canGoBack);
@@ -164,6 +180,32 @@ public final class KeyScreen {
             statusLabel.setStyle(Styles.STATUS);
             statusLabel.setText("Checking your key...");
         }
+    }
+
+    /**
+     * Confirms a working key: Connect turns into a check with "Connected", gives one
+     * short pulse and the chime, then the next screen opens.
+     *
+     * @param then what to show once the confirmation has been seen
+     */
+    public void showConnected(Runnable then) {
+        spinner.setVisible(false);
+        statusLabel.setText("");
+        SVGPath check = Styles.icon(Styles.ICON_CHECK);
+        check.setStyle(check.getStyle() + CHECK_ON_ACCENT);
+        connectButton.setGraphic(check);
+        connectButton.setText(CONNECTED_TEXT);
+        ScaleTransition pulse = new ScaleTransition(PULSE_TIME, connectButton);
+        pulse.setToX(PULSE_SCALE);
+        pulse.setToY(PULSE_SCALE);
+        pulse.setAutoReverse(true);
+        pulse.setCycleCount(PULSE_STEPS);
+        pulse.setInterpolator(Interpolator.EASE_OUT);
+        PauseTransition hold = new PauseTransition(CONNECTED_HOLD);
+        hold.setOnFinished(e -> then.run());
+        pulse.play();
+        hold.play();
+        Chime.play();
     }
 
     /**

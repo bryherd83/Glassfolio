@@ -57,6 +57,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - No dot grid behind the screens. Only the main buttons keep the pill shape; other buttons, fields and tags have softly rounded corners.
 - The results screen starts with keyboard focus on the top pick, so Tab moves on from your best match.
 - Results lead with your picks; the economy numbers moved down next to "Is your cash losing value?", which uses them.
+- A working key gets a short confirmation: Connect turns into a check with "Connected", with a soft pulse and chime, then the form opens.
 - The key screen is shorter: "Connect to live market data", a "Get a free key" button, and a small lock note. The shared-computer advice moved to the Remember box's tip.
 - "What your money became" draws a bar for each index from the money you put in: right for a gain, left for a loss. Point at a bar for the sentence.
 - "How did each year go?" (was "Year by year"): point at any bar to see the index, the year and its return.

@@ -138,9 +138,11 @@ public class StockApp extends Application {
                 LOG.log(System.Logger.Level.WARNING, "Could not update the saved API key: " + ex.getClass().getSimpleName());
             }
             connect(key);
-            form.showBusy(false); // clears any old message
-            form.show(stage);
-            loadPreview();
+            loadPreview(); // starts loading while the confirmation plays
+            keyScreen.showConnected(() -> {
+                form.showBusy(false); // clears any old message
+                form.show(stage);
+            });
         });
         test.setOnFailed(e -> {
             keyScreen.showBusy(false);
