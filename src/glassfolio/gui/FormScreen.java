@@ -49,7 +49,6 @@ public final class FormScreen {
     private static final String STABILITY = "Stability";
     private static final String GROWTH = "Growth";
     private static final double FORM_SHARE = 0.4; // the form panel takes 40% of the frame
-    private static final double FORM_MIN_WIDTH = 340;
     private static final double FRAME_MAX_WIDTH = 1360;
     private static final double FRAME_MAX_HEIGHT = 860;
     private static final Insets FRAME_MARGIN = new Insets(28, 48, 28, 48); // leaves room to see the background
@@ -74,11 +73,8 @@ public final class FormScreen {
     private static final int HERO_STAGGER_START = 1; // order 0 is the frame's own entrance
     private static final String BLURB_STYLE = "-fx-font-family: 'Poppins'; -fx-font-size: 16px; -fx-fill: -text-2;";
     private static final String BLURB_POP_STYLE = Styles.HEADING + "-fx-font-size: 16px; -fx-fill: -text;";
-    /** Small accent caps above the headline that say where the numbers come from. */
-    private static final String EYEBROW_STYLE = Styles.CAPS + "-fx-text-fill: -text-2;";
-    private static final String EYEBROW_TEXT = "Real market data from the Federal Reserve";
     private static final double HEADLINE_GAP = 8;
-    private static final String FIELD_LABEL_STYLE = Styles.CAPS;
+    private static final String FIELD_LABEL_STYLE = Styles.LABEL;
     private static final String HINT_STYLE = Styles.BODY;
     /** One quiet line under the risk picker; a boxed callout made the form feel crowded. */
     private static final String PROFILE_HINT_STYLE = Styles.META;
@@ -204,7 +200,7 @@ public final class FormScreen {
         stage.getScene().setRoot(screenRoot); // same Scene, so full screen stays on
         Motion.playEntrance(frame);
         for (int i = 0; i < heroLines.size(); i++) {
-            Motion.fadeInStaggered(heroLines.get(i), HERO_STAGGER_START + i); // eyebrow, headline, then the line under it
+            Motion.fadeInStaggered(heroLines.get(i), HERO_STAGGER_START + i); // the headline, then the line under it
         }
         chart.play();
     }
@@ -391,8 +387,6 @@ public final class FormScreen {
         Label headline = new Label("Which index fits you?");
         headline.setStyle(HEADLINE_STYLE);
         headline.setMinHeight(Region.USE_PREF_SIZE);
-        Label eyebrow = new Label(EYEBROW_TEXT.toUpperCase(Locale.ROOT)); // JavaFX CSS has no text-transform
-        eyebrow.setStyle(EYEBROW_STYLE);
         TextFlow blurb = new TextFlow(plain("We'll rank the "),
                 pop("S&P 500"), plain(", "), pop("NASDAQ"), plain(" and "), pop("Dow"), plain(" for you."));
         blurb.setLineSpacing(BLURB_LINE_SPACING);
@@ -407,13 +401,13 @@ public final class FormScreen {
         welcomeBox.getChildren().setAll(welcomeRow, sinceLine);
         welcomeBox.managedProperty().bind(welcomeBox.visibleProperty());
         welcomeBox.setVisible(false); // only for someone who has been here before
-        heroLines.addAll(List.of(eyebrow, headline, blurb));
-        VBox intro = new VBox(FORM_SPACING / 2, welcomeBox, new VBox(HEADLINE_GAP, eyebrow, headline, blurb));
+        heroLines.addAll(List.of(headline, blurb));
+        VBox intro = new VBox(FORM_SPACING / 2, welcomeBox, new VBox(HEADLINE_GAP, headline, blurb));
 
         Hyperlink quizLink = new Hyperlink("Not sure? Take the quiz");
         quizLink.setStyle(LINK_STYLE);
         quizLink.setOnAction(e -> showQuiz(true));
-        Label riskLabel = new Label("RISK PROFILE");
+        Label riskLabel = new Label("Risk profile");
         riskLabel.setLabelFor(stabilityButton);
         riskLabel.setStyle(FIELD_LABEL_STYLE);
         Region riskGap = new Region();
@@ -424,8 +418,8 @@ public final class FormScreen {
         submitRow.setAlignment(Pos.CENTER_LEFT); // the box sits beside the button, one line instead of two
         // no card around the fields: one less box inside the frame keeps the panel calm
         VBox fields = new VBox(FIELD_GAP,
-                labeled("NAME", usernameField),
-                labeled("BUDGET ($)", budgetField),
+                labeled("Name", usernameField),
+                labeled("Budget ($)", budgetField),
                 new VBox(LABEL_GAP, riskHead, buildRiskPicker(), profileHint),
                 submitRow,
                 statusLabel);
@@ -457,8 +451,7 @@ public final class FormScreen {
         noteBox.setStyle(Styles.TINT_BOX);
 
         VBox panel = new VBox(SECTION_GAP, brandRow, intro, formOrQuiz, push, new VBox(LABEL_GAP * 2, controls, noteBox));
-        panel.setPadding(FORM_PADDING);
-        panel.setMinWidth(FORM_MIN_WIDTH);
+        panel.setPadding(FORM_PADDING); // no fixed min width: the panel never gets narrower than its headline
         return panel;
     }
 

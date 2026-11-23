@@ -1,7 +1,6 @@
 package glassfolio.gui;
 
 import glassfolio.model.MarketMood;
-import java.util.Locale;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -66,8 +65,8 @@ final class MoodGauge {
         StackPane dial = new StackPane(new Group(track, fill), value);
         dial.setPrefHeight(center + TRACK_WIDTH);
 
-        Label title = new Label("Market mood".toUpperCase(Locale.ROOT)); // JavaFX CSS has no text-transform
-        title.setStyle(Styles.CAPS);
+        Label title = new Label("Market mood");
+        title.setStyle(Styles.META);
         card = new VBox(SPACING, title, dial, mood);
         card.setAlignment(Pos.CENTER);
         card.setPadding(PADDING);

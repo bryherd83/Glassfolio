@@ -4,11 +4,9 @@ import glassfolio.data.HistoryCache;
 import glassfolio.model.Stock;
 import java.util.List;
 import javafx.geometry.Insets;
-import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
-import javafx.scene.control.Separator;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -21,7 +19,7 @@ import javafx.scene.layout.VBox;
  * stays hidden until data arrives, so a missing key or no internet just leaves it out.
  */
 public final class MarketStrip {
-    private static final double ITEM_SPACING = 18;
+    private static final double ITEM_SPACING = 32; // the three indexes are set apart by space, not dividers
     private static final Insets OUTER_PADDING = new Insets(0, 18, 18, 18); // floats just inside the picture panel
     private static final Insets BAR_PADDING = new Insets(14, 20, 14, 20);
     private static final double LINE_SPACING = 3;
@@ -64,9 +62,6 @@ public final class MarketStrip {
         }
         bar.getChildren().clear();
         for (Stock stock : indexes) {
-            if (!bar.getChildren().isEmpty()) {
-                bar.getChildren().add(new Separator(Orientation.VERTICAL));
-            }
             Region item = indexItem(stock, history.getPercentChange(stock.getTicker()));
             HBox.setHgrow(item, Priority.ALWAYS);
             bar.getChildren().add(item);

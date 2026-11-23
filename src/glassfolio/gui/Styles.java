@@ -67,16 +67,16 @@ public final class Styles {
     public static final String FRAME_SHADOW = "dropshadow(gaussian, rgba(15, 23, 42, 0.22), 60, 0, 0, 28)";
     /** How far past its panel a shadow can reach: FRAME_SHADOW's blur plus its drop. */
     private static final double SHADOW_REACH = 100;
-    /** A tinted callout box with a glowing edge, for text that should stand out. */
-    public static final String TINT_BOX = "-fx-background-color: linear-gradient(to right, -tint-1, -tint-2);"
-            + " -fx-background-radius: 16; -fx-border-color: -edge; -fx-border-radius: 16; -fx-padding: 10 14 10 14;";
+    /** A softly tinted callout box with a thin edge, for text that should stand apart. */
+    public static final String TINT_BOX = "-fx-background-color: -rank-bg;"
+            + " -fx-background-radius: 16; -fx-border-color: -surface-border; -fx-border-radius: 16; -fx-padding: 10 14 10 14;";
     /** The wordmark in its own white pill, so the app name reads apart from the page title. */
     public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 999;"
             + " -fx-border-color: -edge; -fx-border-radius: 999; -fx-padding: 6 16 6 12;";
     /** Small caption over a number: bold, small and grey; callers pass the text in capitals. */
     public static final String CAPS = HEADING + "-fx-font-size: 11px; -fx-text-fill: -text-3;";
-    /** A small accent title for a callout box. */
-    public static final String BOX_TITLE = HEADING + "-fx-font-size: 12px; -fx-text-fill: -accent;";
+    /** A small title for a callout box, in the box's own text color so the accent stays on the main action. */
+    public static final String BOX_TITLE = HEADING + "-fx-font-size: 12px; -fx-text-fill: -rank-text;";
     /** Text inside a tinted box. */
     public static final String BOX_TEXT = "-fx-font-size: 13px; -fx-text-fill: -rank-text; -fx-line-spacing: 3px;";
     /** Named color for values that went up. */

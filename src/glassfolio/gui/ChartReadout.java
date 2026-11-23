@@ -31,7 +31,6 @@ final class ChartReadout {
     private static final String BOX_STYLE = """
             -fx-background-color: -bg, -surface; -fx-background-radius: 12;
             -fx-border-color: -field-border; -fx-border-radius: 12;
-            -fx-effect: dropshadow(gaussian, -glow, 16, 0, 0, 4);
             """;
     private static final String DATE_STYLE = Styles.META;
     private static final String VALUE_STYLE = Styles.DISPLAY + "-fx-font-size: 13px; -fx-text-fill: ";
