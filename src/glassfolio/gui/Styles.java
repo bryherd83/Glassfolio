@@ -236,6 +236,8 @@ public final class Styles {
     /** Two overlapping sheets, for copying. */
     public static final String ICON_COPY = "M10 9h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"
             + " M5 15H4.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v.5";
+    /** A small padlock on a 16 px grid, for notes about privacy next to small text. */
+    public static final String ICON_LOCK = "M5 7V5a3 3 0 0 1 6 0v2 M4 7h8a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z";
     /** A check mark, shown briefly after a copy worked. */
     public static final String ICON_CHECK = "M5 12.5l4.5 4.5L19 7.5";
     /** How long the mouse rests on a control before its tip shows; the default 1 s makes help easy to miss. */
@@ -283,10 +285,20 @@ public final class Styles {
      * @param path   the new icon outline, one of the ICON_ constants
      */
     public static void setIcon(Button button, String path) {
+        button.setGraphic(icon(path));
+    }
+
+    /**
+     * Draws an icon outline in the text color.
+     *
+     * @param path the icon outline, one of the ICON_ constants
+     * @return the icon
+     */
+    public static SVGPath icon(String path) {
         SVGPath icon = new SVGPath();
         icon.setContent(path);
         icon.setStyle(ICON_STROKE);
-        button.setGraphic(icon);
+        return icon;
     }
 
     /**

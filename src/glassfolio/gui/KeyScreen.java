@@ -6,10 +6,10 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ProgressIndicator;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -32,7 +32,6 @@ public final class KeyScreen {
     private static final double CARD_PADDING = 30;
     private static final double BUTTON_ROW_SPACING = 12;
     private static final double SPINNER_SIZE = 24;
-    private static final String LINK_STYLE = Styles.LINK;
 
     private final PasswordField keyField = new PasswordField();
     private final CheckBox rememberBox = new CheckBox("Remember on this computer");
@@ -69,14 +68,15 @@ public final class KeyScreen {
         if (onConnect == null || openLink == null || onBack == null) {
             throw new IllegalArgumentException("KeyScreen needs a connect listener, a link opener and a back action");
         }
-        Label title = new Label("Add your FRED key");
+        Label title = new Label("Connect to live market data");
         title.setStyle(Styles.TITLE);
-        Label intro = new Label("Prices come from FRED, the Federal Reserve's free data service.");
-        intro.setStyle(Styles.BOX_TEXT + "-fx-font-size: 14px;");
+        Label intro = new Label("Glassfolio reads real prices from the Federal Reserve. The key is free and takes a minute.");
+        intro.setStyle(Styles.BODY);
         intro.setWrapText(true);
 
-        Hyperlink getKey = new Hyperlink("Get a free key at fred.stlouisfed.org");
-        getKey.setStyle(LINK_STYLE);
+        Button getKey = new Button("Get a free key");
+        Styles.clickable(getKey, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
+        getKey.setTooltip(new Tooltip("Opens fred.stlouisfed.org in your browser"));
         getKey.setOnAction(e -> openLink.accept(KEY_PAGE));
 
         Label fieldLabel = new Label("API key");
@@ -85,6 +85,9 @@ public final class KeyScreen {
         keyField.setPromptText("32-character key");
         rememberBox.setSelected(false); // the key is stored only if the user asks
         rememberBox.setStyle(Styles.BODY);
+        Tooltip shared = new Tooltip("Leave this unticked on a shared computer.");
+        shared.setShowDelay(Styles.TIP_DELAY);
+        rememberBox.setTooltip(shared);
 
         Styles.clickable(connectButton, Styles.PRIMARY_BUTTON, Styles.PRIMARY_BUTTON_HOVER);
         connectButton.setDefaultButton(true); // Enter in the field connects
@@ -104,10 +107,10 @@ public final class KeyScreen {
         statusLabel.setWrapText(true);
         statusLabel.managedProperty().bind(statusLabel.textProperty().isNotEmpty());
 
-        Label note = new Label("Your key is only sent to FRED, over a secure connection. "
-                + "Leave the box unticked on a shared computer.");
-        note.setStyle(Styles.BOX_TEXT);
-        note.setWrapText(true);
+        Label note = new Label("Sent only to FRED, over a secure connection.");
+        note.setStyle(Styles.META);
+        HBox noteRow = new HBox(LABEL_GAP, Styles.icon(Styles.ICON_LOCK), note);
+        noteRow.setAlignment(Pos.CENTER_LEFT);
 
         // the field and Connect share one well, so it reads as one step
         keyField.setStyle(Styles.BARE_FIELD);
@@ -120,11 +123,10 @@ public final class KeyScreen {
 
         HBox buttons = new HBox(BUTTON_ROW_SPACING, backButton, spinner);
         buttons.setAlignment(Pos.CENTER_LEFT);
-        // one callout for where the key comes from and where it goes
-        VBox introBox = new VBox(LABEL_GAP, intro, getKey, note);
-        introBox.setStyle(Styles.TINT_BOX);
-        VBox keyGroup = new VBox(SPACING, new VBox(LABEL_GAP, fieldLabel, keyWell), rememberBox, buttons, statusLabel);
-        card = new VBox(SPACING, Styles.wordmark(), title, introBox, keyGroup);
+        VBox heading = new VBox(LABEL_GAP, title, intro);
+        VBox keyGroup = new VBox(SPACING, new VBox(LABEL_GAP, fieldLabel, keyWell), rememberBox, noteRow, buttons,
+                statusLabel);
+        card = new VBox(SPACING, Styles.wordmark(), heading, getKey, keyGroup);
         card.setPadding(new Insets(CARD_PADDING));
         card.setStyle(Styles.FRAME); // the same frame as the other screens
         card.setPrefWidth(CARD_WIDTH);
