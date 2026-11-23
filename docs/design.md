@@ -336,6 +336,7 @@ classDiagram
         +explainMiss(Stock stock, User user)* String
         +rule(User user)* String
         +scoreMath(Stock stock, User user)* String
+        +scoreLabel()* String
     }
     class Stability {
         +double DEFAULT_MAX_VOLATILITY$
