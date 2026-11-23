@@ -1,5 +1,6 @@
 package glassfolio.gui;
 
+import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleFunction;
 import javafx.animation.FadeTransition;
@@ -28,6 +29,8 @@ import javafx.scene.shape.LineTo;
 import javafx.scene.shape.MoveTo;
 import javafx.scene.shape.Path;
 import javafx.scene.shape.PathElement;
+import javafx.scene.shape.Polyline;
+import javafx.scene.shape.Shape;
 import javafx.util.Duration;
 
 /**
@@ -187,10 +190,15 @@ public final class Motion {
      */
     public static void drawLines(Node area) {
         for (Node node : area.lookupAll(".chart-series-line")) {
-            if (!(node instanceof Path line)) {
+            double length;
+            if (node instanceof Path path) {
+                length = lengthOf(path);
+            } else if (node instanceof Polyline polyline) {
+                length = lengthOf(polyline);
+            } else {
                 continue;
             }
-            double length = lengthOf(line);
+            Shape line = (Shape) node;
             if (length <= 0) {
                 continue;
             }
@@ -222,6 +230,21 @@ public final class Motion {
                 x = to.getX();
                 y = to.getY();
             }
+        }
+        return length;
+    }
+
+    /**
+     * Measures a line given as a list of points.
+     *
+     * @param line the line
+     * @return its length in pixels
+     */
+    private static double lengthOf(Polyline line) {
+        List<Double> points = line.getPoints();
+        double length = 0;
+        for (int i = 2; i + 1 < points.size(); i += 2) {
+            length += Math.hypot(points.get(i) - points.get(i - 2), points.get(i + 1) - points.get(i - 1));
         }
         return length;
     }

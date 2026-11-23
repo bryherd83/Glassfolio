@@ -331,6 +331,7 @@ classDiagram
     }
     class Sparkline {
         <<utility>>
+        +buildArea(List~Double~ values, String color, double height)$ Pane
         +build(List~Double~ values, boolean up, double width, double height)$ Pane
     }
     class Backdrop {

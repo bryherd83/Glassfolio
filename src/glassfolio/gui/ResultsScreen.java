@@ -28,6 +28,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -63,6 +64,8 @@ public final class ResultsScreen {
     private static final double CLIP_ROOM = 8; // keeps card borders, and the lifted top card, from being cut off by the scroll pane
     private static final double BAR_SPACING = 12;
     private static final double EXIT_GAP = 20;
+    private static final double HERO_CHART_HEIGHT = 120;
+    private static final String HERO_WORTH_STYLE = Styles.DISPLAY + "-fx-font-size: 40px; -fx-text-fill: -text;";
     /** The picks list plays its own entrance; every section after it builds in as it is scrolled to. */
     private static final int FIRST_REVEALED_SECTION = 1;
     private static final Insets BAR_PADDING = new Insets(22, 24, 18, 24);
@@ -447,8 +450,9 @@ public final class ResultsScreen {
         scoreBox.setAlignment(Pos.CENTER_RIGHT);
         scoreBox.setMinWidth(SCORE_COLUMN_WIDTH); // the trend line sits in the same place on every card
 
-        HBox head = new HBox(ROW_SPACING, rankLabel, details, gap,
-                Sparkline.build(trend, up, SPARK_WIDTH, SPARK_HEIGHT), scoreBox);
+        // the top pick's trend is drawn large in its hero, so its small line would only repeat it
+        Region trendLine = top ? new Region() : Sparkline.build(trend, up, SPARK_WIDTH, SPARK_HEIGHT);
+        HBox head = new HBox(ROW_SPACING, rankLabel, details, gap, trendLine, scoreBox);
         head.setAlignment(Pos.CENTER_LEFT);
 
         HBox tiles = new HBox(TILE_GAP,
@@ -470,7 +474,8 @@ public final class ResultsScreen {
                     value(Math.abs(versus), v -> String.format("$%,.0f", v), versus >= 0 ? Styles.UP : Styles.DOWN, order)));
         }
 
-        VBox card = new VBox(CARD_SPACING, head, tiles, why);
+        VBox card = top ? new VBox(CARD_SPACING, head, buildHero(suggestion, trend, context.budget()), tiles, why)
+                : new VBox(CARD_SPACING, head, tiles, why);
         card.setPadding(ROW_PADDING);
         card.setStyle(top ? TOP_CARD_STYLE : CARD_STYLE);
         if (top) { // keyboard focus starts here, so Back doesn't look like the main action
@@ -479,6 +484,29 @@ public final class ResultsScreen {
             card.setAccessibleText("Top pick: " + stock.getName() + ". " + suggestion.reason());
         }
         return card;
+    }
+
+    /**
+     * Builds the top pick's hero: what the budget became over the year, in large
+     * type that rolls up, over a wide glowing chart of the year that traces itself.
+     *
+     * @param top    the top suggestion
+     * @param trend  its past year as percent change, oldest first
+     * @param budget the user's budget
+     * @return the hero
+     */
+    private static StackPane buildHero(Suggestion top, List<Double> trend, double budget) {
+        Label worth = new Label();
+        worth.setStyle(HERO_WORTH_STYLE);
+        Motion.countUp(worth, top.worth(), v -> String.format("$%,.0f", v), 0);
+        Label caption = new Label(String.format("Your $%,.0f a year ago, worth today", budget));
+        caption.setStyle(Styles.META);
+        VBox figure = new VBox(caption, worth);
+        figure.setPickOnBounds(false);
+        Pane area = Sparkline.buildArea(trend, "-accent", HERO_CHART_HEIGHT);
+        StackPane hero = new StackPane(area, figure);
+        hero.setAlignment(Pos.TOP_LEFT);
+        return hero;
     }
 
     /**

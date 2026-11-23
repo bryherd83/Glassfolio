@@ -60,6 +60,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Start screen fits its content: the logo, the form with taller fields, then About and Change API key as small buttons with icons beside the theme and exit buttons. No empty space.
 - About opens inside the app as a solid card over the dimmed screen, so it is easy to read and never shows up on its own. Esc, Close or a click outside shuts it.
 - "How did each year go?": moving over the chart highlights the year and shows every index's return in one box, like the line chart above it. No more flicker.
+- The top pick has a hero: what your money became in large type that rolls up, over a wide glowing chart of its year that draws itself.
 - Screens change with a circular reveal: the next screen opens out of the middle like a lens, from the startup logo onward.
 - The start headline gets one sweep of light across it when the screen opens.
 - "How each index moved" draws its lines from left to right when you scroll to it.
