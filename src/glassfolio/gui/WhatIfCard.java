@@ -5,7 +5,6 @@ import glassfolio.model.PastInvestment;
 import glassfolio.model.Stock;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -24,18 +23,15 @@ final class WhatIfCard {
     private static final int MAX_MONTHS = 12;
     private static final int START_MONTHS = 6;
     private static final double CARD_SPACING = 12;
-    private static final double ROW_SPACING = 10;
+    private static final double ROW_SPACING = 28; // the three values are grouped by space, not boxes
     private static final double VALUE_SPACING = 2;
     private static final Insets CARD_PADDING = new Insets(16, 18, 16, 18);
-    private static final Insets VALUE_PADDING = new Insets(10, 14, 10, 14);
     private static final double PERCENT = 100;
     private static final String HEADING_STYLE = Styles.SECTION;
     private static final String WHEN_STYLE = Styles.BODY;
-    private static final String NAME_STYLE = Styles.CAPS;
+    private static final String NAME_STYLE = Styles.META;
     private static final String WORTH_STYLE = Styles.DISPLAY + "-fx-font-size: 24px; -fx-text-fill: ";
     private static final String CHANGE_STYLE = Styles.META + "-fx-text-fill: ";
-    private static final String VALUE_BOX_STYLE = "-fx-background-color: linear-gradient(to bottom right, -rank-bg, -tint-2);"
-            + " -fx-background-radius: 16;";
     private static final String NO_DATA = "No data";
     private static final String PAST_ONLY_NOTE = "Past year only. Not a forecast.";
 
@@ -68,14 +64,12 @@ final class WhatIfCard {
         for (int i = 0; i < indexes.size(); i++) {
             Stock stock = indexes.get(i);
             List<Double> year = history.getPercentChange(stock.getTicker());
-            Label name = new Label(stock.getName().toUpperCase(Locale.ROOT)); // JavaFX CSS has no text-transform
+            Label name = new Label(stock.getName());
             name.setStyle(NAME_STYLE);
             Label worth = new Label();
             worth.setStyle(WORTH_STYLE + "-series-" + (i + 1) + ";"); // same color as the index's chart line
             Label change = new Label();
             VBox box = new VBox(VALUE_SPACING, name, worth, change);
-            box.setPadding(VALUE_PADDING);
-            box.setStyle(VALUE_BOX_STYLE);
             box.setPrefWidth(0); // every index gets the same share of the row
             HBox.setHgrow(box, Priority.ALWAYS);
             values.getChildren().add(box);

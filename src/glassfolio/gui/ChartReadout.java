@@ -33,7 +33,7 @@ final class ChartReadout {
             -fx-border-color: -field-border; -fx-border-radius: 12;
             -fx-effect: dropshadow(gaussian, -glow, 16, 0, 0, 4);
             """;
-    private static final String DATE_STYLE = Styles.CAPS; // small grey caps, like the form labels
+    private static final String DATE_STYLE = Styles.META;
     private static final String VALUE_STYLE = Styles.DISPLAY + "-fx-font-size: 13px; -fx-text-fill: ";
     private static final String DOT_STYLE = "-fx-stroke: -surface; -fx-stroke-width: 2; -fx-fill: ";
 
@@ -99,7 +99,7 @@ final class ChartReadout {
             guide.setEndX(bottom.getX());
             guide.setEndY(bottom.getY());
 
-            date.setText(dateLabel.apply(day).toUpperCase(java.util.Locale.ROOT));
+            date.setText(dateLabel.apply(day));
             for (int i = 0; i < names.size(); i++) {
                 List<Double> line = values.get(i);
                 boolean has = day < line.size();

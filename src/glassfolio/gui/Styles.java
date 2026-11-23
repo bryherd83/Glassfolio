@@ -14,9 +14,12 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.control.Tooltip;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
+import javafx.util.Duration;
 
 /**
  * Every shared style in one place. Styles only use the named colors from
@@ -220,6 +223,80 @@ public final class Styles {
         button.hoverProperty().addListener((obs, was, over) -> restyle.run());
         button.disabledProperty().addListener((obs, was, disabled) -> restyle.run());
         Motion.addHoverPop(button);
+    }
+
+    // Icon outlines on a 24 px grid, drawn as strokes so they follow the text color
+    /** A sun, for switching to the light theme. */
+    public static final String ICON_SUN = "M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0-8 M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4"
+            + " M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4";
+    /** A crescent moon, for switching to the dark theme. */
+    public static final String ICON_MOON = "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z";
+    /** A cross, for closing the app. */
+    public static final String ICON_CLOSE = "M6 6l12 12 M18 6L6 18";
+    /** Two overlapping sheets, for copying. */
+    public static final String ICON_COPY = "M10 9h9a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"
+            + " M5 15H4.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v.5";
+    /** A check mark, shown briefly after a copy worked. */
+    public static final String ICON_CHECK = "M5 12.5l4.5 4.5L19 7.5";
+    /** How long the mouse rests on a control before its tip shows; the default 1 s makes help easy to miss. */
+    public static final Duration TIP_DELAY = Duration.millis(250);
+    private static final String ICON_STROKE = "-fx-fill: transparent; -fx-stroke: -text; -fx-stroke-width: 1.7;"
+            + " -fx-stroke-line-cap: round; -fx-stroke-line-join: round;";
+    private static final double ICON_BUTTON_SIZE = 40;
+    /** A round icon-only button: the same light outline as the secondary buttons. */
+    private static final String ICON_BUTTON = """
+            -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
+            -fx-background-radius: 999; -fx-padding: 0; -fx-cursor: hand;
+            """;
+    /** A round icon button under the mouse: its outline turns the accent color. */
+    private static final String ICON_BUTTON_HOVER = """
+            -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1;
+            -fx-background-radius: 999; -fx-padding: 0; -fx-cursor: hand;
+            """;
+
+    /**
+     * Builds a round button that shows only an icon. Its name is the tooltip and
+     * what screen readers say, since there is no visible text.
+     *
+     * @param path the icon outline, one of the ICON_ constants
+     * @param name what the button does, for example "Exit"
+     * @return the button
+     */
+    public static Button iconButton(String path, String name) {
+        Button button = new Button();
+        setIcon(button, path);
+        clickable(button, ICON_BUTTON, ICON_BUTTON_HOVER);
+        button.setMinSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
+        button.setPrefSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
+        button.setMaxSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
+        setName(button, name);
+        return button;
+    }
+
+    /**
+     * Swaps the icon on an icon button.
+     *
+     * @param button the button
+     * @param path   the new icon outline, one of the ICON_ constants
+     */
+    public static void setIcon(Button button, String path) {
+        SVGPath icon = new SVGPath();
+        icon.setContent(path);
+        icon.setStyle(ICON_STROKE);
+        button.setGraphic(icon);
+    }
+
+    /**
+     * Renames an icon button: its tooltip and what screen readers say.
+     *
+     * @param button the button
+     * @param name   what the button does now
+     */
+    public static void setName(Button button, String name) {
+        Tooltip tip = new Tooltip(name);
+        tip.setShowDelay(TIP_DELAY);
+        button.setTooltip(tip);
+        button.setAccessibleText(name);
     }
 
     /**

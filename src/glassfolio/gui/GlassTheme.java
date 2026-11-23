@@ -23,6 +23,8 @@ public final class GlassTheme {
     public static final double SCENE_HEIGHT = 880; // tall enough for the form, the profile guide and the market strip
 
     private static final String THEME_LISTENER_KEY = "themeListener";
+    private static final String LIGHT_TO_DARK = "Switch to dark theme";
+    private static final String DARK_TO_LIGHT = "Switch to light theme";
 
     private GlassTheme() {
     }
@@ -69,27 +71,43 @@ public final class GlassTheme {
     }
 
     /**
-     * Builds the button that switches between the light and dark theme.
+     * Builds the round button that switches between the light and dark theme. It
+     * shows the theme it switches to: a moon in the light theme, a sun in the dark.
+     * The listener is weak, so screens that were left can still be garbage collected.
      *
      * @param theme the app's current theme
      * @return the button
      */
     public static Button buildThemeSwitch(ObjectProperty<Theme> theme) {
-        Button button = new Button("Switch theme");
-        Styles.clickable(button, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
+        Button button = Styles.iconButton(Styles.ICON_MOON, LIGHT_TO_DARK);
+        ChangeListener<Theme> showNext = (obs, oldTheme, newTheme) -> showNextTheme(button, newTheme);
+        showNextTheme(button, theme.get());
+        button.getProperties().put(THEME_LISTENER_KEY, showNext); // the button keeps the listener alive
+        theme.addListener(new WeakChangeListener<>(showNext));
         button.setOnAction(e -> theme.set(theme.get().other()));
         return button;
     }
 
     /**
-     * Builds the button that closes the app. The app opens full screen with no
+     * Sets the theme button's icon and name to the theme a click switches to.
+     *
+     * @param button the theme button
+     * @param now    the theme in use
+     */
+    private static void showNextTheme(Button button, Theme now) {
+        boolean light = now == Theme.LIGHT;
+        Styles.setIcon(button, light ? Styles.ICON_MOON : Styles.ICON_SUN);
+        Styles.setName(button, light ? LIGHT_TO_DARK : DARK_TO_LIGHT);
+    }
+
+    /**
+     * Builds the round button that closes the app. The app opens full screen with no
      * window bar, so this is the one exit that needs no keyboard shortcut.
      *
      * @return the button
      */
     public static Button buildExitButton() {
-        Button button = new Button("Exit");
-        Styles.clickable(button, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
+        Button button = Styles.iconButton(Styles.ICON_CLOSE, "Exit");
         button.setOnAction(e -> Platform.exit());
         return button;
     }
