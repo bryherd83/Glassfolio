@@ -59,6 +59,8 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Results: each pick's numbers sit in one plain row instead of four small boxes. Theme, Copy summary and Exit are round icon buttons (point at one to see its name).
 
 ### Fixed
+- The "What your money became" slider stays inside its card.
+- Dark theme: the "Year by year" legend shows each index's color clearly.
 - The results screen opens again. It stopped with an error before showing any suggestions.
 
 ## 0.3.1 – 2026-11-18

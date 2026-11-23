@@ -350,7 +350,8 @@ public final class Styles {
             .combo-box-popup .list-view .list-cell { -fx-background-color: -bg; -fx-text-fill: -text; }
             .combo-box-popup .list-view .list-cell:hover { -fx-background-color: -rank-bg; }
             .progress-indicator { -fx-progress-color: -accent; }
-            .slider .track { -fx-background-color: -field-border; -fx-background-radius: 999; -fx-pref-height: 6; }
+            /* the slider skin widens its track by the corner radius, so the radius stays at half the height */
+            .slider .track { -fx-background-color: -field-border; -fx-background-radius: 3; -fx-pref-height: 6; }
             .slider .thumb {
                 -fx-background-color: linear-gradient(to right, -accent, -series-2);
                 -fx-background-radius: 999; -fx-padding: 9; -fx-effect: dropshadow(gaussian, -edge, 10, 0.2, 0, 3);
@@ -369,6 +370,9 @@ public final class Styles {
             .default-color0.chart-legend-item-symbol { -fx-background-color: -series-1, -surface; }
             .default-color1.chart-legend-item-symbol { -fx-background-color: -series-2, -surface; }
             .default-color2.chart-legend-item-symbol { -fx-background-color: -series-3, -surface; }
+            .bar-legend-symbol.default-color0 { -fx-background-color: -series-1; }
+            .bar-legend-symbol.default-color1 { -fx-background-color: -series-2; }
+            .bar-legend-symbol.default-color2 { -fx-background-color: -series-3; }
             .default-color0.chart-bar { -fx-bar-fill: -series-1; -fx-background-radius: 4 4 0 0; }
             .default-color1.chart-bar { -fx-bar-fill: -series-2; -fx-background-radius: 4 4 0 0; }
             .default-color2.chart-bar { -fx-bar-fill: -series-3; -fx-background-radius: 4 4 0 0; }
