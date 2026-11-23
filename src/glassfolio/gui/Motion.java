@@ -1,5 +1,6 @@
 package glassfolio.gui;
 
+import java.util.Locale;
 import java.util.function.DoubleFunction;
 import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
@@ -10,15 +11,23 @@ import javafx.animation.ScaleTransition;
 import javafx.animation.Timeline;
 import javafx.animation.TranslateTransition;
 import javafx.beans.InvalidationListener;
+import javafx.beans.binding.Bindings;
 import javafx.beans.Observable;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.geometry.Bounds;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
+import javafx.scene.shape.PathElement;
 import javafx.util.Duration;
 
 /**
@@ -34,6 +43,12 @@ public final class Motion {
     private static final Duration ROW_FADE = Duration.millis(350);
     private static final Duration ROW_STAGGER = Duration.millis(120);
     private static final double ROW_OFFSET = 16;
+    private static final Duration DRAW_TIME = Duration.millis(1600);
+    private static final String SHINE_KEY = "glassfolio.shine";
+    private static final double SHINE_WIDTH = 0.12; // half the light band, as a share of the text's width
+    private static final Duration SHINE_TIME = Duration.millis(1300);
+    private static final Duration SHINE_DELAY = Duration.millis(700); // after the headline has faded in
+    private static final double PERCENT = 100;
     /** A section's node property holding a Runnable to run the moment it is revealed, for its own motion. */
     public static final String ON_REVEAL = "glassfolio.onReveal";
     private static final Duration REVEAL = Duration.millis(650);
@@ -122,14 +137,29 @@ public final class Motion {
         InvalidationListener check = new InvalidationListener() {
             @Override
             public void invalidated(Observable obs) {
-                Bounds view = scroll.localToScene(scroll.getLayoutBounds());
-                Bounds own = section.localToScene(section.getLayoutBounds());
-                if (view.getHeight() <= 0 || own.getMinY() > view.getMaxY() - REVEAL_MARGIN) {
-                    return; // not on screen yet
+                // measured in the scroll pane's own terms: screen positions are wrong until it has its real size
+                double viewHeight = scroll.getViewportBounds().getHeight();
+                double contentHeight = scroll.getContent() == null ? 0 : scroll.getContent().getLayoutBounds().getHeight();
+                Scene scene = scroll.getScene();
+                // before its first real layout the scroll pane reports a viewport as tall as its whole content
+                if (scene == null || viewHeight <= 0 || contentHeight <= 0 || viewHeight > scene.getHeight()) {
+                    return; // not laid out yet
+                }
+                boolean placed = section.getLayoutY() > 0
+                        || section.getParent() == null || section.getParent().getChildrenUnmodifiable().indexOf(section) == 0;
+                if (!placed) {
+                    return; // the column hasn't laid its children out yet, so every section still says y = 0
+                }
+                double viewTop = scroll.getVvalue() * Math.max(0, contentHeight - viewHeight);
+                if (section.getLayoutY() > viewTop + viewHeight - REVEAL_MARGIN) {
+                    return; // still below the visible part
                 }
                 scroll.vvalueProperty().removeListener(this);
                 scroll.viewportBoundsProperty().removeListener(this);
                 section.layoutYProperty().removeListener(this);
+                if (scroll.getContent() != null) {
+                    scroll.getContent().layoutBoundsProperty().removeListener(this);
+                }
                 FadeTransition fade = new FadeTransition(REVEAL, section);
                 fade.setToValue(1);
                 TranslateTransition rise = new TranslateTransition(REVEAL, section);
@@ -144,6 +174,106 @@ public final class Motion {
         scroll.vvalueProperty().addListener(check);
         scroll.viewportBoundsProperty().addListener(check);
         section.layoutYProperty().addListener(check); // the first layout places sections already in view
+        if (scroll.getContent() != null) {
+            scroll.getContent().layoutBoundsProperty().addListener(check);
+        }
+    }
+
+    /**
+     * Draws every chart line inside a node from left to right, as if a pen
+     * traced it: each line starts fully dashed away and the dash slides in.
+     *
+     * @param area the node holding the line chart
+     */
+    public static void drawLines(Node area) {
+        for (Node node : area.lookupAll(".chart-series-line")) {
+            if (!(node instanceof Path line)) {
+                continue;
+            }
+            double length = lengthOf(line);
+            if (length <= 0) {
+                continue;
+            }
+            line.getStrokeDashArray().setAll(length, length);
+            line.setStrokeDashOffset(length);
+            Timeline trace = new Timeline(new KeyFrame(DRAW_TIME,
+                    new KeyValue(line.strokeDashOffsetProperty(), 0, EASE_OUT)));
+            trace.setOnFinished(e -> line.getStrokeDashArray().clear()); // a plain line again, for hover and resize
+            trace.play();
+        }
+    }
+
+    /**
+     * Measures a chart line made of straight segments.
+     *
+     * @param line the line
+     * @return its length in pixels
+     */
+    private static double lengthOf(Path line) {
+        double length = 0;
+        double x = 0;
+        double y = 0;
+        for (PathElement step : line.getElements()) {
+            if (step instanceof MoveTo move) {
+                x = move.getX();
+                y = move.getY();
+            } else if (step instanceof LineTo to) {
+                length += Math.hypot(to.getX() - x, to.getY() - y);
+                x = to.getX();
+                y = to.getY();
+            }
+        }
+        return length;
+    }
+
+    /**
+     * Lays a light band over a label, ready to sweep across it once, like light
+     * catching glass. The label keeps its own look; the band is a copy of the
+     * text painted only where the light is. Play it with {@link #playShine}.
+     *
+     * @param label the label, with its style already set
+     * @return the label with the band on top, to put in the layout instead of the label
+     */
+    public static StackPane addShine(Label label) {
+        Label band = new Label();
+        band.textProperty().bind(label.textProperty());
+        band.setMouseTransparent(true);
+        DoubleProperty at = new SimpleDoubleProperty(-SHINE_WIDTH); // where the light is, 0 to 1 across the text
+        String look = label.getStyle();
+        band.styleProperty().bind(Bindings.createStringBinding(() -> look + shineFill(at.get()), at));
+        StackPane both = new StackPane(label, band);
+        both.setAlignment(Pos.CENTER_LEFT);
+        both.getProperties().put(SHINE_KEY, new Timeline(
+                new KeyFrame(Duration.ZERO, new KeyValue(at, -SHINE_WIDTH)),
+                new KeyFrame(SHINE_TIME, new KeyValue(at, 1 + SHINE_WIDTH, Interpolator.EASE_BOTH))));
+        return both;
+    }
+
+    /**
+     * Sweeps the light across a label once, after the screen's entrance.
+     *
+     * @param shined a node from {@link #addShine}; anything else is left alone
+     */
+    public static void playShine(Node shined) {
+        if (shined.getProperties().get(SHINE_KEY) instanceof Timeline sweep) {
+            sweep.setDelay(SHINE_DELAY);
+            sweep.playFromStart();
+        }
+    }
+
+    /**
+     * Builds the band's text paint: clear, then a soft white peak at the light's
+     * place, then clear again.
+     *
+     * @param at where the light is, 0 to 1 across the text
+     * @return the CSS text fill
+     */
+    private static String shineFill(double at) {
+        double from = Math.clamp(at - SHINE_WIDTH, 0, 1) * PERCENT;
+        double peak = Math.clamp(at, 0, 1) * PERCENT;
+        double to = Math.clamp(at + SHINE_WIDTH, 0, 1) * PERCENT;
+        return String.format(Locale.ROOT, "-fx-text-fill: linear-gradient(to right, transparent %.2f%%,"
+                + " rgba(255,255,255,0.8) %.2f%%, transparent %.2f%%);", from, peak, to);
     }
 
     /**

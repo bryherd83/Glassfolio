@@ -235,7 +235,7 @@ public final class ResultsScreen {
      * @param stage the app's window
      */
     public void show(Stage stage) {
-        stage.getScene().setRoot(screenRoot); // same Scene, so full screen stays on
+        GlassTheme.showScreen(stage, screenRoot);
         Motion.playEntrance(root);
         focusTopPick(stage.getScene());
     }

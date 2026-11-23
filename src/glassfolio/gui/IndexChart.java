@@ -120,6 +120,7 @@ final class IndexChart {
         VBox card = new VBox(CARD_SPACING, header, holder);
         card.setPadding(CARD_PADDING);
         card.setStyle(Styles.SOLID_CARD);
+        card.getProperties().put(Motion.ON_REVEAL, (Runnable) () -> Motion.drawLines(holder)); // lines trace in
         return card;
     }
 

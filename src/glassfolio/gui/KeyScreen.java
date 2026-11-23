@@ -166,7 +166,7 @@ public final class KeyScreen {
         showBusy(false);
         backButton.setVisible(canGoBack);
         backButton.setManaged(canGoBack);
-        stage.getScene().setRoot(screenRoot);
+        GlassTheme.showScreen(stage, screenRoot);
         Motion.playEntrance(card);
         keyField.requestFocus();
     }

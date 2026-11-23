@@ -1,14 +1,24 @@
 package glassfolio.gui;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.beans.value.WeakChangeListener;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.SnapshotParameters;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Circle;
+import javafx.scene.transform.Transform;
+import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Builds the app's one themed Scene and each screen's root: puts the backdrop
@@ -23,6 +33,7 @@ public final class GlassTheme {
     public static final double SCENE_HEIGHT = 880; // tall enough for the form, the profile guide and the market strip
 
     private static final String THEME_LISTENER_KEY = "themeListener";
+    private static final Duration WIPE_TIME = Duration.millis(750);
     private static final String LIGHT_TO_DARK = "Switch to dark theme";
     private static final String DARK_TO_LIGHT = "Switch to light theme";
 
@@ -68,6 +79,45 @@ public final class GlassTheme {
                 scene.getStylesheets().setAll(Styles.SHEET_URL, newTheme.stylesheet());
         scene.getProperties().put(THEME_LISTENER_KEY, listener); // the Scene keeps the listener alive
         theme.addListener(new WeakChangeListener<>(listener));
+    }
+
+    /**
+     * Swaps a new screen in with a circular reveal: the new screen opens out of
+     * the middle over a still of the old one, like a lens opening. The very first
+     * screen, or a window not laid out yet, swaps in at once. Everything uses the
+     * same Scene, because replacing the Scene ends full screen.
+     *
+     * @param stage the app's window
+     * @param next  the new screen's root, from {@link #buildRoot}
+     */
+    public static void showScreen(Stage stage, Region next) {
+        Scene scene = stage.getScene();
+        Parent old = scene.getRoot();
+        double width = scene.getWidth();
+        double height = scene.getHeight();
+        if (old == next || old.getChildrenUnmodifiable().isEmpty() || width <= 0 || height <= 0) {
+            scene.setRoot(next);
+            return;
+        }
+        // the still is taken at the screen's real pixel density, so it doesn't look soft while the lens opens
+        SnapshotParameters sharp = new SnapshotParameters();
+        sharp.setTransform(Transform.scale(stage.getOutputScaleX(), stage.getOutputScaleY()));
+        ImageView still = new ImageView(old.snapshot(sharp, null));
+        still.setFitWidth(width);
+        still.setFitHeight(height);
+        still.setManaged(false);
+        Circle lens = new Circle(width / 2, height / 2, 0);
+        next.setClip(lens);
+        StackPane during = new StackPane(still, next);
+        scene.setRoot(during);
+        Timeline open = new Timeline(new KeyFrame(WIPE_TIME,
+                new KeyValue(lens.radiusProperty(), Math.hypot(width, height) / 2, Motion.EASE_OUT)));
+        open.setOnFinished(e -> {
+            next.setClip(null);
+            during.getChildren().clear(); // frees the new screen to become the root
+            scene.setRoot(next);
+        });
+        open.play();
     }
 
     /**

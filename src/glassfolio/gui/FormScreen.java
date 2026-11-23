@@ -198,11 +198,12 @@ public final class FormScreen {
      * @param stage the app's window
      */
     public void show(Stage stage) {
-        stage.getScene().setRoot(screenRoot); // same Scene, so full screen stays on
+        GlassTheme.showScreen(stage, screenRoot);
         Motion.playEntrance(frame);
         for (int i = 0; i < heroLines.size(); i++) {
             Motion.fadeInStaggered(heroLines.get(i), HERO_STAGGER_START + i); // the headline, then the line under it
         }
+        Motion.playShine(heroLines.get(0)); // one light sweep across the headline, the screen's single flourish
         chart.play();
     }
 
@@ -402,8 +403,9 @@ public final class FormScreen {
         welcomeBox.getChildren().setAll(welcomeRow, sinceLine);
         welcomeBox.managedProperty().bind(welcomeBox.visibleProperty());
         welcomeBox.setVisible(false); // only for someone who has been here before
-        heroLines.addAll(List.of(headline, blurb));
-        VBox intro = new VBox(FORM_SPACING / 2, welcomeBox, new VBox(HEADLINE_GAP, headline, blurb));
+        StackPane shinedHeadline = Motion.addShine(headline);
+        heroLines.addAll(List.of(shinedHeadline, blurb));
+        VBox intro = new VBox(FORM_SPACING / 2, welcomeBox, new VBox(HEADLINE_GAP, shinedHeadline, blurb));
 
         Hyperlink quizLink = new Hyperlink("Not sure? Take the quiz");
         quizLink.setStyle(LINK_STYLE);

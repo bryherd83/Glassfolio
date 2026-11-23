@@ -23,7 +23,7 @@ import javafx.util.Duration;
 /**
  * The startup screen: three bars in the chart's colors rise like a small
  * rising chart while the chime plays, the wordmark appears under them, and the
- * screen fades into the start screen. A click or any key skips it.
+ * start screen opens over it. A click or any key skips it.
  */
 public final class BootScreen {
     private static final double BAR_WIDTH = 14;
@@ -38,7 +38,6 @@ public final class BootScreen {
     private static final Duration WORDMARK_FADE = Duration.millis(600);
     private static final double WORDMARK_RISE = 12;
     private static final Duration HOLD = Duration.millis(300);
-    private static final Duration FADE_OUT = Duration.millis(450);
     // solid ink and smaller, so the start headline right after is the only gradient moment
     private static final String WORDMARK_STYLE = Styles.DISPLAY + "-fx-font-size: 34px; -fx-text-fill: -text;";
 
@@ -74,7 +73,7 @@ public final class BootScreen {
         logo = new VBox(LOGO_SPACING, bars, wordmark);
         logo.setAlignment(Pos.CENTER);
 
-        Region root = GlassTheme.buildRoot(new StackPane(logo)); // the same blobs as the screens it fades into
+        Region root = GlassTheme.buildRoot(new StackPane(logo)); // the same blobs as the screen that opens over it
         root.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> finish());
         root.addEventFilter(KeyEvent.KEY_PRESSED, e -> finish());
         screenRoot = root;
@@ -110,10 +109,8 @@ public final class BootScreen {
         ParallelTransition word = new ParallelTransition(showWord, liftWord);
         word.setDelay(WORDMARK_DELAY);
 
-        FadeTransition fadeOut = new FadeTransition(FADE_OUT, logo);
-        fadeOut.setToValue(0);
-
-        sequence = new SequentialTransition(new ParallelTransition(rise, word), new PauseTransition(HOLD), fadeOut);
+        // no fade-out: the logo stays up, and the start screen opens over it like a lens
+        sequence = new SequentialTransition(new ParallelTransition(rise, word), new PauseTransition(HOLD));
         sequence.setOnFinished(e -> finish());
         sequence.play();
     }

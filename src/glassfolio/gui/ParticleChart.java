@@ -63,12 +63,13 @@ public final class ParticleChart extends Pane {
     private static final double STAGGER = 0.45; // bottom shards land first, the top ones last
     private static final double NANOS_PER_SECOND = 1e9;
     private static final long RANDOM_SEED = 350; // same layout every launch
-    // the hologram split: shards near the mouse fly apart, then glide back
-    private static final double SPLIT_REACH = 35;     // chart units around the mouse that react
-    private static final double SPLIT_PUSH = 30;      // how far the nearest shards fly
-    private static final double SPLIT_FOLLOW = 0.16;  // how fast a shard moves toward where it should be
-    private static final double SPLIT_DEPTH = 0.6;    // shards also scatter in depth, for the 3D look
-    private static final long SPLIT_HOLD_NANOS = 1_000_000_000L; // a split shard stays apart a second
+    // the mouse parts the shards gently, like a hand through water: a wide, soft push that eases
+    // back at once, instead of a burst that held for a second and read as flashing
+    private static final double SPLIT_REACH = 48;     // chart units around the mouse that react
+    private static final double SPLIT_PUSH = 9;       // how far the nearest shards move
+    private static final double SPLIT_FOLLOW = 0.07;  // how fast a shard moves toward where it should be
+    private static final double SPLIT_DEPTH = 0.3;    // shards also part a little in depth, for the 3D look
+    private static final long SPLIT_HOLD_NANOS = 0; // shards start drifting back as soon as the mouse moves on
     private static final double SPLIT_AT_REST = 0.05; // chart units left to move before a shard counts as still
     private static final double VIEW_HALF_ANGLE = Math.toRadians(FIELD_OF_VIEW / 2);
 
@@ -345,7 +346,7 @@ public final class ParticleChart extends Pane {
         private final double[] target;
         private final double[] corners; // each shard's corner offsets, a random orientation
         private final double[] delay;
-        private final double[] push;    // each shard's extra offset from the hologram split
+        private final double[] push;    // each shard's extra offset where the mouse parts them
         private final long[] heldUntil; // when a split shard may start drifting back
         private final Random random;
         private int added;
@@ -485,7 +486,7 @@ public final class ParticleChart extends Pane {
         }
 
         /**
-         * Pushes the shards near the mouse apart, like a hologram breaking up,
+         * Parts the shards near the mouse gently, like a hand through water,
          * and lets the others drift back to their places.
          *
          * @param mouseX the mouse across the chart, in chart units, or NaN when it is away

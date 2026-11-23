@@ -238,6 +238,7 @@ classDiagram
         <<utility>>
         +buildScene(ObjectProperty~Theme~ theme)$ Scene
         +buildRoot(Region content)$ Region
+        +showScreen(Stage stage, Region next)$
         +applyTheme(Scene scene, ObservableValue~Theme~ theme)$
         +buildThemeSwitch(ObjectProperty~Theme~ theme)$ Button
         +buildExitButton()$ Button
@@ -310,6 +311,9 @@ classDiagram
         <<utility>>
         +String ON_REVEAL$
         +revealOnScroll(ScrollPane scroll, Node section)$
+        +drawLines(Node area)$
+        +addShine(Label label)$ StackPane
+        +playShine(Node shined)$
         +addHoverEdge(Region card)$
         +playEntrance(Node node)$
         +addHoverPop(Button button)$
