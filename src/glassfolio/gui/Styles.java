@@ -261,6 +261,8 @@ public final class Styles {
     /** A key on a 16 px grid, for the Change API key button. */
     public static final String ICON_KEY = "M10.5 2a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7 M8 7.5L2.5 13 M4 11.5l1.5 1.5"
             + " M5.5 10l1.5 1.5";
+    /** A left arrow on a 16 px grid, for Back. */
+    public static final String ICON_BACK = "M10 3.5L5.5 8l4.5 4.5";
     /** A dollar sign on a 16 px grid, for money sections. */
     public static final String ICON_DOLLAR = "M8 1.5v13 M11 4.5H6.8a2 2 0 0 0 0 4h2.4a2 2 0 0 1 0 4H5";
     /** A wallet on a 16 px grid, for the savings section. */

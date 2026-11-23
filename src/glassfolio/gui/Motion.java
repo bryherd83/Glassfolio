@@ -14,6 +14,7 @@ import javafx.beans.property.SimpleDoubleProperty;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 import javafx.util.Duration;
 
 /**
@@ -29,8 +30,8 @@ public final class Motion {
     private static final Duration ROW_FADE = Duration.millis(350);
     private static final Duration ROW_STAGGER = Duration.millis(120);
     private static final double ROW_OFFSET = 16;
-    private static final Duration LIFT = Duration.millis(180);
-    private static final double LIFT_HEIGHT = -4;
+    /** The edge a hovered card gets: the theme glow on both of its border lines. */
+    private static final String HOVER_EDGE = "-fx-border-color: -edge, -edge;";
     private static final Duration COUNT = Duration.millis(900);
     /** Fast start, soft landing, so motion settles instead of stopping hard; shared so everything eases alike. */
     static final Interpolator EASE_OUT = Interpolator.SPLINE(0.2, 0.8, 0.2, 1);
@@ -84,18 +85,16 @@ public final class Motion {
     }
 
     /**
-     * Makes a card float up a little while the mouse is over it. It moves by whole
-     * pixels and uses no effect, so the card's text stays sharp.
+     * Gives a card a glowing edge while the mouse is over it. Nothing moves: a
+     * card that rose under the mouse could slide away from the pointer at its
+     * edge and flicker between hovered and not.
      *
-     * @param card the card
+     * @param card the card, with its normal style already set
      */
-    public static void addHoverLift(Node card) {
-        Timeline lift = new Timeline();
+    public static void addHoverEdge(Region card) {
         card.hoverProperty().addListener((obs, wasHover, hover) -> {
-            lift.stop();
-            lift.getKeyFrames().setAll(new KeyFrame(LIFT,
-                    new KeyValue(card.translateYProperty(), hover ? LIFT_HEIGHT : 0, EASE_OUT)));
-            lift.playFromStart();
+            String normal = card.getStyle().replace(HOVER_EDGE, "");
+            card.setStyle(hover ? normal + HOVER_EDGE : normal);
         });
     }
 

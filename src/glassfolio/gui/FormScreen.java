@@ -48,8 +48,8 @@ import javafx.stage.Stage;
 public final class FormScreen {
     private static final String STABILITY = "Stability";
     private static final String GROWTH = "Growth";
-    private static final double FORM_SHARE = 0.4; // the form panel takes 40% of the frame
-    private static final double FRAME_MAX_WIDTH = 1360;
+    private static final double FORM_SHARE = 0.46; // the form takes a little under half; the picture the rest
+    private static final double FRAME_MAX_WIDTH = 1180;
     private static final Insets FRAME_MARGIN = new Insets(28, 48, 28, 48); // leaves room to see the background
     private static final double FRAME_INSET = 12; // the gap between the frame's edge and the scene panel
     private static final double SCENE_RADIUS = 22;

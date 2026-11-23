@@ -62,6 +62,7 @@ public final class ResultsScreen {
     private static final double PERCENT = 100;
     private static final double CLIP_ROOM = 8; // keeps card borders, and the lifted top card, from being cut off by the scroll pane
     private static final double BAR_SPACING = 12;
+    private static final double EXIT_GAP = 20;
     private static final Insets BAR_PADDING = new Insets(22, 24, 18, 24);
     private static final double TILE_SPACING = 2;
     private static final Insets TILE_PADDING = new Insets(12, 18, 12, 18);
@@ -116,8 +117,6 @@ public final class ResultsScreen {
             """.formatted(RANK_SIZE / 2) + Styles.HEADING;
     // plain grey text, so it can't be mistaken for a rank badge or the "Not suggested" tag
     private static final String PROFILE_CHIP_STYLE = Styles.HEADING + "-fx-font-size: 13px; -fx-text-fill: -text-3;";
-    private static final String BACK_STYLE = "-fx-background-color: transparent; -fx-text-fill: -accent; "
-            + "-fx-font-size: 13px; -fx-padding: 8 10; -fx-cursor: hand;";
     private static final String MISSED_NAME_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-text-fill: -text;";
     /** The "Not suggested" title as a small violet tag, so the card has a clear start. */
     private static final String MISSED_HEADING_STYLE = Styles.HEADING
@@ -290,8 +289,9 @@ public final class ResultsScreen {
         Styles.clickable(switchProfile, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
         switchProfile.setOnAction(e -> onSwitch.run());
 
-        Button back = new Button("Back"); // a plain link-like button, so the two real choices stand out
-        Styles.clickable(back, BACK_STYLE, BACK_STYLE + "-fx-underline: true;");
+        Button back = new Button("Back"); // far left, like a browser's back, and far from Exit on the right
+        back.setGraphic(Styles.icon(Styles.ICON_BACK));
+        Styles.clickable(back, Styles.SMALL_BUTTON, Styles.SMALL_BUTTON_HOVER);
         back.setOnAction(e -> onBack.run());
 
         Button copy = Styles.iconButton(Styles.ICON_COPY, COPY_TEXT);
@@ -312,8 +312,10 @@ public final class ResultsScreen {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox brand = Styles.wordmark();
-        HBox bar = new HBox(BAR_SPACING, brand, title, profile, spacer, back, switchProfile,
-                copy, GlassTheme.buildThemeSwitch(theme), GlassTheme.buildExitButton());
+        Region exitGap = new Region(); // keeps Exit apart from the everyday buttons
+        exitGap.setMinWidth(EXIT_GAP);
+        HBox bar = new HBox(BAR_SPACING, back, brand, title, profile, spacer, switchProfile,
+                copy, GlassTheme.buildThemeSwitch(theme), exitGap, GlassTheme.buildExitButton());
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(BAR_PADDING);
         bar.setStyle(HEADER_STYLE); // the frame's header, set off by a hairline
@@ -390,7 +392,7 @@ public final class ResultsScreen {
                 VBox.setMargin(row, TOP_CARD_LIFT);
             }
             Motion.fadeInStaggered(row, i);
-            Motion.addHoverLift(row);
+            Motion.addHoverEdge(row);
         }
         return list;
     }

@@ -19,7 +19,7 @@ import javafx.scene.layout.VBox;
  * stays hidden until data arrives, so a missing key or no internet just leaves it out.
  */
 public final class MarketStrip {
-    private static final double ITEM_SPACING = 32; // the three indexes are set apart by space, not dividers
+    private static final double ITEM_SPACING = 20; // the three indexes are set apart by space, not dividers
     private static final Insets OUTER_PADDING = new Insets(0, 18, 18, 18); // floats just inside the picture panel
     private static final Insets BAR_PADDING = new Insets(14, 20, 14, 20);
     private static final double LINE_SPACING = 3;
@@ -91,10 +91,8 @@ public final class MarketStrip {
         value.setMinWidth(Region.USE_PREF_SIZE); // the number is never cut to "..."
         change.setMinWidth(Region.USE_PREF_SIZE);
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox item = new HBox(new VBox(LINE_SPACING, name, value, change), spacer,
-                Sparkline.build(trend, up, SPARK_WIDTH, SPARK_HEIGHT));
+        // the trend line sits under the numbers, so three indexes fit side by side in half the frame
+        VBox item = new VBox(LINE_SPACING, name, value, change, Sparkline.build(trend, up, SPARK_WIDTH, SPARK_HEIGHT));
         item.setAlignment(Pos.CENTER_LEFT);
         return item;
     }
