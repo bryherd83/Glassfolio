@@ -390,6 +390,13 @@ public final class Styles {
             .default-color2.chart-bar { -fx-bar-fill: -series-3; -fx-background-radius: 4 4 0 0; }
             .chart-bar.negative { -fx-background-radius: 0 0 4 4; } /* a loss bar's data end is its bottom */
             .chart-bar:hover { -fx-opacity: 0.75; -fx-cursor: hand; } /* shows which bar the tip belongs to */
+            /* one designed tip for the whole app: a small card in the theme's colors, lifted off the page */
+            .tooltip {
+                -fx-background-color: -bg, -surface; -fx-background-radius: 10;
+                -fx-border-color: -surface-border; -fx-border-radius: 10; -fx-padding: 8 12;
+                -fx-text-fill: -text; -fx-font-family: 'Poppins'; -fx-font-size: 12px;
+                -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.18), 14, 0, 0, 4);
+            }
             .chart-legend { -fx-background-color: transparent; }
             .chart-legend-item { -fx-text-fill: -text-2; }
             .axis { -fx-tick-label-fill: -text-3; -fx-tick-label-font-size: 11px; }

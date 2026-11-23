@@ -61,7 +61,8 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - A working key gets a short confirmation: Connect turns into a check with "Connected", with a soft pulse and chime, then the form opens.
 - The key screen is shorter: "Connect to live market data", a "Get a free key" button, and a small lock note. The shared-computer advice moved to the Remember box's tip.
 - "What your money became" draws a bar for each index from the money you put in: right for a gain, left for a loss. Point at a bar for the sentence.
-- "How did each year go?" (was "Year by year"): point at any bar to see the index, the year and its return.
+- "How did each year go?" (was "Year by year"): point at any bar for a small card with the index's color, its return in large type and the year.
+- Every tip in the app is a small card in the theme's colors instead of the plain grey box.
 - Dark theme chart colors are a little deeper, so all three indexes stay easy to tell apart.
 - Results: each pick's numbers sit in one plain row instead of four small boxes. Theme, Copy summary and Exit are round icon buttons (point at one to see its name).
 

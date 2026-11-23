@@ -12,13 +12,17 @@ import java.util.SortedMap;
 import java.util.TreeSet;
 import javafx.concurrent.Task;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.shape.Circle;
 import javafx.util.StringConverter;
 
 /**
@@ -32,6 +36,10 @@ final class YearBarsCard {
     private static final double CHART_HEIGHT = 240;
     private static final double BAR_GAP = 2;
     private static final double CATEGORY_GAP = 10;
+    private static final double TIP_DOT_RADIUS = 4;
+    private static final double TIP_DOT_GAP = 6;
+    private static final double TIP_LINE_GAP = 2;
+    private static final String TIP_VALUE_STYLE = Styles.DISPLAY + "-fx-font-size: 20px; -fx-text-fill: ";
     private static final String HEADING_STYLE = Styles.SECTION;
     private static final String NOTE_STYLE = Styles.BODY;
     private static final String LOADING_TEXT = "Loading ten years... Each bar will be one calendar year's change.";
@@ -143,7 +151,7 @@ final class YearBarsCard {
                 worst = worst == null || percent < worst.percent() ? one : worst;
             }
             chart.getData().add(bars);
-            addTips(bars); // the bar nodes exist once their series is in the chart
+            addTips(bars, "-series-" + (i + 1)); // the bar nodes exist once their series is in the chart
         }
         note.setText(String.format("Best year: %d, %s %s. Worst year: %d, %s %s.",
                 best.year(), best.index(), ResultsScreen.signedPercent(best.percent()),
@@ -152,20 +160,33 @@ final class YearBarsCard {
     }
 
     /**
-     * Gives every bar in a series a tip with its index, year and return, shown
-     * when the mouse rests on it. Screen readers already get the chart's own text
-     * for each bar, which the chart keeps bound.
+     * Gives every bar in a series a tip, shown when the mouse rests on it: the
+     * index with its color dot, the year's return in big type, and the year.
+     * Screen readers already get the chart's own text for each bar, which the
+     * chart keeps bound.
      *
-     * @param bars a series that is already in its chart
+     * @param bars  a series that is already in its chart
+     * @param color the series' chart color, for example "-series-1"
      */
-    private static void addTips(XYChart.Series<String, Number> bars) {
+    private static void addTips(XYChart.Series<String, Number> bars, String color) {
         for (XYChart.Data<String, Number> bar : bars.getData()) {
             if (bar.getNode() == null) {
                 continue; // no bar drawn for this value, so nothing to point at
             }
-            String text = String.format("%s, %s: %s", bars.getName(), bar.getXValue(),
-                    ResultsScreen.signedPercent(bar.getYValue().doubleValue()));
-            Tooltip tip = new Tooltip(text);
+            double percent = bar.getYValue().doubleValue();
+            Circle dot = new Circle(TIP_DOT_RADIUS);
+            dot.setStyle("-fx-fill: " + color + ";");
+            Label name = new Label(bars.getName());
+            name.setStyle(Styles.META);
+            HBox index = new HBox(TIP_DOT_GAP, dot, name);
+            index.setAlignment(Pos.CENTER_LEFT);
+            Label change = new Label(ResultsScreen.signedPercent(percent));
+            change.setStyle(TIP_VALUE_STYLE + (percent >= 0 ? Styles.UP : Styles.DOWN) + ";");
+            Label year = new Label("in " + bar.getXValue());
+            year.setStyle(Styles.META);
+            Tooltip tip = new Tooltip(String.format("%s, %s: %s", bars.getName(), bar.getXValue(), change.getText()));
+            tip.setGraphic(new VBox(TIP_LINE_GAP, index, change, year));
+            tip.setContentDisplay(ContentDisplay.GRAPHIC_ONLY); // the text stays as the plain version
             tip.setShowDelay(Styles.TIP_DELAY);
             Tooltip.install(bar.getNode(), tip);
         }
