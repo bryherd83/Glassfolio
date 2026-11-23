@@ -11,10 +11,10 @@ import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Labeled;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
-import javafx.scene.control.Tooltip;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Shape;
@@ -269,6 +269,9 @@ public final class Styles {
         button.setMinSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
         button.setPrefSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
         button.setMaxSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
+        Tooltip tip = new Tooltip();
+        tip.setShowDelay(TIP_DELAY);
+        button.setTooltip(tip);
         setName(button, name);
         return button;
     }
@@ -289,13 +292,11 @@ public final class Styles {
     /**
      * Renames an icon button: its tooltip and what screen readers say.
      *
-     * @param button the button
+     * @param button a button made by {@link #iconButton}
      * @param name   what the button does now
      */
     public static void setName(Button button, String name) {
-        Tooltip tip = new Tooltip(name);
-        tip.setShowDelay(TIP_DELAY);
-        button.setTooltip(tip);
+        button.getTooltip().setText(name);
         button.setAccessibleText(name);
     }
 

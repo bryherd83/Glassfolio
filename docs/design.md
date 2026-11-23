@@ -267,7 +267,6 @@ classDiagram
         +String SECONDARY_BUTTON_HOVER$
         +String LINK$
         +String TINT_BOX$
-        +String GROUP_CARD$
         +String BOX_TITLE$
         +String CAPS$
         +String BRAND_PILL$
@@ -280,10 +279,21 @@ classDiagram
         +String ERROR$
         +String STATUS$
         +String BACKGROUND$
+        +String BRAND_TEXT$
+        +String QUIET_LINK$
+        +String ICON_SUN$
+        +String ICON_MOON$
+        +String ICON_CLOSE$
+        +String ICON_COPY$
+        +String ICON_CHECK$
+        +Duration TIP_DELAY$
         +keepWholeText(Node node)$
         +clickable(Button button, String normal, String hover)$
         +shadowed(Region panel, double radius, String shadow)$ StackPane
         +wordmark()$ HBox
+        +iconButton(String path, String name)$ Button
+        +setIcon(Button button, String path)$
+        +setName(Button button, String name)$
         +loadFonts()$
     }
     class Motion {
