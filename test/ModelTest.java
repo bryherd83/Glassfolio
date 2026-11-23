@@ -4,6 +4,7 @@ import glassfolio.data.HistoryCache;
 import glassfolio.data.MarketDataSource;
 import glassfolio.data.VisitStore;
 import glassfolio.gui.Chime;
+import glassfolio.gui.Styles;
 import glassfolio.model.EconomySnapshot;
 import glassfolio.model.Growth;
 import glassfolio.model.LongHistory;
@@ -24,6 +25,9 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
+import javafx.application.Platform;
+import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 
 /**
  * Checks the model classes (no internet needed). Uses a fake
@@ -342,6 +346,19 @@ public class ModelTest {
         expectRejected(() -> new Market(null), "missing data source");
         expectRejected(() -> new Stock("X", "X", 100, 0, 0, 90, 80, 0), "year high below the price");
         expectRejected(() -> new Stock("X", "X", 100, 0, 0, 110, 80, 1.5), "drop over 100%");
+
+        // keepWholeText leaves a label alone when its min width is already bound (the results screen's Copy button)
+        Platform.startup(() -> { }); // labels need the JavaFX toolkit, even off screen
+        try {
+            Label boundLabel = new Label("Copy summary");
+            boundLabel.minWidthProperty().bind(boundLabel.widthProperty());
+            Styles.keepWholeText(new VBox(boundLabel));
+            check(boundLabel.minWidthProperty().isBound(), "keepWholeText skips a bound min width");
+        } catch (RuntimeException e) { // "A bound value cannot be set"
+            check(false, "keepWholeText skips a bound min width: " + e.getMessage());
+        } finally {
+            Platform.exit(); // the toolkit thread would keep the test running
+        }
 
         System.out.println("All " + passed + " checks passed");
     }

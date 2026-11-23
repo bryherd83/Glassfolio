@@ -53,6 +53,9 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - A calmer look: pill-shaped buttons and a new typeface, Poppins, and a pink-violet glass look.
 - One typeface, Poppins, for all text; see-through cards over brighter background blobs; the top pick card is lifted and tinted, with bigger scores.
 
+### Fixed
+- The results screen opens again. It stopped with an error before showing any suggestions.
+
 ## 0.3.1 – 2026-11-18
 
 ### Added

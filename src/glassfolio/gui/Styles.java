@@ -201,15 +201,18 @@ public final class Styles {
     /**
      * Makes every label under a node show its whole text: wrapping labels keep
      * their full height, and single-line labels their full width. JavaFX would
-     * otherwise shorten them with "..." when space is tight.
+     * otherwise shorten them with "..." when space is tight. A label whose
+     * min size is bound already manages it, so it is left alone.
      *
      * @param node the screen or part to fix, with everything inside it
      */
     public static void keepWholeText(Node node) {
         if (node instanceof Labeled label) {
             if (label.isWrapText()) {
-                label.setMinHeight(Region.USE_PREF_SIZE);
-            } else {
+                if (!label.minHeightProperty().isBound()) {
+                    label.setMinHeight(Region.USE_PREF_SIZE);
+                }
+            } else if (!label.minWidthProperty().isBound()) {
                 label.setMinWidth(Region.USE_PREF_SIZE);
             }
         }
