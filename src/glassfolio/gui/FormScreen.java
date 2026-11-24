@@ -57,7 +57,10 @@ public final class FormScreen {
     private static final double FORM_SPACING = 10;
     private static final double SECTION_GAP = 28;
     private static final double BUTTON_ROW_SPACING = 12;
-    private static final double SPINNER_SIZE = 24;
+    private static final double SPINNER_SIZE = 16; // sits inside the button, beside its text
+    private static final String SUGGEST_TEXT = "Get suggestions";
+    private static final String LOADING_TEXT = "Loading market data";
+    private static final String SPINNER_ON_ACCENT = "-fx-progress-color: -accent-text;";
     private static final Insets CAPTION_PADDING = new Insets(22, 26, 0, 26);
     private static final Insets GAUGE_MARGIN = new Insets(18, 18, 0, 0);
     private static final String BUDGET_PATTERN = "\\d{0,12}(\\.\\d{0,2})?";
@@ -87,7 +90,7 @@ public final class FormScreen {
     private final ToggleButton growthButton = new ToggleButton(GROWTH);
     private final ToggleGroup riskGroup = new ToggleGroup();
     private final Label profileHint = new Label(PICK_PROMPT);
-    private final Button suggestButton = new Button("Get suggestions");
+    private final Button suggestButton = new Button(SUGGEST_TEXT);
     private final ProgressIndicator spinner = new ProgressIndicator();
     private final Label statusLabel = new Label();
     private final Button changeKeyButton = new Button("Change API key");
@@ -162,8 +165,8 @@ public final class FormScreen {
         suggestButton.setDefaultButton(true); // Enter in any field submits
         suggestButton.setOnAction(e -> submit());
         spinner.setPrefSize(SPINNER_SIZE, SPINNER_SIZE);
-        spinner.setVisible(false);
-        spinner.managedProperty().bind(spinner.visibleProperty()); // takes no room in the button row until shown
+        spinner.setMaxSize(SPINNER_SIZE, SPINNER_SIZE);
+        spinner.setStyle(SPINNER_ON_ACCENT);
         statusLabel.setWrapText(true);
         statusLabel.setMinHeight(Region.USE_PREF_SIZE);
         statusLabel.managedProperty().bind(statusLabel.textProperty().isNotEmpty()); // no empty gap under the button
@@ -310,16 +313,18 @@ public final class FormScreen {
     }
 
     /**
-     * Turns the loading state on or off. While busy the button is disabled
-     * so the user can't start a second download.
+     * Turns the loading state on or off. While busy the button shows a spinner
+     * and "Loading market data" and ignores clicks and Enter, so the user can't
+     * start a second download. It stays enabled so it keeps its full color.
      *
      * @param busy true while market data is loading
      */
     public void showBusy(boolean busy) {
-        suggestButton.setDisable(busy);
-        spinner.setVisible(busy);
-        statusLabel.setStyle(Styles.STATUS);
-        statusLabel.setText(busy ? "Loading market data..." : "");
+        suggestButton.setMouseTransparent(busy);
+        suggestButton.setDefaultButton(!busy);
+        suggestButton.setGraphic(busy ? spinner : null);
+        suggestButton.setText(busy ? LOADING_TEXT : SUGGEST_TEXT);
+        statusLabel.setText("");
     }
 
     /**
@@ -408,7 +413,7 @@ public final class FormScreen {
         HBox.setHgrow(riskGap, Priority.ALWAYS);
         HBox riskHead = new HBox(riskLabel, riskGap, quizLink); // the quiz sits with the choice it helps make
         riskHead.setAlignment(Pos.CENTER_LEFT);
-        HBox submitRow = new HBox(BUTTON_ROW_SPACING, suggestButton, rememberBox, spinner);
+        HBox submitRow = new HBox(BUTTON_ROW_SPACING, suggestButton, rememberBox);
         submitRow.setAlignment(Pos.CENTER_LEFT); // the box sits beside the button, one line instead of two
         // no card around the fields: one less box inside the frame keeps the panel calm
         VBox fields = new VBox(FIELD_GAP,
