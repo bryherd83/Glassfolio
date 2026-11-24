@@ -67,6 +67,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Screens change with a circular reveal: the next screen opens out of the middle like a lens, from the startup logo onward.
 - The start headline gets one sweep of light across it when the screen opens.
 - "How each index moved" draws its lines from left to right when you scroll to it.
+- New look, "night sky": the start screen has no frame. The galaxy fills the screen under a breathing aurora of violet and cyan light, with stars in the dark theme. A large, light headline, the form in one glass card and its buttons float on the left; the index strip and market mood sit at the edges. Dark is the starting theme, and both themes share the violet and cyan brand.
 - The start picture is now a slowly turning spiral galaxy of particles. Point at it and the galaxy unwinds into the S&P 500's past year as bars; move away and it swirls back.
 - Fixed: the scroll build-in for the results finished before the page was even shown, so it was never seen.
 - Results build themselves as you scroll: each section rises in the first time it comes into view, the "$1,000" bars grow out of their center line, and the yearly bars grow from zero.

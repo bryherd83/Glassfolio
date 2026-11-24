@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import javafx.animation.Animation;
+import javafx.animation.FadeTransition;
 import javafx.animation.Interpolator;
 import javafx.animation.Transition;
 import javafx.animation.TranslateTransition;
@@ -64,6 +65,10 @@ public final class Backdrop {
             "-fx-background-color: linear-gradient(to bottom, derive(-bg, 4%) 0%, -bg 55%, derive(-bg, -7%) 100%);";
     private static final String VIGNETTE_STYLE =
             "-fx-background-color: radial-gradient(center 50% 42%, radius 78%, transparent 55%, -vignette 100%);";
+    private static final String AURORA_STYLE = "-fx-background-color: radial-gradient(center 50% -8%, radius 75%,"
+            + " -aurora-1 0%, -aurora-2 34%, transparent 68%);";
+    private static final double AURORA_SECONDS = 9;
+    private static final double AURORA_DIM = 0.7; // the aurora breathes between this and full strength
     private static final double DRIFT_SECONDS = 13;
     private static final double DRIFT_STEP_SECONDS = 3.5; // each blob a bit slower so they never move in sync
     private static final double MIN_RADIUS = 1; // keeps a blob valid before the first layout
@@ -115,6 +120,23 @@ public final class Backdrop {
             backdrop.getChildren().add(group);
         }
 
+
+        // a horizon of light across the top, like an aurora: the one big glow every screen shares
+        Region aurora = new Region();
+        aurora.setStyle(AURORA_STYLE);
+        aurora.prefWidthProperty().bind(backdrop.widthProperty());
+        aurora.prefHeightProperty().bind(backdrop.heightProperty());
+        FadeTransition breathe = new FadeTransition(Duration.seconds(AURORA_SECONDS), aurora);
+        breathe.setFromValue(AURORA_DIM);
+        breathe.setToValue(1);
+        breathe.setAutoReverse(true);
+        breathe.setCycleCount(Animation.INDEFINITE);
+        breathe.setInterpolator(Interpolator.EASE_BOTH);
+        drifts.add(breathe);
+        Pane stars = StarField.build(); // only the dark theme gives the stars a color
+        stars.prefWidthProperty().bind(backdrop.widthProperty());
+        stars.prefHeightProperty().bind(backdrop.heightProperty());
+        backdrop.getChildren().addAll(stars, aurora);
 
         Region vignette = new Region();
         vignette.setStyle(VIGNETTE_STYLE);

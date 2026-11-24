@@ -24,33 +24,35 @@ public enum Theme {
             -rank-bg: #f1ecff; -rank-text: #4c1d95; -grid: #e6e8f2;
             -blob-1: rgba(167,139,250,0.55); -blob-2: rgba(129,140,248,0.45); -blob-3: rgba(125,211,252,0.40);
             -star: transparent; -vignette: rgba(15,23,42,0.10);
-            -scene-top: #6d28d9; -scene-bottom: #1e1b4b; -scene-text: #ede9fe;
+            -scene-top: #6d28d9; -scene-bottom: #1e1b4b; -scene-text: #4c1d95;
             -series-1: #2563eb; -series-2: #d97706; -series-3: #0d9488;
             -tint-1: rgba(139,92,246,0.16); -tint-2: rgba(79,70,229,0.12);
             -glow: rgba(124,58,237,0.16); -edge: rgba(124,58,237,0.28);
             -sheen: rgba(255,255,255,0.5); -frame: rgba(255,255,255,0.44); -card: rgba(255,255,255,0.62);
             -card-shadow: rgba(30,27,75,0.10);
-            """, Color.web("#ffffff"), Color.web("#c4b5fd"), true),
+            -aurora-1: rgba(139,92,246,0.32); -aurora-2: rgba(56,189,248,0.22);
+            """, Color.web("#6d28d9"), Color.web("#0891b2"), false), // ink-violet shards with a cyan core; bloom would wash them out on a light sky
 
-    /** Near-black ink with a teal hint; one acid-lime accent with an emerald partner. */
+    /** Deep space: near-black with violet and cyan aurora; the same violet accent as light, lifted for the dark. */
     DARK("""
-            -bg: #070b0b;
-            -surface: rgba(16,22,22,0.86); -surface-border: rgba(255,255,255,0.08);
-            -glass: rgba(18,22,26,0.80); -glass-border: rgba(255,255,255,0.10);
-            -text: #f4f5f2; -text-2: #c9cfcc; -text-3: #9ba5a2;
-            -accent: #c6f432; -accent-2: #34d399; -accent-text: #0b1406;
+            -bg: #05060b;
+            -surface: rgba(17,19,32,0.86); -surface-border: rgba(255,255,255,0.08);
+            -glass: rgba(18,20,34,0.78); -glass-border: rgba(255,255,255,0.11);
+            -text: #f5f5fa; -text-2: #c4c6d6; -text-3: #9496ad;
+            -accent: #a78bfa; -accent-2: #22d3ee; -accent-text: #0b0820;
             -up: #4ade80; -down: #f87171; -error: #fca5a5;
-            -field-bg: #101616; -field-border: rgba(255,255,255,0.14);
-            -rank-bg: rgba(255,255,255,0.07); -rank-text: #e7ece9; -grid: rgba(255,255,255,0.07);
-            -blob-1: rgba(20,184,166,0.16); -blob-2: rgba(59,130,246,0.12); -blob-3: rgba(198,244,50,0.10);
-            -star: #dbe4f5; -vignette: rgba(0,0,0,0.55);
-            -scene-top: #0d2a27; -scene-bottom: #070b0b; -scene-text: #d5dcd9;
+            -field-bg: #0e1020; -field-border: rgba(255,255,255,0.14);
+            -rank-bg: rgba(255,255,255,0.07); -rank-text: #e9e7ff; -grid: rgba(255,255,255,0.07);
+            -blob-1: rgba(124,58,237,0.22); -blob-2: rgba(34,211,238,0.10); -blob-3: rgba(79,70,229,0.16);
+            -star: #dbe4f5; -vignette: rgba(0,0,0,0.6);
+            -scene-top: #120a2a; -scene-bottom: #05060b; -scene-text: #d8d6ea;
             -series-1: #3b82f6; -series-2: #d97706; -series-3: #059669;
-            -tint-1: rgba(198,244,50,0.08); -tint-2: rgba(52,211,153,0.07);
-            -glow: rgba(198,244,50,0.22); -edge: rgba(198,244,50,0.38);
-            -sheen: rgba(255,255,255,0.07); -frame: rgba(14,20,20,0.62); -card: rgba(255,255,255,0.06);
-            -card-shadow: rgba(0,0,0,0.45);
-            """, Color.web("#c6f432"), Color.web("#5eead4"), true);
+            -tint-1: rgba(167,139,250,0.10); -tint-2: rgba(34,211,238,0.07);
+            -glow: rgba(167,139,250,0.28); -edge: rgba(167,139,250,0.45);
+            -sheen: rgba(255,255,255,0.06); -frame: rgba(12,13,24,0.62); -card: rgba(255,255,255,0.05);
+            -card-shadow: rgba(0,0,0,0.5);
+            -aurora-1: rgba(139,92,246,0.55); -aurora-2: rgba(34,211,238,0.28);
+            """, Color.web("#ffffff"), Color.web("#67e8f9"), true);
 
     private final String stylesheet;
     private final Color shardColor;

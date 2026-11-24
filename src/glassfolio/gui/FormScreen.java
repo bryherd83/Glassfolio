@@ -33,27 +33,26 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
-import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
 
 /**
- * First screen: one rounded frame floating on the backdrop. The left panel holds
- * the wordmark, a small source line, the headline, one line under it and the
- * form; the right panel is a picture of the market:
- * the particle chart on a sky-colored scene with the live market numbers along
- * its foot. It only checks the input and hands a valid User to its listener
+ * First screen: a night sky with no frame. A particle galaxy fills the screen and
+ * turns into the market's past year when the user points at it, with the live
+ * market numbers and mood at its edges. The wordmark, a large light headline, the
+ * form in one dark glass card and its footer float over the sky's left side. It only checks the input and hands a valid User to its listener
  * (Observer pattern: the controller listens through onSubmit). No investing
  * logic lives here.
  */
 public final class FormScreen {
     private static final String STABILITY = "Stability";
     private static final String GROWTH = "Growth";
-    private static final double FORM_SHARE = 0.46; // the form takes a little under half; the picture the rest
-    private static final double FRAME_MAX_WIDTH = 1180;
-    private static final Insets FRAME_MARGIN = new Insets(28, 48, 28, 48); // leaves room to see the background
-    private static final double FRAME_INSET = 12; // the gap between the frame's edge and the scene panel
-    private static final double SCENE_RADIUS = 22;
-    private static final Insets FORM_PADDING = new Insets(28, 44, 24, 44);
+    private static final double FORM_COLUMN_WIDTH = 560;
+    private static final Insets OVERLAY_PADDING = new Insets(40, 0, 40, 88);
+    private static final Insets CARD_PADDING = new Insets(24, 26, 24, 26);
+    private static final double GALAXY_SHIFT = 0.2; // as a share of the screen's width
+    private static final double STRIP_WIDTH = 640;
+    private static final Insets STRIP_MARGIN = new Insets(0, 56, 44, 0);
+    private static final Insets CAPTION_MARGIN = new Insets(0, 64, 220, 0); // just above the index strip
     private static final double LABEL_GAP = 5;
     private static final double FORM_SPACING = 10;
     private static final double SECTION_GAP = 28;
@@ -64,10 +63,7 @@ public final class FormScreen {
     private static final String BUDGET_PATTERN = "\\d{0,12}(\\.\\d{0,2})?";
     private static final String NO_PASSWORD = ""; // the app has no sign-in yet, so it never asks for one
     private static final double BRAND_SPACING = 10;
-
-    private static final String SCENE_STYLE = "-fx-background-color: linear-gradient(to bottom, -scene-top, -scene-bottom);"
-            + " -fx-background-radius: " + SCENE_RADIUS + ";";
-    private static final String HEADLINE_STYLE = Styles.BRAND_TEXT;
+    private static final String HEADLINE_STYLE = Styles.HERO_DISPLAY;
     private static final double BLURB_LINE_SPACING = 3;
     private static final int HERO_STAGGER_START = 1; // order 0 is the frame's own entrance
     private static final String BLURB_STYLE = "-fx-font-family: 'Poppins'; -fx-font-size: 16px; -fx-fill: -text-2;";
@@ -97,7 +93,7 @@ public final class FormScreen {
     private final Button changeKeyButton = new Button("Change API key");
     private final Consumer<User> onSubmit;
     private final ParticleChart chart;
-    private final HBox frame;
+    private final VBox frame; // the floating form column, which plays the screen's entrance
     private final MarketStrip marketStrip = new MarketStrip();
     private final Label chartCaption = new Label();
     private final RiskQuizPanel quiz = new RiskQuizPanel(this::pickProfile, () -> showQuiz(false));
@@ -175,20 +171,15 @@ public final class FormScreen {
         chart = new ParticleChart(theme.get());
         theme.addListener((obs, oldTheme, newTheme) -> chart.setTheme(newTheme)); // this screen lives as long as the app
 
-        VBox form = buildFormPanel(theme);
-        StackPane scene = buildScenePanel();
-        frame = new HBox(form, scene);
-        form.prefWidthProperty().bind(frame.widthProperty().multiply(FORM_SHARE));
-        HBox.setHgrow(scene, Priority.ALWAYS);
-        frame.setPadding(new Insets(FRAME_INSET, FRAME_INSET, FRAME_INSET, 0));
-        frame.setStyle(Styles.FRAME);
-        // as tall as the form needs, not the window: a taller frame only left empty space in the form panel
-        frame.setMaxSize(FRAME_MAX_WIDTH, Region.USE_PREF_SIZE);
-        scene.setPrefHeight(0); // the picture panel follows the form's height instead of setting it
-
-        StackPane centered = new StackPane(Styles.shadowed(frame, Styles.FRAME_RADIUS, Styles.FRAME_SHADOW));
-        centered.setPadding(FRAME_MARGIN);
-        screenRoot = GlassTheme.buildRoot(centered);
+        // no frame: the galaxy fills the whole screen like a night sky, and the form floats over its left side
+        StackPane sky = buildScenePanel();
+        frame = buildFormPanel(theme);
+        frame.setMaxWidth(FORM_COLUMN_WIDTH);
+        HBox overlay = new HBox(frame);
+        overlay.setAlignment(Pos.CENTER_LEFT);
+        overlay.setPadding(OVERLAY_PADDING);
+        overlay.setPickOnBounds(false); // the empty right side lets the mouse through to the galaxy
+        screenRoot = GlassTheme.buildRoot(new StackPane(sky, overlay));
         Styles.keepWholeText(screenRoot);
     }
 
@@ -447,9 +438,12 @@ public final class FormScreen {
         footer.setAlignment(Pos.CENTER_LEFT);
 
 
-        // packed top to bottom; the frame takes this panel's height, so there is no empty space to pool
-        VBox panel = new VBox(SECTION_GAP, brandRow, intro, formOrQuiz, footer);
-        panel.setPadding(FORM_PADDING); // no fixed min width: the panel never gets narrower than its headline
+        // the form sits in one dark glass card; the headline and the footer sit straight on the sky
+        VBox card = new VBox(formOrQuiz);
+        card.setPadding(CARD_PADDING);
+        card.setStyle(Styles.SOLID_CARD);
+        VBox panel = new VBox(SECTION_GAP, brandRow, intro, Styles.lift(card), footer);
+        panel.setAlignment(Pos.CENTER_LEFT);
         return panel;
     }
 
@@ -464,19 +458,18 @@ public final class FormScreen {
         chartCaption.setPadding(CAPTION_PADDING);
         chartCaption.setVisible(false); // shown once real data shapes the chart
         chartCaption.setMouseTransparent(true);
-        StackPane scene = new StackPane(StarField.build(), chart, chartCaption, marketStrip.node(), moodGauge.node());
-        StackPane.setAlignment(chartCaption, Pos.TOP_LEFT);
+        StackPane scene = new StackPane(chart, chartCaption, marketStrip.node(), moodGauge.node());
+        // the galaxy sits right of center, clear of the form column
+        chart.translateXProperty().bind(scene.widthProperty().multiply(GALAXY_SHIFT));
+        StackPane.setAlignment(chartCaption, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(chartCaption, CAPTION_MARGIN);
         StackPane.setAlignment(moodGauge.node(), Pos.TOP_RIGHT);
         StackPane.setMargin(moodGauge.node(), GAUGE_MARGIN);
-        StackPane.setAlignment(marketStrip.node(), Pos.BOTTOM_CENTER);
-        scene.setStyle(SCENE_STYLE);
+        StackPane.setAlignment(marketStrip.node(), Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(marketStrip.node(), STRIP_MARGIN);
+        Region strip = (Region) marketStrip.node();
+        strip.setMaxWidth(STRIP_WIDTH);
         scene.setMinSize(0, 0);
-        Rectangle clip = new Rectangle(); // keeps the chart's shards inside the rounded corners
-        clip.setArcWidth(2 * SCENE_RADIUS);
-        clip.setArcHeight(2 * SCENE_RADIUS);
-        clip.widthProperty().bind(scene.widthProperty());
-        clip.heightProperty().bind(scene.heightProperty());
-        scene.setClip(clip);
         return scene;
     }
 

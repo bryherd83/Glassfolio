@@ -41,6 +41,14 @@ public final class Styles {
     /** The brand's one gradient moment: ink to the accent to its partner color, on the start headline. */
     public static final String BRAND_TEXT = HEADING
             + "-fx-font-size: 42px; -fx-text-fill: linear-gradient(to right, -text 0%, -accent 55%, -accent-2 100%);";
+    /** The display face: Poppins Light, for very large type where a heavy weight would shout. */
+    public static final String DISPLAY_LIGHT = "-fx-font-family: 'Poppins Light';";
+    /**
+     * The start screen's hero headline: large and light, ink fading into the accent
+     * and its partner color, set straight on the night sky.
+     */
+    public static final String HERO_DISPLAY = DISPLAY_LIGHT + "-fx-font-size: 58px;"
+            + " -fx-text-fill: linear-gradient(to right, -text 0%, -text 38%, -accent 72%, -accent-2 100%);";
     /** Level 2, stat numbers: index values, economy numbers, scores. */
     public static final String NUMBER = DISPLAY + "-fx-font-size: 24px; -fx-text-fill: -text;";
     /** Level 3, section titles, card names and questions. */
@@ -515,7 +523,7 @@ public final class Styles {
     }
 
     private static final String[] FONT_FILES = {
-        "Poppins-Regular.ttf", "Poppins-Medium.ttf",
+        "Poppins-Light.ttf", "Poppins-Regular.ttf", "Poppins-Medium.ttf",
         "Poppins-SemiBold.ttf"
     };
     private static final double FONT_LOAD_SIZE = 12; // any size works; JavaFX registers the whole family

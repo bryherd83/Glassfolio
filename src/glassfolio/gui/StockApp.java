@@ -38,7 +38,7 @@ public class StockApp extends Application {
     private static final String KEY_TEST_UNITS = "lin";
     private static final String WINDOW_TITLE = "Glassfolio";
     private static final String LOADER_THREAD_NAME = "fred-loader";
-    private static final Theme START_THEME = Theme.LIGHT; // the glass look; users can switch to dark after
+    private static final Theme START_THEME = Theme.DARK; // the night-sky stage first; light is one click away
     private static final String PREFERENCES_NODE = "glassfolio";
     private static final double MIN_WIDTH = 860;
     private static final double MIN_HEIGHT = 640;
