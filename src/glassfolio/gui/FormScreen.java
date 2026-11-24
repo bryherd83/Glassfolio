@@ -171,14 +171,14 @@ public final class FormScreen {
         chart = new LightRibbons(theme.get());
         theme.addListener((obs, oldTheme, newTheme) -> chart.setTheme(newTheme)); // this screen lives as long as the app
 
-        // no frame: the galaxy fills the whole screen like a night sky, and the form floats over its left side
+        // no frame: the light ribbon fills the whole screen like a night sky, and the form floats over its left side
         StackPane sky = buildScenePanel();
         frame = buildFormPanel(theme);
         frame.setMaxWidth(FORM_COLUMN_WIDTH);
         HBox overlay = new HBox(frame);
         overlay.setAlignment(Pos.CENTER_LEFT);
         overlay.setPadding(OVERLAY_PADDING);
-        overlay.setPickOnBounds(false); // the empty right side lets the mouse through to the galaxy
+        overlay.setPickOnBounds(false); // the empty right side lets the mouse through to the ribbon
         screenRoot = GlassTheme.buildRoot(new StackPane(sky, overlay));
         Styles.keepWholeText(screenRoot);
     }
@@ -446,7 +446,7 @@ public final class FormScreen {
     }
 
     /**
-     * Builds the right panel: the particle chart on a sky-colored scene, its
+     * Builds the right panel: the light ribbon on a sky-colored scene, its
      * caption at the top and the market strip along the foot.
      *
      * @return the panel

@@ -36,15 +36,10 @@ public final class Styles {
     public static final String DISPLAY = "-fx-font-family: 'Poppins Medium';";
     // The type scale: most text uses one of these levels, so the hierarchy comes
     // from clear steps in size, weight and color.
-    /** Level 1, the one headline per screen, in Poppins SemiBold. */
-    public static final String HERO = HEADING + "-fx-font-size: 40px; -fx-text-fill: -text;";
-    /** The brand's one gradient moment: ink to the accent to its partner color, on the start headline. */
-    public static final String BRAND_TEXT = HEADING
-            + "-fx-font-size: 42px; -fx-text-fill: linear-gradient(to right, -text 0%, -accent 55%, -accent-2 100%);";
     /** The display face: Poppins Light, for very large type where a heavy weight would shout. */
     public static final String DISPLAY_LIGHT = "-fx-font-family: 'Poppins Light';";
     /**
-     * The start screen's hero headline: large and light, ink fading into the accent
+     * Level 1, the start screen's hero headline: large and light, ink fading into the accent
      * and its partner color, set straight on the night sky.
      */
     public static final String HERO_DISPLAY = DISPLAY_LIGHT + "-fx-font-size: 58px;"
@@ -59,8 +54,6 @@ public final class Styles {
     public static final String BODY = "-fx-font-size: 14px; -fx-text-fill: -text-2; -fx-line-spacing: 5px;";
     /** Level 6, small print: dates, steps, notes. */
     public static final String META = "-fx-font-size: 12.5px; -fx-text-fill: -text-3; -fx-line-spacing: 3px;";
-    /** Style for screen and card titles. */
-    public static final String TITLE = HEADING + "-fx-font-size: 24px; -fx-text-fill: -text;";
     private static final double WORDMARK_SPACING = 10;
     /** Corner radius of the big frame each screen sits in. */
     public static final double FRAME_RADIUS = 30;
@@ -84,8 +77,6 @@ public final class Styles {
     /** The wordmark in its own white tag, so the app name reads apart from the page title. */
     public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 10;"
             + " -fx-border-color: -edge; -fx-border-radius: 10; -fx-padding: 6 16 6 12;";
-    /** Small caption over a number: bold, small and grey; callers pass the text in capitals. */
-    public static final String CAPS = HEADING + "-fx-font-size: 11px; -fx-text-fill: -text-3;";
     /** A small title for a callout box, in the box's own text color so the accent stays on the main action. */
     public static final String BOX_TITLE = HEADING + "-fx-font-size: 12px; -fx-text-fill: -rank-text;";
     /** Text inside a tinted box. */
@@ -248,8 +239,6 @@ public final class Styles {
             """;
     /** A text link: the accent color, a hand cursor, underlined only under the mouse (see the sheet). */
     public static final String LINK = "-fx-font-size: 13px; -fx-text-fill: -accent; -fx-padding: 0; -fx-cursor: hand;";
-    /** A utility link (settings, about) in plain text color, so the accent stays on the main action. */
-    public static final String QUIET_LINK = "-fx-font-size: 13px; -fx-text-fill: -text-2; -fx-padding: 0; -fx-cursor: hand;";
 
     /**
      * Gives a button its look, a different look under the mouse, and the shared

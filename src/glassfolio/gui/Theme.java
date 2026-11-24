@@ -7,7 +7,7 @@ import javafx.scene.paint.Color;
 /**
  * The app's two color themes. Each defines the same named colors (like -text or
  * -accent) that every style in the app refers to, so switching the theme only
- * swaps one small stylesheet. The particle chart's colors live here too because
+ * swaps one small stylesheet. The light ribbon's colors live here too because
  * 3D materials can't be styled with CSS.
  */
 public enum Theme {

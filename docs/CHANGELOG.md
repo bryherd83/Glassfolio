@@ -60,18 +60,20 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Start screen fits its content: the logo, the form with taller fields, then About and Change API key as small buttons with icons beside the theme and exit buttons. No empty space.
 - About opens inside the app as a solid card over the dimmed screen, so it is easy to read and never shows up on its own. Esc, Close or a click outside shuts it.
 - "How did each year go?": moving over the chart highlights the year and shows every index's return in one box, like the line chart above it. No more flicker.
-- New colors. Light: one violet with an indigo partner, cool violet, indigo and sky glass, and a deep violet picture panel where the particles glow. Dark: near-black ink with one acid-lime accent. Main buttons are solid with a glow. The three indexes keep the same chart colors (blue, amber, teal) in both themes.
+- New colors: one violet accent with a cyan partner in both themes, over a pale violet sky in light and a near-black night sky in dark. Main buttons are solid with a glow. The three indexes keep the same chart colors (blue, amber, teal) in both themes.
 - Cards lift off the page with a soft shadow, and small print is a little larger and darker.
-- About: a large "Glassfolio" with the logo, three counts that roll up (3 indexes compared, 10 years of prices, 9 FRED data series), the data source and typeface on glass tiles, a calm amber "Please note", and a soft accent glow around the card.
+- About: a large "Glassfolio" with the logo and a one-line description set apart from it, three counts that roll up (3 indexes compared, 10 years of prices, 9 FRED data series), the data source and typeface on glass tiles, a calm amber "Please note", and a soft accent glow around the card.
 - The top pick has a hero: what your money became in large type that rolls up, over a wide glowing chart of its year that draws itself.
 - Screens change with a circular reveal: the next screen opens out of the middle like a lens, from the startup logo onward.
 - The start headline gets one sweep of light across it when the screen opens.
 - "How each index moved" draws its lines from left to right when you scroll to it.
-- New look, "night sky": the start screen has no frame. The galaxy fills the screen under a breathing aurora of violet and cyan light, with stars in the dark theme. A large, light headline, the form in one glass card and its buttons float on the left; the index strip and market mood sit at the edges. Dark is the starting theme, and both themes share the violet and cyan brand.
+- New look, "night sky": the start screen has no frame. The picture fills the screen under a breathing aurora of violet and cyan light, with stars in the dark theme. A large, light headline, the form in one glass card and its buttons float on the left; the index strip and market mood sit at the edges. Dark is the starting theme, and both themes share the violet and cyan brand.
 - The quiz no longer sits in a box inside the form's card, and the key screen's title uses the large light type.
 - Results float on the same night sky with no frame; the title and the hero number use large, light type, and the hero's chart runs beside the number.
 - The start picture is now a ribbon of fine light lines, violet into cyan, that flows and twists like silk along the shape of the S&P 500's past year. The lines lean toward the mouse, and both ends fade into the sky.
 - Fixed: the scroll build-in for the results finished before the page was even shown, so it was never seen.
+- The results end with where the data comes from, the date it is from, and a not-advice note. Every result card now explains its score.
+- Fixed: changing screens twice quickly, or opening About while a screen was still opening, could leave the old screen behind. The start picture also resumes after you come back to it.
 - Results build themselves as you scroll: each section rises in the first time it comes into view, the "$1,000" bars grow out of their center line, and the yearly bars grow from zero.
 - Glass cards: every section card is see-through with a soft sheen and a light edge, and each section title has a small icon.
 - Results: Back moved to the far left with an arrow; Exit sits apart on the far right, so it isn't hit by mistake.
