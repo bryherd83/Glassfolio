@@ -50,10 +50,9 @@ import javafx.util.Duration;
 public final class ResultsScreen {
     private static final double OUTER_PADDING = 24;
     private static final Insets FRAME_MARGIN = new Insets(40, 48, 48, 48); // leaves room to see the background
+    /** The header sits straight on the sky, set off from the cards by one hairline. */
     private static final String HEADER_STYLE =
-            "-fx-border-color: transparent transparent -surface-border transparent; -fx-border-width: 0 0 1 0;"
-            + " -fx-background-color: linear-gradient(to right, -tint-1, -tint-2);"
-            + " -fx-background-radius: 30 30 0 0;";
+            "-fx-border-color: transparent transparent -surface-border transparent; -fx-border-width: 0 0 1 0;";
     private static final double SECTION_SPACING = 14;
     private static final double ROW_SPACING = 18;
     private static final double RANK_SIZE = 34;
@@ -65,7 +64,8 @@ public final class ResultsScreen {
     private static final double BAR_SPACING = 12;
     private static final double EXIT_GAP = 20;
     private static final double HERO_CHART_HEIGHT = 120;
-    private static final String HERO_WORTH_STYLE = Styles.DISPLAY + "-fx-font-size: 40px; -fx-text-fill: -text;";
+    private static final double HERO_GAP = 28;
+    private static final String HERO_WORTH_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 56px; -fx-text-fill: -text;";
     /** The picks list plays its own entrance; every section after it builds in as it is scrolled to. */
     private static final int FIRST_REVEALED_SECTION = 1;
     private static final Insets BAR_PADDING = new Insets(22, 24, 18, 24);
@@ -106,7 +106,7 @@ public final class ResultsScreen {
     private static final String TOP_NAME_STYLE = Styles.HEADING + "-fx-font-size: 21px; -fx-text-fill: -text;";
     private static final String TOP_SCORE_STYLE = Styles.DISPLAY + "-fx-font-size: 40px; -fx-text-fill: -accent;";
     /** Plain ink: the gradient is kept for the start headline and the quiz result. */
-    private static final String TITLE_STYLE = Styles.TITLE;
+    private static final String TITLE_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 30px; -fx-text-fill: -text;";
     /** The economy numbers are context, so they sit on a plain card like the other sections. */
     private static final String STRIP_STYLE = Styles.SOLID_CARD;
     /** The worst drop in the down color, so the risk reads at a glance. */
@@ -231,8 +231,8 @@ public final class ResultsScreen {
                 scroll);
         root.setPadding(new Insets(OUTER_PADDING));
         root.setMaxWidth(MAX_CONTENT_WIDTH);
-        root.setStyle(Styles.FRAME); // one rounded frame, like the start screen
-        StackPane centered = new StackPane(Styles.shadowed(root, Styles.FRAME_RADIUS, Styles.FRAME_SHADOW));
+        // no frame, like the start screen: the header and the cards float straight on the night sky
+        StackPane centered = new StackPane(root);
         centered.setPadding(FRAME_MARGIN);
         screenRoot = GlassTheme.buildRoot(centered);
         Styles.keepWholeText(screenRoot);
@@ -495,24 +495,26 @@ public final class ResultsScreen {
 
     /**
      * Builds the top pick's hero: what the budget became over the year, in large
-     * type that rolls up, over a wide glowing chart of the year that traces itself.
+     * type that rolls up, beside a wide glowing chart of the year that traces itself.
      *
      * @param top    the top suggestion
      * @param trend  its past year as percent change, oldest first
      * @param budget the user's budget
      * @return the hero
      */
-    private static StackPane buildHero(Suggestion top, List<Double> trend, double budget) {
+    private static HBox buildHero(Suggestion top, List<Double> trend, double budget) {
         Label worth = new Label();
         worth.setStyle(HERO_WORTH_STYLE);
         Motion.countUp(worth, top.worth(), v -> String.format("$%,.0f", v), 0);
         Label caption = new Label(String.format("Your $%,.0f a year ago, worth today", budget));
         caption.setStyle(Styles.META);
         VBox figure = new VBox(caption, worth);
-        figure.setPickOnBounds(false);
+        figure.setAlignment(Pos.CENTER_LEFT);
+        figure.setMinWidth(Region.USE_PREF_SIZE);
         Pane area = Sparkline.buildArea(trend, "-accent", HERO_CHART_HEIGHT);
-        StackPane hero = new StackPane(area, figure);
-        hero.setAlignment(Pos.TOP_LEFT);
+        HBox.setHgrow(area, Priority.ALWAYS); // the figure keeps its room; the chart takes the rest of the row
+        HBox hero = new HBox(HERO_GAP, figure, area);
+        hero.setAlignment(Pos.CENTER_LEFT);
         return hero;
     }
 
