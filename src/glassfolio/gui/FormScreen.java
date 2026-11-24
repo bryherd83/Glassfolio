@@ -36,9 +36,9 @@ import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 
 /**
- * First screen: a night sky with no frame. A particle galaxy fills the screen and
- * turns into the market's past year when the user points at it, with the live
- * market numbers and mood at its edges. The wordmark, a large light headline, the
+ * First screen: a night sky with no frame. A ribbon of flowing light lines, shaped
+ * by the market's past year, fills the screen's right side, with the live market
+ * numbers and mood at its edges. The wordmark, a large light headline, the
  * form in one dark glass card and its footer float over the sky's left side. It only checks the input and hands a valid User to its listener
  * (Observer pattern: the controller listens through onSubmit). No investing
  * logic lives here.
@@ -49,7 +49,7 @@ public final class FormScreen {
     private static final double FORM_COLUMN_WIDTH = 560;
     private static final Insets OVERLAY_PADDING = new Insets(40, 0, 40, 88);
     private static final Insets CARD_PADDING = new Insets(24, 26, 24, 26);
-    private static final double GALAXY_SHIFT = 0.2; // as a share of the screen's width
+    private static final double FORM_SIDE = 0.38; // the share of the screen's width the form column keeps clear
     private static final double STRIP_WIDTH = 640;
     private static final Insets STRIP_MARGIN = new Insets(0, 56, 44, 0);
     private static final Insets CAPTION_MARGIN = new Insets(44, 230, 0, 0); // in the top row, left of the mood gauge
@@ -92,7 +92,7 @@ public final class FormScreen {
     private final Label statusLabel = new Label();
     private final Button changeKeyButton = new Button("Change API key");
     private final Consumer<User> onSubmit;
-    private final ParticleChart chart;
+    private final LightRibbons chart;
     private final VBox frame; // the floating form column, which plays the screen's entrance
     private final MarketStrip marketStrip = new MarketStrip();
     private final Label chartCaption = new Label();
@@ -168,7 +168,7 @@ public final class FormScreen {
         statusLabel.setMinHeight(Region.USE_PREF_SIZE);
         statusLabel.managedProperty().bind(statusLabel.textProperty().isNotEmpty()); // no empty gap under the button
 
-        chart = new ParticleChart(theme.get());
+        chart = new LightRibbons(theme.get());
         theme.addListener((obs, oldTheme, newTheme) -> chart.setTheme(newTheme)); // this screen lives as long as the app
 
         // no frame: the galaxy fills the whole screen like a night sky, and the form floats over its left side
@@ -216,10 +216,10 @@ public final class FormScreen {
         marketStrip.show(indexes, history);
         showSinceLastVisit(indexes);
         Stock lead = indexes.get(0);
-        double[] months = ParticleChart.monthlyValues(history.getPercentChange(lead.getTicker()));
+        double[] months = LightRibbons.monthlyValues(history.getPercentChange(lead.getTicker()));
         if (months.length >= 2) {
             chart.showData(months);
-            chartCaption.setText(lead.getName() + ", the past year as a landscape");
+            chartCaption.setText(lead.getName() + ", the past year as light");
             chartCaption.setVisible(true);
         }
     }
@@ -457,8 +457,9 @@ public final class FormScreen {
         chartCaption.setVisible(false); // shown once real data shapes the chart
         chartCaption.setMouseTransparent(true);
         StackPane scene = new StackPane(chart, chartCaption, marketStrip.node(), moodGauge.node());
-        // the galaxy sits right of center, clear of the form column
-        chart.translateXProperty().bind(scene.widthProperty().multiply(GALAXY_SHIFT));
+        // the ribbon takes the sky right of the form column, so it never runs behind the form
+        chart.maxWidthProperty().bind(scene.widthProperty().multiply(1 - FORM_SIDE));
+        StackPane.setAlignment(chart, Pos.CENTER_RIGHT);
         StackPane.setAlignment(chartCaption, Pos.TOP_RIGHT);
         StackPane.setMargin(chartCaption, CAPTION_MARGIN);
         StackPane.setAlignment(moodGauge.node(), Pos.TOP_RIGHT);

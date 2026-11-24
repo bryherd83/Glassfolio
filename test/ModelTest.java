@@ -259,8 +259,8 @@ public class ModelTest {
         check(noDates, "a source without dates throws IOException");
 
         // RiskQuiz: careful answers pick Stability, daring ones Growth, unsure lands on Stability
-        expectRejected(() -> glassfolio.gui.ParticleChart.monthlyValues(null), "missing chart values");
-        check(glassfolio.gui.ParticleChart.monthlyValues(java.util.Collections.nCopies(252, 1.0)).length == 12, "a year of values makes 12 points");
+        expectRejected(() -> glassfolio.gui.LightRibbons.monthlyValues(null), "missing chart values");
+        check(glassfolio.gui.LightRibbons.monthlyValues(java.util.Collections.nCopies(252, 1.0)).length == 12, "a year of values makes 12 points");
         expectRejected(() -> RiskQuiz.profileFor(null), "a null quiz");
         expectRejected(() -> RiskQuiz.profileFor(new int[] {0, -1, 0}), "a negative quiz answer");
         check(RiskQuiz.profileFor(new int[] {0, 0, 0}) == User.STABILITY_PROFILE, "careful answers pick Stability");

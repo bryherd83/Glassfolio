@@ -39,8 +39,8 @@ classDiagram
         LIGHT
         DARK
         +stylesheet() String
-        +shardColor() Color
-        +topShardColor() Color
+        +artColor() Color
+        +artGlowColor() Color
         +glow() boolean
         +other() Theme
     }
@@ -64,7 +64,7 @@ classDiagram
         +double budget
     }
     class FormScreen {
-        -ParticleChart chart
+        -LightRibbons chart
         +FormScreen(Consumer~User~ onSubmit, ObjectProperty~Theme~ theme, Runnable onChangeKey)
         +show(Stage stage)
         +showBusy(boolean busy)
@@ -184,15 +184,12 @@ classDiagram
         +attach(LineChart chart, NumberAxis days, NumberAxis change, List~String~ names, List~List~Double~~ values, IntFunction~String~ dateLabel)$ StackPane
         +attachBars(BarChart chart, CategoryAxis years, List~String~ names, List~Map~ returns)$ StackPane
     }
-    class ParticleChart {
-        -Rotate turn
-        -Rotate tilt
-        -AnimationTimer timer
-        +ParticleChart(Theme theme)
+    class LightRibbons {
+        +LightRibbons(Theme theme)
         +play()
+        +monthlyValues(List~Double~ daily)$ double[]
         +showData(double[] values)
         +setTheme(Theme theme)
-        +monthlyValues(List~Double~ daily)$ double[]
     }
     class RiskQuiz {
         <<utility>>
@@ -484,8 +481,8 @@ classDiagram
     StockApp *-- MarketConditions
     StockApp *-- Theme : current
     GlassTheme ..> Theme
-    ParticleChart ..> Theme
-    FormScreen *-- ParticleChart
+    LightRibbons ..> Theme
+    FormScreen *-- LightRibbons
     FormScreen *-- MarketStrip
     FormScreen *-- RiskQuizPanel
     RiskQuizPanel ..> RiskQuiz
@@ -609,7 +606,7 @@ If loading fails (bad key, no internet), the task's `onFailed` shows the error o
 | Stored data | Only the API key (if the user asks) and the last visit are saved on the computer: the name, profile and top pick with its price, so the start screen can say "Welcome back", and only while "Remember me on this computer" is ticked (it starts unticked) (unticking it deletes the visit). "Not you?" deletes the visit but not the API key; if deleting fails, the form says so. Loaded values are checked (series id format, name lengths, no future dates). Only error types are logged, never the name. Both live in the current user's Java preferences and never leave the computer. A tampered key or visit is ignored, so the key screen opens again. No budget or name is stored or sent anywhere except the FRED request, which contains only series ids and dates. | `StockApp` |
 | No back doors | No hidden accounts, debug switches, shell commands or extra endpoints. The `password` field in `User` is a placeholder for a future sign-in; the form passes an empty one and it is never stored or sent. | `User` |
 | Threading | FRED data loads on a background `Task`; the screens only update on the JavaFX thread. The cache shared between the two uses a `ConcurrentHashMap`. | `StockApp`, `HistoryCache` |
-| Memory vs. speed | `HistoryCache` keeps each series after the first load, so charts never call FRED twice. The 3D chart's timer stops when nothing moves or the chart is off-screen. | `HistoryCache`, `ParticleChart` |
+| Memory vs. speed | `HistoryCache` keeps each series after the first load, so charts never call FRED twice. The 3D chart's timer stops when nothing moves or the chart is off-screen. | `HistoryCache`, `LightRibbons` |
 
 **QA:** `test/ModelTest.java` runs 124 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, what a past investment became, the market mood bands, yearly returns, savings after inflation, the copied summary, recession dates, lining up ten years of indexes, the dated-series cache, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
 
@@ -623,7 +620,7 @@ Glassfolio is a desktop JavaFX app. It runs on Windows, macOS and Linux, not on 
 
 The light theme is pink-violet glass with a violet accent; the dark theme is deep teal and navy with a lime accent. Type is Poppins throughout: Regular for body text, Medium for big numbers, SemiBold for headings, labels and buttons. The tinted boxes use four theme colors, `-tint-1`, `-tint-2`, `-glow` and `-edge`, so each theme has its own tint.
 
-Every style refers to named colors (`-text`, `-accent`, `-surface` and so on). `Theme` defines them once for light and once for dark, so switching only swaps one small stylesheet. The 3D shards can't use CSS, so `Theme` also holds their colors and whether they glow. The app always starts in the light theme, the glass look; the switch changes it for that session.
+Every style refers to named colors (`-text`, `-accent`, `-surface` and so on). `Theme` defines them once for light and once for dark, so switching only swaps one small stylesheet. The start screen's light ribbon is drawn on a canvas, which can't use CSS, so `Theme` also holds its two colors and whether its light adds up into a glow. The app starts in the dark theme, the night sky; the switch changes it for that session.
 
 | Light | Dark |
 |---|---|
@@ -637,7 +634,7 @@ Screenshots use made-up sample data, not live FRED numbers, and the dark theme.
 | Step | Screen |
 |---|---|
 | 0. A short startup animation and chime; a click or key skips it. | (animation, no screenshot) |
-| 1. Glowing shards assemble into a rising chart while the user fills in the form. Once data loads, the shards reshape into the S&P 500's last 12 months. A market strip with the latest FRED values and a profile guide fill the rest of the screen. | ![Form](storyboard/1-form.png) |
+| 1. A ribbon of flowing light lines opens out across the night sky while the user fills in the form. Once data loads, the ribbon bends into the shape of the S&P 500's last 12 months. A market strip with the latest FRED values and a profile guide fill the rest of the screen. | ![Form](storyboard/1-form.png) |
 | 2. Glassfolio loads FRED data and ranks the indexes. The best pick is highlighted, left-out indexes say why, and one click shows the other profile. | ![Results](storyboard/2-results.png) |
 | 3. If no index fits the profile, the app says so and still shows the chart. | ![No match](storyboard/3-no-match.png) |
 | 4. If the data can't load (for example a bad API key), the form shows why. | ![Error](storyboard/4-error.png) |

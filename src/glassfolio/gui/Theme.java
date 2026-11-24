@@ -31,7 +31,7 @@ public enum Theme {
             -sheen: rgba(255,255,255,0.5); -frame: rgba(255,255,255,0.44); -card: rgba(255,255,255,0.62);
             -card-shadow: rgba(30,27,75,0.10);
             -aurora-1: rgba(139,92,246,0.32); -aurora-2: rgba(56,189,248,0.22);
-            """, Color.web("#6d28d9"), Color.web("#0891b2"), false), // ink-violet shards with a cyan core; bloom would wash them out on a light sky
+            """, Color.web("#6d28d9"), Color.web("#0891b2"), false), // ink violet to deep cyan; added light would vanish on a light sky
 
     /** Deep space: near-black with violet and cyan aurora; the same violet accent as light, lifted for the dark. */
     DARK("""
@@ -52,19 +52,19 @@ public enum Theme {
             -sheen: rgba(255,255,255,0.06); -frame: rgba(12,13,24,0.62); -card: rgba(255,255,255,0.05);
             -card-shadow: rgba(0,0,0,0.5);
             -aurora-1: rgba(139,92,246,0.55); -aurora-2: rgba(34,211,238,0.28);
-            """, Color.web("#ffffff"), Color.web("#67e8f9"), true);
+            """, Color.web("#a78bfa"), Color.web("#22d3ee"), true);
 
     private final String stylesheet;
-    private final Color shardColor;
-    private final Color topShardColor;
+    private final Color artColor;
+    private final Color artGlowColor;
     private final boolean glow;
 
-    Theme(String colors, Color shardColor, Color topShardColor, boolean glow) {
+    Theme(String colors, Color artColor, Color artGlowColor, boolean glow) {
         String css = ".root {" + colors + "}";
         this.stylesheet = "data:text/css;base64,"
                 + Base64.getEncoder().encodeToString(css.getBytes(StandardCharsets.UTF_8));
-        this.shardColor = shardColor;
-        this.topShardColor = topShardColor;
+        this.artColor = artColor;
+        this.artGlowColor = artGlowColor;
         this.glow = glow;
     }
 
@@ -73,17 +73,17 @@ public enum Theme {
         return stylesheet;
     }
 
-    /** @return the particle chart's main shard color */
-    public Color shardColor() {
-        return shardColor;
+    /** @return the start picture's main line color */
+    public Color artColor() {
+        return artColor;
     }
 
-    /** @return the color of the tallest bar's shards */
-    public Color topShardColor() {
-        return topShardColor;
+    /** @return the color the start picture's lines fade into */
+    public Color artGlowColor() {
+        return artGlowColor;
     }
 
-    /** @return whether the particle chart should glow (only reads well on a dark background) */
+    /** @return whether the start picture adds its light together (only reads well on a dark background) */
     public boolean glow() {
         return glow;
     }
