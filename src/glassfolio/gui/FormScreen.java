@@ -52,7 +52,7 @@ public final class FormScreen {
     private static final double GALAXY_SHIFT = 0.2; // as a share of the screen's width
     private static final double STRIP_WIDTH = 640;
     private static final Insets STRIP_MARGIN = new Insets(0, 56, 44, 0);
-    private static final Insets CAPTION_MARGIN = new Insets(0, 64, 220, 0); // just above the index strip
+    private static final Insets CAPTION_MARGIN = new Insets(44, 230, 0, 0); // in the top row, left of the mood gauge
     private static final double LABEL_GAP = 5;
     private static final double FORM_SPACING = 10;
     private static final double SECTION_GAP = 28;
@@ -219,9 +219,7 @@ public final class FormScreen {
         double[] months = ParticleChart.monthlyValues(history.getPercentChange(lead.getTicker()));
         if (months.length >= 2) {
             chart.showData(months);
-            String data = lead.getName() + ", month by month";
-            String invite = "Point here to see the " + lead.getName() + " month by month";
-            chartCaption.textProperty().bind(chart.showingDataProperty().map(showing -> showing ? data : invite));
+            chartCaption.setText(lead.getName() + ", the past year as a landscape");
             chartCaption.setVisible(true);
         }
     }
@@ -461,7 +459,7 @@ public final class FormScreen {
         StackPane scene = new StackPane(chart, chartCaption, marketStrip.node(), moodGauge.node());
         // the galaxy sits right of center, clear of the form column
         chart.translateXProperty().bind(scene.widthProperty().multiply(GALAXY_SHIFT));
-        StackPane.setAlignment(chartCaption, Pos.BOTTOM_RIGHT);
+        StackPane.setAlignment(chartCaption, Pos.TOP_RIGHT);
         StackPane.setMargin(chartCaption, CAPTION_MARGIN);
         StackPane.setAlignment(moodGauge.node(), Pos.TOP_RIGHT);
         StackPane.setMargin(moodGauge.node(), GAUGE_MARGIN);
