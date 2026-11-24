@@ -274,7 +274,7 @@ public class StockApp extends Application {
      *
      * @param task the task to run
      */
-    private static void startInBackground(Task<?> task) {
+    static void startInBackground(Task<?> task) {
         Thread loader = new Thread(task, LOADER_THREAD_NAME);
         loader.setDaemon(true); // don't keep the app alive if the window closes mid-download
         loader.start();

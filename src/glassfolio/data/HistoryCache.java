@@ -3,8 +3,11 @@ package glassfolio.data;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -18,6 +21,7 @@ public class HistoryCache implements MarketDataSource {
     private final MarketDataSource source;
     // Filled on the background loading thread, read on the JavaFX thread
     private final Map<String, List<Double>> history = new ConcurrentHashMap<>();
+    private final Map<String, SortedMap<LocalDate, Double>> dated = new ConcurrentHashMap<>(); // key: "series@start"
 
     /**
      * @param source the real data source to load from
@@ -38,6 +42,22 @@ public class HistoryCache implements MarketDataSource {
             history.put(seriesId, List.copyOf(values));
         }
         return values;
+    }
+
+    /**
+     * Loads a dated series once; asking again with the same start date gives the
+     * saved copy, so flipping the chart back to a long period doesn't hit FRED again.
+     */
+    @Override
+    public SortedMap<LocalDate, Double> getDatedValues(String seriesId, LocalDate startDate)
+            throws IOException, InterruptedException {
+        String key = seriesId + "@" + startDate;
+        SortedMap<LocalDate, Double> saved = dated.get(key);
+        if (saved == null) {
+            saved = Collections.unmodifiableSortedMap(new TreeMap<>(source.getDatedValues(seriesId, startDate)));
+            dated.put(key, saved);
+        }
+        return saved;
     }
 
     /**

@@ -1,17 +1,22 @@
 package glassfolio.gui;
 
 import glassfolio.data.HistoryCache;
+import glassfolio.model.LongHistory;
 import glassfolio.model.Period;
+import glassfolio.model.Recession;
 import glassfolio.model.Stock;
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.SortedMap;
 import java.util.function.DoubleFunction;
+import javafx.concurrent.Task;
 import javafx.geometry.Pos;
 import javafx.geometry.Insets;
+import javafx.scene.Node;
 import javafx.scene.chart.LineChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
@@ -27,9 +32,11 @@ import javafx.util.StringConverter;
 
 /**
  * The chart card on the results screen: one line per index, with a picker for
- * the past week, month, three months or year. Every line is drawn as percent
- * change, so indexes with very different prices fit on one scale. Pointing at
- * the chart shows each index's change on that day (see {@link ChartReadout}).
+ * the past week, month, three months, year or ten years. Every line is drawn as
+ * percent change, so indexes with very different prices fit on one scale.
+ * Pointing at the chart shows each index's change on that day (see
+ * {@link ChartReadout}). The ten-year view loads in the background and shades
+ * US recessions.
  */
 final class IndexChart {
     private static final double CHART_HEIGHT = 260; // the chart's smallest height; it grows into spare room
@@ -39,19 +46,36 @@ final class IndexChart {
     private static final int MONTHS_PER_YEAR = 12;
     private static final int DATE_TICKS = 6;
     private static final double DAYS_PER_YEAR = 365;
+    private static final int DAYS_PER_POINT = 5; // one point a week keeps ten years quick to draw and read
     private static final String TOP_LINE_STYLE = "-fx-stroke-width: 4px;"; // tells the top pick apart without color
-    private static final String HEADING_STYLE = Styles.SECTION + "-fx-text-fill: linear-gradient(to right, -text, -accent);";
+    private static final String HEADING_STYLE = Styles.SECTION;
+    private static final String LOADING_TEXT = "Loading ten years from FRED...";
+    private static final String LOAD_FAILED_TEXT = "Couldn't load ten years. ";
+    private static final String TOO_FEW_DAYS_TEXT = "FRED has too few shared days to draw ten years.";
+    private static final String RECESSION_NOTE = "Shaded: US recession months (NBER dates, FRED series USREC).";
+    private static final String NO_RECESSION_NOTE = "No US recession in these ten years (FRED series USREC).";
+    private static final String RECESSION_TAG = "  ·  recession";
+    private static final DateTimeFormatter MONTH_TICK = DateTimeFormatter.ofPattern("MMM", Locale.US);
     private static final DateTimeFormatter TICK_DATE = DateTimeFormatter.ofPattern("MMM d", Locale.US);
+    private static final DateTimeFormatter YEAR_TICK = DateTimeFormatter.ofPattern("yyyy", Locale.US);
     private static final DateTimeFormatter HOVER_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US);
 
     private IndexChart() {
     }
 
     /**
+     * What the ten-year view needs, loaded together in the background.
+     *
+     * @param history    the indexes lined up on their shared days
+     * @param recessions the US recessions in those years
+     */
+    private record LongView(LongHistory history, List<Recession> recessions) { }
+
+    /**
      * Builds the chart card, showing the past year first.
      *
      * @param indexes   the indexes to draw
-     * @param history   where each index's past year comes from
+     * @param history   where each index's past comes from
      * @param topTicker the top pick's series id, drawn thicker; null if there is none
      * @return the card
      */
@@ -80,7 +104,11 @@ final class IndexChart {
             }
             Period period = (Period) now.getUserData();
             heading.setText("How each index moved over the past " + period.label().replace("1 ", ""));
-            holder.getChildren().setAll(buildChart(indexes, history, topTicker, period));
+            if (period == Period.TEN_YEARS) {
+                showLongChart(holder, group, indexes, history, topTicker);
+            } else {
+                holder.getChildren().setAll(buildChart(indexes, history, topTicker, period));
+            }
         });
         group.selectToggle(group.getToggles().get(Period.YEAR.ordinal()));
 
@@ -95,7 +123,7 @@ final class IndexChart {
     }
 
     /**
-     * Builds the chart for one period, with its hover readout.
+     * Builds the chart for one period of the past year, with its hover readout.
      *
      * @param indexes   the indexes to draw
      * @param history   where each index's past year comes from
@@ -122,9 +150,114 @@ final class IndexChart {
         boolean isYear = period == Period.YEAR;
         NumberAxis days = new NumberAxis(0, axisEnd, isYear ? axisEnd / MONTHS_PER_YEAR : Math.max(1, Math.round(axisEnd / DATE_TICKS)));
         days.setMinorTickVisible(false);
-        days.setTickLabelFormatter(labels(day -> dateOf(firstYearDay + day, yearEnd), isYear));
+        days.setTickLabelFormatter(labels(day -> dateOf(firstYearDay + day, yearEnd), isYear ? MONTH_TICK : TICK_DATE));
+        NumberAxis change = percentAxis();
+
+        LineChart<Number, Number> chart = new LineChart<>(days, change);
+        addLines(chart, indexes, names, windows, topTicker);
+        return ChartReadout.attach(chart, days, change, names, windows,
+                day -> dateOf(firstYearDay + day, yearEnd).format(HOVER_DATE));
+    }
+
+    /**
+     * Shows a loading line, then loads ten years of every index and the
+     * recession months in the background and swaps in the chart. If the user
+     * picks another period first, the result is dropped.
+     *
+     * @param holder    where the chart goes
+     * @param group     the period picker, to check it still shows ten years
+     * @param indexes   the indexes to draw
+     * @param history   where the dated values come from; it keeps them, so a second visit is instant
+     * @param topTicker the top pick's series id, drawn thicker; null if there is none
+     */
+    private static void showLongChart(StackPane holder, ToggleGroup group, List<Stock> indexes,
+                                      HistoryCache history, String topTicker) {
+        Label status = new Label(LOADING_TEXT);
+        status.setStyle(Styles.META);
+        holder.getChildren().setAll(status);
+        LocalDate start = LocalDate.now().minusYears(Period.LONG_YEARS);
+        Task<LongView> load = new Task<>() {
+            @Override
+            protected LongView call() throws IOException, InterruptedException {
+                List<SortedMap<LocalDate, Double>> prices = new ArrayList<>();
+                for (Stock stock : indexes) {
+                    prices.add(history.getDatedValues(stock.getTicker(), start));
+                }
+                return new LongView(new LongHistory(prices, DAYS_PER_POINT),
+                        Recession.fromMonthlyFlags(history.getDatedValues(Recession.SERIES_ID, start)));
+            }
+        };
+        load.setOnSucceeded(e -> {
+            if (group.getSelectedToggle().getUserData() == Period.TEN_YEARS) {
+                holder.getChildren().setAll(buildLongChart(indexes, topTicker, load.getValue()));
+            }
+        });
+        load.setOnFailed(e -> {
+            String reason = load.getException() == null ? null : load.getException().getMessage();
+            status.setText(LOAD_FAILED_TEXT + (reason == null ? "" : reason));
+            status.setStyle(Styles.META + Styles.ERROR);
+        });
+        StockApp.startInBackground(load);
+    }
+
+    /**
+     * Builds the ten-year chart with recession bands and a note naming the source.
+     *
+     * @param indexes   the indexes, in the order their prices were loaded
+     * @param topTicker the top pick's series id, drawn thicker; null if there is none
+     * @param view      the loaded prices and recessions
+     * @return the chart and its note
+     */
+    private static Node buildLongChart(List<Stock> indexes, String topTicker, LongView view) {
+        List<LocalDate> dates = view.history().days();
+        int lastDay = dates.size() - 1;
+        List<String> names = new ArrayList<>();
+        List<List<Double>> lines = new ArrayList<>();
+        for (int i = 0; i < indexes.size(); i++) {
+            names.add(indexes.get(i).getName());
+            lines.add(view.history().percentChange(i));
+        }
+        if (dates.size() < 2 || lines.stream().allMatch(List::isEmpty)) { // nothing the readout could point at
+            Label empty = new Label(TOO_FEW_DAYS_TEXT);
+            empty.setStyle(Styles.META);
+            return empty;
+        }
+        List<ShadedLineChart.Span> spans = new ArrayList<>();
+        for (Recession recession : view.recessions()) {
+            int first = -1;
+            int last = -1;
+            for (int day = 0; day <= lastDay; day++) {
+                if (recession.contains(dates.get(day))) {
+                    first = first < 0 ? day : first;
+                    last = day;
+                }
+            }
+            if (first >= 0) {
+                spans.add(new ShadedLineChart.Span(first, Math.min(last + 1, lastDay)));
+            }
+        }
+
+        NumberAxis days = new NumberAxis(0, lastDay, lastDay / (double) Period.LONG_YEARS);
+        days.setMinorTickVisible(false);
+        days.setTickLabelFormatter(labels(day -> dates.get(Math.clamp(Math.round(day), 0, lastDay)), YEAR_TICK));
+        NumberAxis change = percentAxis();
+        LineChart<Number, Number> chart = new ShadedLineChart(days, change, spans);
+        addLines(chart, indexes, names, lines, topTicker);
+        StackPane withReadout = ChartReadout.attach(chart, days, change, names, lines, day -> {
+            LocalDate date = dates.get(day);
+            boolean inRecession = view.recessions().stream().anyMatch(r -> r.contains(date));
+            return date.format(HOVER_DATE) + (inRecession ? RECESSION_TAG : "");
+        });
+        VBox.setVgrow(withReadout, Priority.ALWAYS);
+        Label note = new Label(spans.isEmpty() ? NO_RECESSION_NOTE : RECESSION_NOTE);
+        note.setStyle(Styles.META);
+        return new VBox(CARD_SPACING, withReadout, note);
+    }
+
+    /** @return a y-axis labelled in whole percents, which read faster than "-2.5" */
+    private static NumberAxis percentAxis() {
         NumberAxis change = new NumberAxis();
-        change.setTickLabelFormatter(new StringConverter<>() { // whole percents read faster than "-2.5"
+        change.setTickLabelFormatter(new StringConverter<>() {
             @Override
             public String toString(Number value) {
                 return Math.round(value.doubleValue()) + "%";
@@ -135,8 +268,20 @@ final class IndexChart {
                 throw new UnsupportedOperationException("the axis only shows labels");
             }
         });
+        return change;
+    }
 
-        LineChart<Number, Number> chart = new LineChart<>(days, change);
+    /**
+     * Sets the chart up and draws one line per index.
+     *
+     * @param chart     the empty chart
+     * @param indexes   the indexes, in line order
+     * @param names     each line's name
+     * @param lines     each line's values by day
+     * @param topTicker the top pick's series id, drawn thicker; null if there is none
+     */
+    private static void addLines(LineChart<Number, Number> chart, List<Stock> indexes, List<String> names,
+                                 List<List<Double>> lines, String topTicker) {
         chart.setCreateSymbols(false);
         chart.setAnimated(false);
         chart.setMinHeight(CHART_HEIGHT);
@@ -144,7 +289,7 @@ final class IndexChart {
         for (int i = 0; i < indexes.size(); i++) {
             XYChart.Series<Number, Number> line = new XYChart.Series<>();
             line.setName(names.get(i));
-            List<Double> values = windows.get(i);
+            List<Double> values = lines.get(i);
             for (int day = 0; day < values.size(); day++) {
                 line.getData().add(new XYChart.Data<>(day, values.get(day)));
             }
@@ -153,8 +298,6 @@ final class IndexChart {
                 line.getNode().setStyle(line.getNode().getStyle() + TOP_LINE_STYLE);
             }
         }
-        return ChartReadout.attach(chart, days, change, names, windows,
-                day -> dateOf(firstYearDay + day, yearEnd).format(HOVER_DATE));
     }
 
     /**
@@ -171,18 +314,17 @@ final class IndexChart {
     }
 
     /**
-     * Labels the x-axis: month names for a year, dates like "Nov 12" for shorter periods.
+     * Labels the x-axis with each point's date.
      *
      * @param date   turns a point's number into its date
-     * @param months true to show month names
+     * @param format how to write the date, like "Nov", "Nov 12" or "2020"
      * @return the formatter for the x-axis
      */
-    private static StringConverter<Number> labels(DoubleFunction<LocalDate> date, boolean months) {
+    private static StringConverter<Number> labels(DoubleFunction<LocalDate> date, DateTimeFormatter format) {
         return new StringConverter<>() {
             @Override
             public String toString(Number day) {
-                LocalDate when = date.apply(day.doubleValue());
-                return months ? when.getMonth().getDisplayName(TextStyle.SHORT, Locale.US) : when.format(TICK_DATE);
+                return date.apply(day.doubleValue()).format(format);
             }
 
             @Override

@@ -13,7 +13,7 @@ A Java desktop app that suggests a U.S. market index (S&P 500, NASDAQ Composite 
 - Shows each suggestion with its reason, price, 1-year change, volatility, biggest drop, year range and what your budget would be worth if you had invested it a year ago, plus a worst case and the value after inflation.
 - A "Why this pick?" panel on each result spells out the rule and the numbers behind it.
 - Lists the indexes it left out and why, and switches to the other profile's picks with one click.
-- Charts all three indexes over 1 week, 1 month, 3 months or 1 year.
+- Charts all three indexes over 1 week, 1 month, 3 months or 1 year, and a 10-year view with recessions shaded.
 - Shows the current Fed interest rate, inflation and unemployment.
 - Compares each pick with keeping the same budget in safe savings (the past year's average 3-month Treasury bill rate).
 - The start screen shows a live market overview and explains each risk profile in plain words.
@@ -80,8 +80,8 @@ java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls -cp 
 | Package | What it holds | Classes |
 |---|---|---|
 | `glassfolio` | Starts the app | `Main` |
-| `glassfolio.gui` | Screens, look and sound | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `DotField`, `EconomyPanel`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `ParticleChart`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
-| `glassfolio.model` | Rules and market objects | `Strategy`, `Stability`, `Growth`, `Suggestion`, `User`, `Market`, `MarketConditions`, `Stock`, `EconomySnapshot`, `Period`, `RiskQuiz` |
+| `glassfolio.gui` | Screens, look and sound | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `DotField`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `ParticleChart`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
+| `glassfolio.model` | Rules and market objects | `Strategy`, `Stability`, `Growth`, `Suggestion`, `User`, `Market`, `MarketConditions`, `Stock`, `EconomySnapshot`, `Period`, `LongHistory`, `Recession`, `RiskQuiz` |
 | `glassfolio.data` | Loading data from FRED | `MarketDataSource`, `FredClient`, `HistoryCache`, `ApiKeyStore`, `VisitStore` |
 
 The model never imports the GUI, so the rules don't depend on the screens.

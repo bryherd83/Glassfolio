@@ -6,14 +6,17 @@ import glassfolio.data.VisitStore;
 import glassfolio.gui.Chime;
 import glassfolio.model.EconomySnapshot;
 import glassfolio.model.Growth;
+import glassfolio.model.LongHistory;
 import glassfolio.model.Market;
 import glassfolio.model.MarketConditions;
 import glassfolio.model.Period;
+import glassfolio.model.Recession;
 import glassfolio.model.RiskQuiz;
 import glassfolio.model.Stability;
 import glassfolio.model.Stock;
 import glassfolio.model.Suggestion;
 import glassfolio.model.User;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.prefs.BackingStoreException;
 import java.util.prefs.Preferences;
@@ -150,6 +153,61 @@ public class ModelTest {
         check(near(Period.YEAR.window(yearChange).get(6), 21), "the year keeps the change since a year ago");
         check(Period.MONTH.window(List.of()).isEmpty(), "no data gives an empty window");
         expectRejected(() -> Period.WEEK.window(null), "a missing list for a period");
+
+        // Recession: runs of USREC months join into one recession each
+        LocalDate jan = LocalDate.of(2020, 1, 1);
+        java.util.TreeMap<LocalDate, Double> flags = new java.util.TreeMap<>(java.util.Map.of(
+                jan, 0.0, jan.plusMonths(1), 1.0, jan.plusMonths(2), 1.0, jan.plusMonths(3), 0.0, jan.plusMonths(4), 1.0));
+        List<Recession> recessions = Recession.fromMonthlyFlags(flags);
+        check(recessions.size() == 2, "two runs of recession months make two recessions");
+        check(recessions.get(0).equals(new Recession(jan.plusMonths(1), jan.plusMonths(3))), "Feb-Mar runs to Apr 1");
+        check(recessions.get(1).end().equals(jan.plusMonths(5)), "one still going ends after its last month");
+        check(recessions.get(0).contains(LocalDate.of(2020, 3, 31)) && !recessions.get(0).contains(jan.plusMonths(3)),
+                "the end day is not inside");
+        expectRejected(() -> new Recession(jan, jan), "a recession that ends when it starts");
+        expectRejected(() -> Recession.fromMonthlyFlags(null), "missing recession flags");
+
+        // LongHistory: lines up on shared days, keeps every step-th one plus the newest
+        java.util.TreeMap<LocalDate, Double> early = new java.util.TreeMap<>();
+        java.util.TreeMap<LocalDate, Double> late = new java.util.TreeMap<>();
+        for (int d = 0; d < 7; d++) {
+            early.put(jan.plusDays(d), 100.0 + d);
+            if (d >= 1) {
+                late.put(jan.plusDays(d), 50.0 * d);
+            }
+        }
+        LongHistory lined = new LongHistory(List.of(early, late), 2);
+        check(lined.days().equals(List.of(jan.plusDays(1), jan.plusDays(3), jan.plusDays(5), jan.plusDays(6))),
+                "shared days start where both have data, every 2nd, newest kept");
+        check(near(lined.percentChange(0).get(0), 0) && near(lined.percentChange(1).get(1), 200),
+                "each line starts at 0%; 50 -> 150 is +200%");
+        check(new LongHistory(List.of(), 1).days().isEmpty(), "no series gives no days");
+        expectRejected(() -> new LongHistory(List.of(early), 0), "a step under 1");
+
+        // HistoryCache loads a dated series once; sources without dates say so
+        int[] calls = {0};
+        MarketDataSource dated = new MarketDataSource() {
+            @Override
+            public List<Double> getValues(String seriesId, LocalDate start, String units) {
+                return List.of();
+            }
+
+            @Override
+            public java.util.SortedMap<LocalDate, Double> getDatedValues(String seriesId, LocalDate start) {
+                calls[0]++;
+                return early;
+            }
+        };
+        HistoryCache datedCache = new HistoryCache(dated);
+        datedCache.getDatedValues("SP500", jan);
+        check(datedCache.getDatedValues("SP500", jan).size() == 7 && calls[0] == 1, "a dated series is fetched once");
+        boolean noDates = false;
+        try {
+            economy.getDatedValues("SP500", jan);
+        } catch (java.io.IOException e) {
+            noDates = true;
+        }
+        check(noDates, "a source without dates throws IOException");
 
         // RiskQuiz: careful answers pick Stability, daring ones Growth, unsure lands on Stability
         expectRejected(() -> glassfolio.gui.ParticleChart.monthlyValues(null), "missing chart values");

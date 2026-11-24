@@ -10,8 +10,11 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
 import org.w3c.dom.Document;
@@ -55,6 +58,27 @@ public class FredClient implements MarketDataSource {
     @Override
     public List<Double> getValues(String seriesId, LocalDate startDate, String units)
             throws IOException, InterruptedException {
+        return new ArrayList<>(fetch(seriesId, startDate, units).values());
+    }
+
+    @Override
+    public SortedMap<LocalDate, Double> getDatedValues(String seriesId, LocalDate startDate)
+            throws IOException, InterruptedException {
+        return fetch(seriesId, startDate, LEVELS);
+    }
+
+    /**
+     * Downloads one series from FRED.
+     *
+     * @param seriesId  the series id
+     * @param startDate the first day to include
+     * @param units     FRED's units code, for example "lin"
+     * @return each day's value by date, oldest first, without missing days
+     * @throws IOException          if FRED can't be reached or answers with an error or bad data
+     * @throws InterruptedException if the request is interrupted while waiting
+     */
+    private SortedMap<LocalDate, Double> fetch(String seriesId, LocalDate startDate, String units)
+            throws IOException, InterruptedException {
         HttpRequest request = HttpRequest.newBuilder(buildUrl(seriesId, startDate, units))
                 .timeout(REQUEST_TIMEOUT)
                 .GET()
@@ -90,13 +114,13 @@ public class FredClient implements MarketDataSource {
     }
 
     /**
-     * Reads the observation values out of FRED's XML answer.
+     * Reads the observation dates and values out of FRED's XML answer.
      *
      * @param xml the raw response body
-     * @return the values, oldest first, without missing days
+     * @return each day's value by date, oldest first, without missing days
      * @throws IOException if the XML can't be read
      */
-    private List<Double> parseValues(byte[] xml) throws IOException {
+    private SortedMap<LocalDate, Double> parseValues(byte[] xml) throws IOException {
         Document doc;
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -108,9 +132,10 @@ public class FredClient implements MarketDataSource {
         }
 
         NodeList observations = doc.getElementsByTagName("observation");
-        List<Double> values = new ArrayList<>();
+        SortedMap<LocalDate, Double> values = new TreeMap<>();
         for (int i = 0; i < observations.getLength(); i++) {
-            String value = ((Element) observations.item(i)).getAttribute("value");
+            Element observation = (Element) observations.item(i);
+            String value = observation.getAttribute("value");
             if (!value.equals(MISSING_VALUE)) {
                 double parsed;
                 try {
@@ -121,7 +146,11 @@ public class FredClient implements MarketDataSource {
                 if (!Double.isFinite(parsed)) { // parseDouble also accepts "NaN" and "Infinity"
                     throw new IOException("FRED sent a value that is not a number");
                 }
-                values.add(parsed);
+                try {
+                    values.put(LocalDate.parse(observation.getAttribute("date")), parsed);
+                } catch (DateTimeParseException e) {
+                    throw new IOException("FRED sent a date that could not be read", e);
+                }
             }
         }
         return values;

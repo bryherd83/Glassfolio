@@ -95,7 +95,29 @@ classDiagram
         <<utility>>
         +build(List~Stock~ indexes, HistoryCache history, String topTicker)$ VBox
         -buildChart(List~Stock~ indexes, HistoryCache history, String topTicker, Period period)$ StackPane
+        -showLongChart(StackPane holder, ToggleGroup group, List~Stock~ indexes, HistoryCache history, String topTicker)$
+        -buildLongChart(List~Stock~ indexes, String topTicker, LongView view)$ Node
         +dateOf(double day, int lastDay)$ LocalDate
+    }
+    class ShadedLineChart {
+        -List~Span~ spans
+        -List~Rectangle~ bands
+        #layoutPlotChildren()
+    }
+    class LongHistory {
+        -List~LocalDate~ days
+        -List~List~Double~~ changes
+        +LongHistory(List~SortedMap~ series, int step)
+        +days() List~LocalDate~
+        +percentChange(int index) List~Double~
+    }
+    class Recession {
+        <<record>>
+        +LocalDate start
+        +LocalDate end
+        +String SERIES_ID$
+        +contains(LocalDate day) boolean
+        +fromMonthlyFlags(SortedMap flags)$ List~Recession~
     }
     class Period {
         <<enumeration>>
@@ -103,6 +125,8 @@ classDiagram
         MONTH
         THREE_MONTHS
         YEAR
+        TEN_YEARS
+        +int LONG_YEARS$
         +label() String
         +window(List~Double~ changeSinceYearAgo) List~Double~
     }
@@ -317,18 +341,23 @@ classDiagram
         +String PERCENT_CHANGE_FROM_YEAR_AGO$
         +getValues(String seriesId, LocalDate startDate, String units)* List~Double~
         +getValues(String seriesId, LocalDate startDate) List~Double~
+        +getDatedValues(String seriesId, LocalDate startDate) SortedMap
     }
     class FredClient {
         -HttpClient http
         -String apiKey
         +getValues(String seriesId, LocalDate startDate, String units) List~Double~
+        +getDatedValues(String seriesId, LocalDate startDate) SortedMap
+        -fetch(String seriesId, LocalDate startDate, String units) SortedMap
         -buildUrl(String seriesId, LocalDate startDate, String units) URI
-        -parseValues(byte[] xml) List~Double~
+        -parseValues(byte[] xml) SortedMap
     }
     class HistoryCache {
         -MarketDataSource source
         -Map history
+        -Map dated
         +getValues(String seriesId, LocalDate startDate, String units) List~Double~
+        +getDatedValues(String seriesId, LocalDate startDate) SortedMap
         +getPercentChange(String seriesId) List~Double~
     }
     class Market {
@@ -355,6 +384,10 @@ classDiagram
     ResultsScreen ..> IndexChart
     IndexChart ..> ChartReadout
     IndexChart ..> Period
+    IndexChart ..> ShadedLineChart
+    IndexChart ..> LongHistory
+    IndexChart ..> Recession
+    ShadedLineChart --|> LineChart
     StockApp *-- ApiKeyStore
     KeyScreen ..> ApiKeyStore : checks format
     FredClient ..> ApiKeyStore : checks format
@@ -496,7 +529,7 @@ If loading fails (bad key, no internet), the task's `onFailed` shows the error o
 | Threading | FRED data loads on a background `Task`; the screens only update on the JavaFX thread. The cache shared between the two uses a `ConcurrentHashMap`. | `StockApp`, `HistoryCache` |
 | Memory vs. speed | `HistoryCache` keeps each series after the first load, so charts never call FRED twice. The 3D chart's timer stops when nothing moves or the chart is off-screen. | `HistoryCache`, `ParticleChart` |
 
-**QA:** `test/ModelTest.java` runs 89 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
+**QA:** `test/ModelTest.java` runs 101 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, recession dates, lining up ten years of indexes, the dated-series cache, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
 
 ## Window sizes
 

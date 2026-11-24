@@ -5,6 +5,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 ## Unreleased
 
 ### Added
+- The results chart has a 10-year view with US recessions shaded (NBER dates from FRED's USREC series). Pointing at a shaded day says "recession".
 - Each suggestion and each left-out index has a "Why this pick?" link that opens a panel with the rule and how its score was worked out.
 - The quiz ends with a result screen: which profile fits you and why, with "Use" and "Retake the quiz".
 - Each suggestion says in plain words how far your budget fell in the year's worst slide, and what the year was worth after inflation.
