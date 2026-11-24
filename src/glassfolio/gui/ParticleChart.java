@@ -3,6 +3,9 @@ package glassfolio.gui;
 import java.util.List;
 import java.util.Random;
 import javafx.animation.AnimationTimer;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.AmbientLight;
 import javafx.scene.Group;
@@ -22,10 +25,10 @@ import javafx.stage.Window;
 
 /**
  * The start screen's 3D centerpiece: thousands of small shards that fly in from
- * scattered space and assemble into a bar chart, turn once to show it is 3D,
- * then only move with the mouse. Once market data arrives the shards flow into
- * the real shape of the data (see {@link #showData}). Each shard is one triangle
- * in a shared mesh, so it stays fast without creating thousands of nodes.
+ * scattered space and settle into a slowly turning spiral galaxy. Point at it and
+ * the galaxy unwinds and flows into a bar chart of the market's past year (see
+ * {@link #showData}); move away and it swirls back. Each shard is one triangle in
+ * a shared mesh, so it stays fast without creating thousands of nodes.
  */
 public final class ParticleChart extends Pane {
     private static final int MONTHS_PER_YEAR = 12;
@@ -72,6 +75,20 @@ public final class ParticleChart extends Pane {
     private static final long SPLIT_HOLD_NANOS = 0; // shards start drifting back as soon as the mouse moves on
     private static final double SPLIT_AT_REST = 0.05; // chart units left to move before a shard counts as still
     private static final double VIEW_HALF_ANGLE = Math.toRadians(FIELD_OF_VIEW / 2);
+    // the galaxy the shards rest in while no one is pointing at them
+    private static final double GALAXY_RADIUS = 245;
+    private static final double CORE_RADIUS = 46;
+    private static final int GALAXY_ARMS = 3;
+    private static final double GALAXY_TURNS = 0.8;  // how far each arm winds from the core to its tip
+    private static final double ARM_SPREAD = 0.42;   // radians an arm's shards stray from its curve
+    private static final double ARM_DENSITY = 1.6;   // above 1, more shards near the core than the tips
+    private static final double GALAXY_THICKNESS = 16;
+    private static final double CORE_FLATTEN = 0.55;
+    private static final double GALAXY_TILT = -58;   // look down onto the galaxy's face
+    /** Raises the galaxy above the chart's middle, so the index strip at the panel's foot doesn't cover it. */
+    private static final double GALAXY_LIFT = 45;
+    private static final double SPIN_DEGREES_PER_SECOND = 8;
+    private static final double FACE_FOLLOW = 0.06; // how fast the view turns to face the bars or the galaxy
 
     private final Random random = new Random(RANDOM_SEED);
     private final Shards main = new Shards(MAIN_SHARDS, random);
@@ -93,6 +110,10 @@ public final class ParticleChart extends Pane {
     private boolean played; // the assembly and showcase turn play only the first time
     private double splitX = Double.NaN; // the mouse in chart units, or NaN when it is away
     private double splitY = Double.NaN;
+    private final BooleanProperty showingData = new SimpleBooleanProperty(false);
+    private double spin;                   // the galaxy's own turn, in degrees
+    private double viewTilt = GALAXY_TILT; // eases between the galaxy's top view and the bars' front view
+    private long lastFrame = -1;
 
     /**
      * Builds the chart. It fills whatever space its parent gives it; the 3D
@@ -101,7 +122,7 @@ public final class ParticleChart extends Pane {
      * @param theme the starting theme, which sets the shard colors and glow
      */
     public ParticleChart(Theme theme) {
-        layOutBars();
+        layOutGalaxy();
 
         Group chart = new Group(main.view, top.view);
         chart.setTranslateY(MAX_BAR_HEIGHT / 2); // center the chart's height on the camera
@@ -135,9 +156,10 @@ public final class ParticleChart extends Pane {
             splitY = (e.getY() - getHeight() * CENTER) * unitsPerPixel - MAX_BAR_HEIGHT / 2;
             startTimer();
         });
+        setOnMouseEntered(e -> morph(true));
         setOnMouseExited(e -> {
             splitX = Double.NaN; // the shards glide back together
-            startTimer();
+            morph(false);
         });
 
         // Only animate while on screen, so the results screen doesn't pay for it
@@ -209,6 +231,9 @@ public final class ParticleChart extends Pane {
             heights[i] = MIN_BAR_SHARE + (values[i] - min) / range * (1 - MIN_BAR_SHARE);
         }
         barHeights = heights;
+        if (!showingData.get()) {
+            return; // the galaxy keeps turning; the bars take this shape the next time they are shown
+        }
         main.holdCurrentAsStart();
         top.holdCurrentAsStart();
         layOutBars();
@@ -216,6 +241,52 @@ public final class ParticleChart extends Pane {
         assembling = true;
         if (getScene() != null && getScene().getWindow() != null) { // off-screen, play() starts it later
             startTimer();
+        }
+    }
+
+    /**
+     * Whether the shards show the market's bars (true) or rest as the galaxy (false).
+     *
+     * @return the property, for a caption that follows it
+     */
+    public ReadOnlyBooleanProperty showingDataProperty() {
+        return showingData;
+    }
+
+    /**
+     * Flows the shards from wherever they are into the bars or back into the galaxy.
+     *
+     * @param toData true for the bars, false for the galaxy
+     */
+    private void morph(boolean toData) {
+        if (showingData.get() == toData) {
+            return;
+        }
+        showingData.set(toData);
+        main.holdCurrentAsStart();
+        top.holdCurrentAsStart();
+        if (toData) {
+            layOutBars();
+        } else {
+            layOutGalaxy();
+        }
+        assembleStart = -1;
+        assembling = true;
+        startTimer();
+    }
+
+    /**
+     * Gives every shard a target in the galaxy: the main shards along its spiral
+     * arms, the highlight shards as its bright core.
+     */
+    private void layOutGalaxy() {
+        main.clearTargets();
+        top.clearTargets();
+        for (int i = 0; i < MAIN_SHARDS; i++) {
+            main.addArmShard(i % GALAXY_ARMS);
+        }
+        for (int i = 0; i < TOP_SHARDS; i++) {
+            top.addCoreShard();
         }
     }
 
@@ -271,6 +342,7 @@ public final class ParticleChart extends Pane {
     /** Stops the frame loop; the mouse or new data starts it again. */
     private void stopTimer() {
         running = false;
+        lastFrame = -1;
         timer.stop();
     }
 
@@ -285,6 +357,15 @@ public final class ParticleChart extends Pane {
         return new AnimationTimer() {
             @Override
             public void handle(long now) {
+                double seconds = lastFrame < 0 ? 0 : (now - lastFrame) / NANOS_PER_SECOND;
+                lastFrame = now;
+                boolean data = showingData.get();
+                if (data) { // unwind to the nearest whole turn, so the bars face the viewer
+                    spin += (Math.round(spin / SHOWCASE_TURN_DEGREES) * SHOWCASE_TURN_DEGREES - spin) * FACE_FOLLOW;
+                } else {
+                    spin += SPIN_DEGREES_PER_SECOND * seconds;
+                }
+                viewTilt += ((data ? TILT_X : GALAXY_TILT) - viewTilt) * FACE_FOLLOW;
                 if (assembling) {
                     if (assembleStart < 0) {
                         assembleStart = now;
@@ -305,19 +386,23 @@ public final class ParticleChart extends Pane {
                 }
                 mouseTilt += (targetMouseTilt - mouseTilt) * MOUSE_FOLLOW;
                 mouseTurn += (targetMouseTurn - mouseTurn) * MOUSE_FOLLOW;
-                turn.setAngle(SHOWCASE_TURN_DEGREES * easedTurn + mouseTurn);
-                tilt.setAngle(TILT_X + mouseTilt);
+                turn.setAngle(SHOWCASE_TURN_DEGREES * easedTurn + mouseTurn + spin);
+                tilt.setAngle(viewTilt + mouseTilt);
 
                 // the chart can be split from the start: while it turns, the mouse is mapped onto its face,
                 // and the split pauses only while the face is turned too far away to aim at
                 double facing = Math.cos(Math.toRadians(SHOWCASE_TURN_DEGREES * easedTurn + mouseTurn));
-                double mouseX = facing > MIN_FACING ? splitX / facing : Double.NaN;
+                // the mouse parts the shards only on the bars; over the galaxy it tilts the view instead
+                double mouseX = data && facing > MIN_FACING ? splitX / facing : Double.NaN;
                 boolean split = main.split(mouseX, splitY, now) | top.split(mouseX, splitY, now); // both must run
                 main.draw();
                 top.draw();
                 boolean settled = Math.abs(targetMouseTilt - mouseTilt) < SETTLED
                         && Math.abs(targetMouseTurn - mouseTurn) < SETTLED;
-                if (!assembling && !turning && settled && !split) {
+                boolean faced = Math.abs(spin - Math.round(spin / SHOWCASE_TURN_DEGREES) * SHOWCASE_TURN_DEGREES) < SETTLED
+                        && Math.abs(TILT_X - viewTilt) < SETTLED;
+                // the galaxy turns for as long as it is on screen; the bars rest once still
+                if (data && faced && !assembling && !turning && settled && !split) {
                     stopTimer();
                 }
             }
@@ -335,6 +420,7 @@ public final class ParticleChart extends Pane {
         private static final int VALUES_PER_FACE_CORNER = 2; // a point index and a texture index
         private static final int VALUES_PER_FACE = POINTS_PER_SHARD * VALUES_PER_FACE_CORNER;
         private static final int BAR_SIDES = 4;
+        private static final double FULL_TURN = 2 * Math.PI;
         private static final double BASELINE_DEPTH = 2; // the floor line is twice a bar's depth
 
         private final MeshView view;
@@ -439,6 +525,29 @@ public final class ParticleChart extends Pane {
                 add(left + random.nextDouble() * width, 0,
                         (random.nextDouble() - CENTER) * barSize * BASELINE_DEPTH, 0);
             }
+        }
+
+        /**
+         * Places one shard on a galaxy arm: winding out from the core, thickest and
+         * densest near the middle, thin and scattered at the tips.
+         *
+         * @param arm which arm, 0 to GALAXY_ARMS - 1
+         */
+        void addArmShard(int arm) {
+            double out = Math.pow(random.nextDouble(), ARM_DENSITY); // 0 at the core, 1 at the tip
+            double radius = CORE_RADIUS + out * (GALAXY_RADIUS - CORE_RADIUS);
+            double angle = arm * FULL_TURN / GALAXY_ARMS + out * GALAXY_TURNS * FULL_TURN
+                    + random.nextGaussian() * ARM_SPREAD * (1 - out / 2);
+            double height = random.nextGaussian() * GALAXY_THICKNESS * (1 - out);
+            add(radius * Math.cos(angle), height - MAX_BAR_HEIGHT / 2 - GALAXY_LIFT, radius * Math.sin(angle), out);
+        }
+
+        /** Places one shard in the galaxy's bright, slightly flattened core. */
+        void addCoreShard() {
+            double x = random.nextGaussian() * CORE_RADIUS / 2;
+            double z = random.nextGaussian() * CORE_RADIUS / 2;
+            double y = random.nextGaussian() * CORE_RADIUS / 2 * CORE_FLATTEN;
+            add(x, y - MAX_BAR_HEIGHT / 2 - GALAXY_LIFT, z, 0);
         }
 
         private void add(double x, double y, double z, double heightShare) {

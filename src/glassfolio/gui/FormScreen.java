@@ -228,7 +228,9 @@ public final class FormScreen {
         double[] months = ParticleChart.monthlyValues(history.getPercentChange(lead.getTicker()));
         if (months.length >= 2) {
             chart.showData(months);
-            chartCaption.setText(lead.getName() + ", month by month");
+            String data = lead.getName() + ", month by month";
+            String invite = "Point here to see the " + lead.getName() + " month by month";
+            chartCaption.textProperty().bind(chart.showingDataProperty().map(showing -> showing ? data : invite));
             chartCaption.setVisible(true);
         }
     }

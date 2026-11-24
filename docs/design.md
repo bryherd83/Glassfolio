@@ -185,6 +185,7 @@ classDiagram
         +attachBars(BarChart chart, CategoryAxis years, List~String~ names, List~Map~ returns)$ StackPane
     }
     class ParticleChart {
+        +showingDataProperty() ReadOnlyBooleanProperty
         -Rotate turn
         -Rotate tilt
         -AnimationTimer timer
