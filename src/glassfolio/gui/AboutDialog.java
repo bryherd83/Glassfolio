@@ -1,5 +1,6 @@
 package glassfolio.gui;
 
+import glassfolio.model.Period;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -7,35 +8,49 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
- * The About box: a solid card over the dimmed app with what Glassfolio does,
- * where every number comes from, and that it is not financial advice. It is a
- * layer inside the app's own window, not a second window, so it always stays
- * with the app (even when the app is minimized). Esc, Close or a click outside
- * the card shuts it.
+ * The About box: a solid card over the dimmed app, with a soft accent glow
+ * around it. It names the app in large light type, shows three counts that
+ * describe it, says where every number comes from, and that it is not
+ * financial advice. It is a layer inside the app's own window, not a second
+ * window, so it always stays with the app. Esc, Close or a click outside the
+ * card shuts it.
  */
 final class AboutDialog {
-    private static final double CARD_WIDTH = 440;
-    private static final double CARD_SPACING = 18;
-    private static final double FACT_SPACING = 4;
-    private static final double FACTS_SPACING = 14;
-    private static final Insets CARD_PADDING = new Insets(26, 28, 24, 28);
+    private static final double CARD_WIDTH = 640;
+    private static final double CARD_SPACING = 24;
+    private static final double HEADER_SPACING = 14;
+    private static final double TEXT_SPACING = 6;
+    private static final double STAT_SPACING = 2;
+    private static final double TILE_SPACING = 14;
+    private static final double FACT_SPACING = 6;
+    private static final Insets CARD_PADDING = new Insets(36, 40, 32, 40);
+    private static final Insets TILE_PADDING = new Insets(16, 18, 16, 18);
+    /** The three indexes Glassfolio compares: the S&P 500, the NASDAQ and the Dow. */
+    private static final int INDEXES_COMPARED = 3;
+    /** FRED series the app reads: 3 indexes, interest rate, inflation, jobs, Treasury bills, the VIX, recessions. */
+    private static final int FRED_SERIES = 9;
     private static final String TAGLINE = "Ranks the S&P 500, NASDAQ and Dow for your risk level, "
-            + "from the past year of real prices.";
-    private static final String TITLE_STYLE = Styles.HEADING + "-fx-font-size: 24px; -fx-text-fill: -text;";
+            + "from real market prices.";
+    private static final String NAME_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 44px;"
+            + " -fx-text-fill: linear-gradient(to right, -text 0%, -accent 70%, -accent-2 100%);";
     private static final String TAGLINE_STYLE = Styles.BODY + "-fx-font-size: 15px;";
+    private static final String STAT_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 40px; -fx-text-fill: -text;";
     // an opaque card, so the dimmed screen can't show through, with a thin accent line across its top
     private static final String CARD_STYLE = Styles.FRAME + "-fx-background-color: -bg, -surface;"
             + " -fx-border-color: linear-gradient(to right, -accent, -accent-2) transparent transparent transparent;"
             + " -fx-border-width: 3 0 0 0;";
+    /** A halo in the accent around the card, drawn on a plate behind it so the text stays sharp. */
+    private static final String HALO = "dropshadow(gaussian, -edge, 90, 0.15, 0, 0)";
+    private static final String TILE_STYLE = Styles.SOLID_CARD;
     /** The not-advice note: a warm, calm tint, so it reads as a reminder rather than an error. */
-    private static final String NOTE_STYLE = "-fx-background-color: rgba(245,158,11,0.12); -fx-background-radius: 12;"
-            + " -fx-padding: 12 14 12 14;";
-    private static final String DIM_STYLE = "-fx-background-color: rgba(15, 23, 42, 0.45);";
+    private static final String NOTE_STYLE = "-fx-background-color: rgba(245,158,11,0.12); -fx-background-radius: 12;";
+    private static final String DIM_STYLE = "-fx-background-color: rgba(5, 6, 11, 0.55);";
     private static final String FACT_TITLE_STYLE = Styles.LABEL;
     private static final String FACT_TEXT_STYLE = Styles.BODY;
 
@@ -52,25 +67,32 @@ final class AboutDialog {
         if (!(scene.getRoot() instanceof StackPane screen)) {
             throw new IllegalStateException("The About box needs a screen built by GlassTheme.buildRoot");
         }
-        Label title = new Label("About Glassfolio");
-        title.setStyle(TITLE_STYLE);
+        Label name = new Label("Glassfolio");
+        name.setStyle(NAME_STYLE);
+        HBox brand = new HBox(HEADER_SPACING, AppIcon.mark(), name);
+        brand.setAlignment(Pos.CENTER_LEFT);
         Label tagline = new Label(TAGLINE);
         tagline.setStyle(TAGLINE_STYLE);
         tagline.setWrapText(true);
+        VBox header = new VBox(TEXT_SPACING, brand, tagline);
+
+        HBox stats = new HBox(stat(INDEXES_COMPARED, "indexes compared", 0),
+                stat(Period.LONG_YEARS, "years of prices", 1),
+                stat(FRED_SERIES, "FRED data series", 2));
+
+        HBox facts = new HBox(TILE_SPACING,
+                tile(fact("Data", "FRED, the Federal Reserve Bank of St. Louis's free data service.", Styles.ICON_LINE)),
+                tile(fact("Type", "Poppins, under the SIL Open Font License.", Styles.ICON_TYPE)));
         VBox note = fact("Please note", "Not financial advice. The past doesn't predict the future.", Styles.ICON_INFO);
+        note.setPadding(TILE_PADDING);
         note.setStyle(NOTE_STYLE);
-        VBox facts = new VBox(FACTS_SPACING,
-                fact("Data", "FRED, the Federal Reserve Bank of St. Louis's free data service: index prices, "
-                        + "interest rates, inflation, jobs, Treasury bills, the VIX and recession dates.", Styles.ICON_LINE),
-                fact("Type", "Poppins, under the SIL Open Font License.", Styles.ICON_TYPE),
-                note);
 
         Button close = new Button("Close");
         Styles.clickable(close, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
         HBox closeRow = new HBox(close);
         closeRow.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox card = new VBox(CARD_SPACING, new VBox(FACT_SPACING, title, tagline), facts, closeRow);
+        VBox card = new VBox(CARD_SPACING, header, stats, facts, note, closeRow);
         card.setPadding(CARD_PADDING);
         card.setPrefWidth(CARD_WIDTH);
         card.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -79,7 +101,7 @@ final class AboutDialog {
 
         Region dim = new Region();
         dim.setStyle(DIM_STYLE);
-        StackPane layer = new StackPane(dim, Styles.shadowed(card, Styles.FRAME_RADIUS, Styles.FRAME_SHADOW));
+        StackPane layer = new StackPane(dim, Styles.shadowed(card, Styles.FRAME_RADIUS, HALO));
         Runnable closeLayer = () -> screen.getChildren().remove(layer);
         close.setOnAction(e -> closeLayer.run());
         dim.setOnMouseClicked(e -> closeLayer.run());
@@ -93,6 +115,41 @@ final class AboutDialog {
         screen.getChildren().add(layer);
         Motion.playEntrance(card);
         close.requestFocus(); // keys go to the box, not the screen under it
+    }
+
+    /**
+     * Builds one count: a large light number that counts up, over what it counts.
+     *
+     * @param value the count
+     * @param label what it counts
+     * @param order its place in the row, so the three count up one after another
+     * @return the count, sharing the row's width with its neighbors
+     */
+    private static VBox stat(int value, String label, int order) {
+        Label number = new Label();
+        number.setStyle(STAT_STYLE);
+        Motion.countUp(number, value, v -> String.valueOf(Math.round(v)), order);
+        Label caption = new Label(label);
+        caption.setStyle(Styles.META);
+        VBox stat = new VBox(STAT_SPACING, number, caption);
+        stat.setPrefWidth(0); // every count gets the same share of the row
+        HBox.setHgrow(stat, Priority.ALWAYS);
+        return stat;
+    }
+
+    /**
+     * Puts a fact on a glass tile that shares its row with the others.
+     *
+     * @param fact the fact
+     * @return the tile
+     */
+    private static VBox tile(VBox fact) {
+        fact.setPadding(TILE_PADDING);
+        fact.setStyle(TILE_STYLE);
+        // a real width, so its wrapped text is measured at the size it is shown at (0 made the tiles too tall)
+        fact.setPrefWidth((CARD_WIDTH - CARD_PADDING.getLeft() - CARD_PADDING.getRight() - TILE_SPACING) / 2);
+        HBox.setHgrow(fact, Priority.ALWAYS);
+        return fact;
     }
 
     /**

@@ -62,7 +62,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - "How did each year go?": moving over the chart highlights the year and shows every index's return in one box, like the line chart above it. No more flicker.
 - New colors. Light: one violet with an indigo partner, cool violet, indigo and sky glass, and a deep violet picture panel where the particles glow. Dark: near-black ink with one acid-lime accent. Main buttons are solid with a glow. The three indexes keep the same chart colors (blue, amber, teal) in both themes.
 - Cards lift off the page with a soft shadow, and small print is a little larger and darker.
-- About: a title, an icon for each fact, a calm amber "Please note" instead of red, and a plain Close button.
+- About: a large "Glassfolio" with the logo, three counts that roll up (3 indexes compared, 10 years of prices, 9 FRED data series), the data source and typeface on glass tiles, a calm amber "Please note", and a soft accent glow around the card.
 - The top pick has a hero: what your money became in large type that rolls up, over a wide glowing chart of its year that draws itself.
 - Screens change with a circular reveal: the next screen opens out of the middle like a lens, from the startup logo onward.
 - The start headline gets one sweep of light across it when the screen opens.
