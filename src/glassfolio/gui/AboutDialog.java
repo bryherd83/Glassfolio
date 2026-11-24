@@ -25,12 +25,13 @@ import javafx.scene.layout.VBox;
 final class AboutDialog {
     private static final double CARD_WIDTH = 640;
     private static final double CARD_SPACING = 24;
-    private static final double HEADER_SPACING = 14;
+    private static final double HEADER_SPACING = 22; // leaves room for the scaled-up mark
     private static final double TEXT_SPACING = 18; // room between the name and the lead line, so neither crowds the other
     private static final double STAT_SPACING = 2;
     private static final double TILE_SPACING = 14;
     private static final double FACT_SPACING = 6;
     private static final double RULE_THICKNESS = 1;
+    private static final double LOGO_SCALE = 1.6; // the mark is sized for the 22px wordmark; this title is twice as tall
     private static final Insets CARD_PADDING = new Insets(36, 40, 32, 40);
     private static final Insets TILE_PADDING = new Insets(16, 18, 16, 18);
     /** The three indexes Glassfolio compares: the S&P 500, the NASDAQ and the Dow. */
@@ -70,7 +71,13 @@ final class AboutDialog {
         }
         Label name = new Label("Glassfolio");
         name.setStyle(NAME_STYLE);
-        HBox brand = new HBox(HEADER_SPACING, AppIcon.mark(), name);
+        HBox logo = AppIcon.mark();
+        logo.setScaleX(LOGO_SCALE);
+        logo.setScaleY(LOGO_SCALE);
+        // scaling grows the mark around its center, so move it back in line with the text below
+        logo.translateXProperty().bind(logo.widthProperty().multiply((LOGO_SCALE - 1) / 2));
+        logo.setMaxHeight(Region.USE_PREF_SIZE); // stretched to the title's line box, its bars would sit on the bottom
+        HBox brand = new HBox(HEADER_SPACING, logo, name);
         brand.setAlignment(Pos.CENTER_LEFT);
         Label tagline = new Label(TAGLINE);
         tagline.setStyle(TAGLINE_STYLE);
