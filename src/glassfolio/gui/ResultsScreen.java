@@ -6,7 +6,9 @@ import glassfolio.model.PickSummary;
 import glassfolio.model.Stock;
 import glassfolio.model.Suggestion;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.DoubleFunction;
 import java.util.regex.Matcher;
@@ -63,6 +65,8 @@ public final class ResultsScreen {
     private static final double CLIP_ROOM = 8; // keeps card borders, and the lifted top card, from being cut off by the scroll pane
     private static final double BAR_SPACING = 12;
     private static final double EXIT_GAP = 20;
+    private static final double PAGE_BOTTOM = 40; // room under the last card, so the page has a clear end
+    private static final DateTimeFormatter AS_OF = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US);
     private static final double HERO_CHART_HEIGHT = 120;
     private static final double HERO_GAP = 28;
     private static final String HERO_WORTH_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 56px; -fx-text-fill: -text;";
@@ -210,7 +214,7 @@ public final class ResultsScreen {
         VBox.setVgrow(chartCard, Priority.ALWAYS);
         content.getChildren().add(chartCard);
         content.getChildren().add(YearBarsCard.build(data.indexes(), data.history()));
-        content.setPadding(new Insets(CLIP_ROOM));
+        content.setPadding(new Insets(CLIP_ROOM, CLIP_ROOM, PAGE_BOTTOM, CLIP_ROOM));
         scroll = new ScrollPane(content);
         List<Node> sections = List.copyOf(content.getChildren().subList(FIRST_REVEALED_SECTION, content.getChildren().size()));
         content.getChildren().remove(FIRST_REVEALED_SECTION, content.getChildren().size());
@@ -220,6 +224,14 @@ public final class ResultsScreen {
             content.getChildren().add(lifted);
             Motion.revealOnScroll(scroll, lifted);
         }
+        // like any finance app: where the numbers come from, when, and that they are not advice, at the page's foot
+        Label source = new Label("Market data from FRED, the Federal Reserve Bank of St. Louis, as of "
+                + LocalDate.now().format(AS_OF) + ". Past results only. Not financial advice.");
+        source.setStyle(Styles.META);
+        source.setWrapText(true);
+        source.setMaxWidth(Double.MAX_VALUE);
+        source.setAlignment(Pos.CENTER);
+        content.getChildren().add(source);
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -449,8 +461,6 @@ public final class ResultsScreen {
         score.setStyle(top ? TOP_SCORE_STYLE : SCORE_STYLE);
         Label scoreCaption = new Label(context.scoreLabel());
         scoreCaption.setStyle(Styles.META);
-        scoreCaption.setVisible(top); // said once, on the top pick; the score's tooltip explains it on every card
-        scoreCaption.setManaged(top);
         Tooltip.install(score, new Tooltip(SCORE_TIP));
         scoreCaption.setTooltip(new Tooltip(SCORE_TIP));
         VBox scoreBox = new VBox(score, scoreCaption);
