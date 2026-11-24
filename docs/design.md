@@ -236,6 +236,7 @@ classDiagram
         +buildScene(ObjectProperty~Theme~ theme)$ Scene
         +buildRoot(Region content)$ Region
         +showScreen(Stage stage, Region next)$
+        ~finishWipe(Scene scene)$
         +applyTheme(Scene scene, ObservableValue~Theme~ theme)$
         +buildThemeSwitch(ObjectProperty~Theme~ theme)$ Button
         +buildExitButton()$ Button

@@ -93,7 +93,9 @@ public final class KeyScreen {
 
         Button getKey = new Button("Get a free key");
         Styles.clickable(getKey, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
-        getKey.setTooltip(new Tooltip("Opens fred.stlouisfed.org in your browser"));
+        Tooltip opens = new Tooltip("Opens fred.stlouisfed.org in your browser");
+        opens.setShowDelay(Styles.TIP_DELAY);
+        getKey.setTooltip(opens);
         getKey.setOnAction(e -> openLink.accept(KEY_PAGE));
 
         Label fieldLabel = new Label("API key");
@@ -163,6 +165,7 @@ public final class KeyScreen {
         connectButton.setText(CONNECT_TEXT); // undo the last "Connected", when the key is changed later
         connectButton.setGraphic(null);
         connectButton.setMouseTransparent(false);
+        connectButton.setDefaultButton(true);
         backButton.setDisable(false);
         statusLabel.setText("");
         showBusy(false);
@@ -200,6 +203,7 @@ public final class KeyScreen {
         // enabled so it keeps full color, but ignores clicks; Back waits too, so nothing interrupts the hand-off
         connectButton.setDisable(false);
         connectButton.setMouseTransparent(true);
+        connectButton.setDefaultButton(false); // Enter would connect a second time
         backButton.setDisable(true);
         statusLabel.setText("");
         SVGPath check = Styles.icon(Styles.ICON_CHECK);

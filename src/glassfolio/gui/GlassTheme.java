@@ -34,6 +34,8 @@ public final class GlassTheme {
 
     private static final String THEME_LISTENER_KEY = "themeListener";
     private static final Duration WIPE_TIME = Duration.millis(750);
+    /** Scene property holding the running wipe's finish step, so a new swap or a layer can settle it first. */
+    private static final String WIPE_KEY = "screenWipe";
     private static final String LIGHT_TO_DARK = "Switch to dark theme";
     private static final String DARK_TO_LIGHT = "Switch to light theme";
 
@@ -92,6 +94,7 @@ public final class GlassTheme {
      */
     public static void showScreen(Stage stage, Region next) {
         Scene scene = stage.getScene();
+        finishWipe(scene);
         Parent old = scene.getRoot();
         double width = scene.getWidth();
         double height = scene.getHeight();
@@ -112,12 +115,30 @@ public final class GlassTheme {
         scene.setRoot(during);
         Timeline open = new Timeline(new KeyFrame(WIPE_TIME,
                 new KeyValue(lens.radiusProperty(), Math.hypot(width, height) / 2, Motion.EASE_OUT)));
-        open.setOnFinished(e -> {
+        Runnable finish = () -> {
+            scene.getProperties().remove(WIPE_KEY);
             next.setClip(null);
             during.getChildren().clear(); // frees the new screen to become the root
             scene.setRoot(next);
+        };
+        scene.getProperties().put(WIPE_KEY, (Runnable) () -> {
+            open.stop();
+            finish.run();
         });
+        open.setOnFinished(e -> finish.run());
         open.play();
+    }
+
+    /**
+     * Ends a screen wipe that is still running, so the new screen is the root
+     * right away. Does nothing when no wipe is running.
+     *
+     * @param scene the app's scene
+     */
+    static void finishWipe(Scene scene) {
+        if (scene.getProperties().get(WIPE_KEY) instanceof Runnable finish) {
+            finish.run();
+        }
     }
 
     /**

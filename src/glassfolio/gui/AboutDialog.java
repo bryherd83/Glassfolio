@@ -19,27 +19,29 @@ import javafx.scene.layout.VBox;
  * describe it, says where every number comes from, and that it is not
  * financial advice. It is a layer inside the app's own window, not a second
  * window, so it always stays with the app. Esc, Close or a click outside the
- * card shuts it.
+ * card shuts it. A static factory: callers only call {@link #show}, which
+ * builds a fresh box each time.
  */
 final class AboutDialog {
     private static final double CARD_WIDTH = 640;
     private static final double CARD_SPACING = 24;
     private static final double HEADER_SPACING = 14;
-    private static final double TEXT_SPACING = 6;
+    private static final double TEXT_SPACING = 18; // room between the name and the lead line, so neither crowds the other
     private static final double STAT_SPACING = 2;
     private static final double TILE_SPACING = 14;
     private static final double FACT_SPACING = 6;
+    private static final double RULE_THICKNESS = 1;
     private static final Insets CARD_PADDING = new Insets(36, 40, 32, 40);
     private static final Insets TILE_PADDING = new Insets(16, 18, 16, 18);
     /** The three indexes Glassfolio compares: the S&P 500, the NASDAQ and the Dow. */
     private static final int INDEXES_COMPARED = 3;
-    /** FRED series the app reads: 3 indexes, interest rate, inflation, jobs, Treasury bills, the VIX, recessions. */
+    /** FRED series the app reads: 3 indexes, interest rate, inflation, jobs, Treasury bills, the VIX, recessions (see FredClient). */
     private static final int FRED_SERIES = 9;
     private static final String TAGLINE = "Ranks the S&P 500, NASDAQ and Dow for your risk level, "
             + "from real market prices.";
     private static final String NAME_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 44px;"
             + " -fx-text-fill: linear-gradient(to right, -text 0%, -accent 70%, -accent-2 100%);";
-    private static final String TAGLINE_STYLE = Styles.BODY + "-fx-font-size: 15px;";
+    private static final String TAGLINE_STYLE = "-fx-font-size: 16px; -fx-text-fill: -text-2; -fx-line-spacing: 4px;";
     private static final String STAT_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 40px; -fx-text-fill: -text;";
     // an opaque card, so the dimmed screen can't show through, with a thin accent line across its top
     private static final String CARD_STYLE = Styles.FRAME + "-fx-background-color: -bg, -surface;"
@@ -47,12 +49,10 @@ final class AboutDialog {
             + " -fx-border-width: 3 0 0 0;";
     /** A halo in the accent around the card, drawn on a plate behind it so the text stays sharp. */
     private static final String HALO = "dropshadow(gaussian, -edge, 90, 0.15, 0, 0)";
-    private static final String TILE_STYLE = Styles.SOLID_CARD;
     /** The not-advice note: a warm, calm tint, so it reads as a reminder rather than an error. */
     private static final String NOTE_STYLE = "-fx-background-color: rgba(245,158,11,0.12); -fx-background-radius: 12;";
+    private static final String RULE_STYLE = "-fx-background-color: -surface-border;";
     private static final String DIM_STYLE = "-fx-background-color: rgba(5, 6, 11, 0.55);";
-    private static final String FACT_TITLE_STYLE = Styles.LABEL;
-    private static final String FACT_TEXT_STYLE = Styles.BODY;
 
     private AboutDialog() {
     }
@@ -64,6 +64,7 @@ final class AboutDialog {
      * @throws IllegalStateException if the scene's root can't hold a layer on top
      */
     static void show(Scene scene) {
+        GlassTheme.finishWipe(scene); // mid-wipe the root is a temporary stack that is about to be cleared
         if (!(scene.getRoot() instanceof StackPane screen)) {
             throw new IllegalStateException("The About box needs a screen built by GlassTheme.buildRoot");
         }
@@ -76,6 +77,10 @@ final class AboutDialog {
         tagline.setWrapText(true);
         VBox header = new VBox(TEXT_SPACING, brand, tagline);
 
+        Region rule = new Region(); // a hairline between the introduction and the facts
+        rule.setStyle(RULE_STYLE);
+        rule.setMinHeight(RULE_THICKNESS);
+        rule.setPrefHeight(RULE_THICKNESS);
         HBox stats = new HBox(stat(INDEXES_COMPARED, "indexes compared", 0),
                 stat(Period.LONG_YEARS, "years of prices", 1),
                 stat(FRED_SERIES, "FRED data series", 2));
@@ -92,7 +97,7 @@ final class AboutDialog {
         HBox closeRow = new HBox(close);
         closeRow.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox card = new VBox(CARD_SPACING, header, stats, facts, note, closeRow);
+        VBox card = new VBox(CARD_SPACING, header, rule, stats, facts, note, closeRow);
         card.setPadding(CARD_PADDING);
         card.setPrefWidth(CARD_WIDTH);
         card.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -145,7 +150,7 @@ final class AboutDialog {
      */
     private static VBox tile(VBox fact) {
         fact.setPadding(TILE_PADDING);
-        fact.setStyle(TILE_STYLE);
+        fact.setStyle(Styles.SOLID_CARD);
         // a real width, so its wrapped text is measured at the size it is shown at (0 made the tiles too tall)
         fact.setPrefWidth((CARD_WIDTH - CARD_PADDING.getLeft() - CARD_PADDING.getRight() - TILE_SPACING) / 2);
         HBox.setHgrow(fact, Priority.ALWAYS);
@@ -162,9 +167,9 @@ final class AboutDialog {
      */
     private static VBox fact(String title, String text, String icon) {
         Label heading = new Label(title);
-        heading.setStyle(FACT_TITLE_STYLE);
+        heading.setStyle(Styles.LABEL);
         Label body = new Label(text);
-        body.setStyle(FACT_TEXT_STYLE);
+        body.setStyle(Styles.BODY);
         body.setWrapText(true);
         return new VBox(FACT_SPACING, Styles.sectionTitle(heading, icon), body);
     }

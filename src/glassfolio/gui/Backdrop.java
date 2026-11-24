@@ -22,8 +22,8 @@ import javafx.util.Duration;
 
 /**
  * The animated background behind each screen: a sky gradient, two layers of
- * soft blobs that drift (each blurred once and cached), a dot grid whose dots
- * part around the mouse, and dimmed corners. The animations run while the screen is in a window and
+ * soft blobs that drift (each blurred once and cached), an aurora glow that
+ * breathes across the top, stars in the dark theme, and dimmed corners. The animations run while the screen is in a window and
  * stop when it is swapped out or the window goes away.
  */
 public final class Backdrop {
@@ -106,12 +106,10 @@ public final class Backdrop {
                 TranslateTransition drift = new TranslateTransition(Duration.seconds(seconds), blob);
                 drift.setByX(shape.driftX());
                 drift.setByY(shape.driftY());
-                for (Transition loop : List.<Transition>of(drift)) {
-                    loop.setInterpolator(Interpolator.EASE_BOTH);
-                    loop.setAutoReverse(true);
-                    loop.setCycleCount(Animation.INDEFINITE);
-                    drifts.add(loop);
-                }
+                drift.setInterpolator(Interpolator.EASE_BOTH);
+                drift.setAutoReverse(true);
+                drift.setCycleCount(Animation.INDEFINITE);
+                drifts.add(drift);
                 order++;
                 group.getChildren().add(blob);
             }
@@ -119,7 +117,6 @@ public final class Backdrop {
             group.setManaged(false); // blobs may drift past the edges without growing the layout
             backdrop.getChildren().add(group);
         }
-
 
         // a horizon of light across the top, like an aurora: the one big glow every screen shares
         Region aurora = new Region();
@@ -149,7 +146,7 @@ public final class Backdrop {
         ObservableValue<Window> window = backdrop.sceneProperty().flatMap(Scene::windowProperty);
         backdrop.getProperties().put(WINDOW_WATCH_KEY, window); // keeps the watcher alive as long as the backdrop
         window.addListener((obs, oldWindow, newWindow) -> {
-            Consumer<Animation> action = (newWindow == null) ? Animation::stop : Animation::playFromStart;
+            Consumer<Animation> action = (newWindow == null) ? Animation::pause : Animation::play;
             drifts.forEach(action);
         });
         return backdrop;

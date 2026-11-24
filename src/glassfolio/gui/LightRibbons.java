@@ -46,6 +46,8 @@ public final class LightRibbons extends Pane {
     private static final double NANOS_PER_SECOND = 1e9;
     private static final double CENTER = 0.5;
     private static final double EDGE_FADE = 0.16; // the share of the width over which each end fades out
+    private static final double EASE_POWER = 3;   // how sharply the opening slows toward its end
+    private static final double FULL_TURN = Math.PI * 2;
 
     private final Canvas canvas = new Canvas();
     private final AnimationTimer timer;
@@ -60,6 +62,7 @@ public final class LightRibbons extends Pane {
     private double mouseX = Double.NaN; // share of the width, or NaN when the mouse is away
     private double mouseY;
     private double pull; // eases toward 1 while the mouse is over the ribbon
+    private boolean playing; // set by play(), so the ribbon resumes when its screen comes back
 
     /**
      * Builds the ribbon. It fills whatever space its parent gives it.
@@ -84,6 +87,9 @@ public final class LightRibbons extends Pane {
             }
         };
         setOnMouseMoved(e -> {
+            if (getWidth() <= 0 || getHeight() <= 0) {
+                return;
+            }
             mouseX = e.getX() / getWidth();
             mouseY = e.getY() / getHeight();
         });
@@ -94,6 +100,8 @@ public final class LightRibbons extends Pane {
             if (newWindow == null) {
                 timer.stop();
                 lastFrame = -1;
+            } else if (playing) {
+                timer.start();
             }
         });
     }
@@ -101,6 +109,7 @@ public final class LightRibbons extends Pane {
     /** Opens the ribbon out from a single line and starts it flowing. */
     public void play() {
         flowIn = 0;
+        playing = true;
         timer.start();
     }
 
@@ -178,7 +187,7 @@ public final class LightRibbons extends Pane {
             shown[i] += (target[i] - shown[i]) * DATA_FOLLOW;
         }
         pull += ((Double.isNaN(mouseX) ? 0 : 1) - pull) * MOUSE_FOLLOW;
-        double open = 1 - Math.pow(1 - flowIn, 3); // ease out
+        double open = 1 - Math.pow(1 - flowIn, EASE_POWER); // ease out
         pen.setGlobalBlendMode(blend);
         pen.setLineWidth(LINE_WIDTH);
         int points = (int) (width / STEP_PIXELS) + 1;
@@ -190,8 +199,8 @@ public final class LightRibbons extends Pane {
             for (int p = 0; p < points; p++) {
                 double across = (double) p / (points - 1);
                 double middle = BASE - heightAt(shown, across) * DATA_SPAN;
-                double twist = Math.cos(across * TWIST * Math.PI * 2 + time * TWIST_SPEED);
-                double ripple = Math.sin(across * WAVE_TURNS * Math.PI * 2 - time * WAVE_SPEED + line * PHASE_STEP);
+                double twist = Math.cos(across * TWIST * FULL_TURN + time * TWIST_SPEED);
+                double ripple = Math.sin(across * WAVE_TURNS * FULL_TURN - time * WAVE_SPEED + line * PHASE_STEP);
                 double y = middle + place * SPREAD * twist * open + ripple * WAVE * strength * open;
                 if (!Double.isNaN(mouseX)) { // lines near the mouse lean toward it
                     double near = Math.exp(-Math.pow((across - mouseX) / PULL_REACH, 2));
