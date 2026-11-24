@@ -289,6 +289,7 @@ classDiagram
         +String ICON_LOCK$
         +String ICON_INFO$
         +String ICON_KEY$
+        +String ICON_TYPE$
         +String ICON_DOLLAR$
         +String ICON_WALLET$
         +String ICON_LINE$
@@ -302,6 +303,7 @@ classDiagram
         +wordmark()$ HBox
         +icon(String path)$ SVGPath
         +sectionTitle(Label title, String path)$ HBox
+        +lift(Region card)$ StackPane
         +iconButton(String path, String name)$ Button
         +setIcon(Button button, String path)$
         +setName(Button button, String name)$

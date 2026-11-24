@@ -26,14 +26,18 @@ final class AboutDialog {
     private static final Insets CARD_PADDING = new Insets(26, 28, 24, 28);
     private static final String TAGLINE = "Ranks the S&P 500, NASDAQ and Dow for your risk level, "
             + "from the past year of real prices.";
+    private static final String TITLE_STYLE = Styles.HEADING + "-fx-font-size: 24px; -fx-text-fill: -text;";
     private static final String TAGLINE_STYLE = Styles.BODY + "-fx-font-size: 15px;";
-    // an opaque card: the dimmed screen behind must not show through the text
-    private static final String CARD_STYLE = Styles.FRAME + "-fx-background-color: -bg, -surface;";
+    // an opaque card, so the dimmed screen can't show through, with a thin accent line across its top
+    private static final String CARD_STYLE = Styles.FRAME + "-fx-background-color: -bg, -surface;"
+            + " -fx-border-color: linear-gradient(to right, -accent, -accent-2) transparent transparent transparent;"
+            + " -fx-border-width: 3 0 0 0;";
+    /** The not-advice note: a warm, calm tint, so it reads as a reminder rather than an error. */
+    private static final String NOTE_STYLE = "-fx-background-color: rgba(245,158,11,0.12); -fx-background-radius: 12;"
+            + " -fx-padding: 12 14 12 14;";
     private static final String DIM_STYLE = "-fx-background-color: rgba(15, 23, 42, 0.45);";
-    private static final String FACT_TITLE_STYLE = Styles.LABEL + "-fx-text-fill: -accent;";
+    private static final String FACT_TITLE_STYLE = Styles.LABEL;
     private static final String FACT_TEXT_STYLE = Styles.BODY;
-    /** The last fact in the down color, so it can't be missed. */
-    private static final String WARNING_TITLE_STYLE = Styles.LABEL + "-fx-text-fill: -down;";
 
     private AboutDialog() {
     }
@@ -48,22 +52,25 @@ final class AboutDialog {
         if (!(scene.getRoot() instanceof StackPane screen)) {
             throw new IllegalStateException("The About box needs a screen built by GlassTheme.buildRoot");
         }
+        Label title = new Label("About Glassfolio");
+        title.setStyle(TITLE_STYLE);
         Label tagline = new Label(TAGLINE);
         tagline.setStyle(TAGLINE_STYLE);
         tagline.setWrapText(true);
+        VBox note = fact("Please note", "Not financial advice. The past doesn't predict the future.", Styles.ICON_INFO);
+        note.setStyle(NOTE_STYLE);
         VBox facts = new VBox(FACTS_SPACING,
                 fact("Data", "FRED, the Federal Reserve Bank of St. Louis's free data service: index prices, "
-                        + "interest rates, inflation, jobs, Treasury bills, the VIX and recession dates.", FACT_TITLE_STYLE),
-                fact("Type", "Poppins, under the SIL Open Font License.", FACT_TITLE_STYLE),
-                fact("Please note", "Not financial advice. The past doesn't predict the future.", WARNING_TITLE_STYLE));
-        facts.setStyle(Styles.TINT_BOX);
+                        + "interest rates, inflation, jobs, Treasury bills, the VIX and recession dates.", Styles.ICON_LINE),
+                fact("Type", "Poppins, under the SIL Open Font License.", Styles.ICON_TYPE),
+                note);
 
         Button close = new Button("Close");
-        Styles.clickable(close, Styles.PRIMARY_BUTTON, Styles.PRIMARY_BUTTON_HOVER);
+        Styles.clickable(close, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
         HBox closeRow = new HBox(close);
         closeRow.setAlignment(Pos.CENTER_RIGHT);
 
-        VBox card = new VBox(CARD_SPACING, Styles.wordmark(), tagline, facts, closeRow);
+        VBox card = new VBox(CARD_SPACING, new VBox(FACT_SPACING, title, tagline), facts, closeRow);
         card.setPadding(CARD_PADDING);
         card.setPrefWidth(CARD_WIDTH);
         card.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
@@ -89,19 +96,19 @@ final class AboutDialog {
     }
 
     /**
-     * Builds one fact: a small colored title over a line of text.
+     * Builds one fact: an icon tile and a title over a line of text.
      *
-     * @param title      what the fact is about
-     * @param text       the fact
-     * @param titleStyle the title's style
+     * @param title what the fact is about
+     * @param text  the fact
+     * @param icon  the icon outline, one of the 16 px ICON_ constants
      * @return the fact
      */
-    private static VBox fact(String title, String text, String titleStyle) {
+    private static VBox fact(String title, String text, String icon) {
         Label heading = new Label(title);
-        heading.setStyle(titleStyle);
+        heading.setStyle(FACT_TITLE_STYLE);
         Label body = new Label(text);
         body.setStyle(FACT_TEXT_STYLE);
         body.setWrapText(true);
-        return new VBox(FACT_SPACING, heading, body);
+        return new VBox(FACT_SPACING, Styles.sectionTitle(heading, icon), body);
     }
 }

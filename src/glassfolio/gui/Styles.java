@@ -38,9 +38,9 @@ public final class Styles {
     // from clear steps in size, weight and color.
     /** Level 1, the one headline per screen, in Poppins SemiBold. */
     public static final String HERO = HEADING + "-fx-font-size: 40px; -fx-text-fill: -text;";
-    /** The brand's one gradient moment: ink to accent to pink, on the start headline. */
+    /** The brand's one gradient moment: ink to the accent to its partner color, on the start headline. */
     public static final String BRAND_TEXT = HEADING
-            + "-fx-font-size: 42px; -fx-text-fill: linear-gradient(to right, -text 0%, -accent 55%, -series-2 100%);";
+            + "-fx-font-size: 42px; -fx-text-fill: linear-gradient(to right, -text 0%, -accent 55%, -accent-2 100%);";
     /** Level 2, stat numbers: index values, economy numbers, scores. */
     public static final String NUMBER = DISPLAY + "-fx-font-size: 24px; -fx-text-fill: -text;";
     /** Level 3, section titles, card names and questions. */
@@ -50,7 +50,7 @@ public final class Styles {
     /** Level 5, reading text: blurbs, reasons, hints. */
     public static final String BODY = "-fx-font-size: 14px; -fx-text-fill: -text-2; -fx-line-spacing: 5px;";
     /** Level 6, small print: dates, steps, notes. */
-    public static final String META = "-fx-font-size: 12px; -fx-text-fill: -text-3; -fx-line-spacing: 3px;";
+    public static final String META = "-fx-font-size: 12.5px; -fx-text-fill: -text-3; -fx-line-spacing: 3px;";
     /** Style for screen and card titles. */
     public static final String TITLE = HEADING + "-fx-font-size: 24px; -fx-text-fill: -text;";
     private static final double WORDMARK_SPACING = 10;
@@ -65,6 +65,9 @@ public final class Styles {
             + "; -fx-border-color: -glass-border; -fx-border-radius: " + FRAME_RADIUS + "; -fx-border-width: 1;";
     /** The frame's soft shadow, drawn on a plate behind it (see {@link #shadowed}). */
     public static final String FRAME_SHADOW = "dropshadow(gaussian, rgba(15, 23, 42, 0.22), 60, 0, 0, 28)";
+    private static final double CARD_RADIUS = 16;
+    /** A card's shadow: wide and soft, in a color each theme sets (cool violet ink in light, black in dark). */
+    private static final String CARD_SHADOW = "dropshadow(gaussian, -card-shadow, 28, 0, 0, 8)";
     /** How far past its panel a shadow can reach: FRAME_SHADOW's blur plus its drop. */
     private static final double SHADOW_REACH = 100;
     /** A softly tinted callout box with a thin edge, for text that should stand apart. */
@@ -95,21 +98,21 @@ public final class Styles {
             -fx-border-radius: 16, 15; -fx-border-width: 1;
             """;
     /**
-     * Style for the main action button: a pill in the brand gradient (the same one as
-     * the picked risk choice), a soft light along its top so it looks glossy, and a
-     * colored glow under it. Only one element per screen uses it.
+     * Style for the main action button: a solid pill in the accent (premium finance
+     * apps keep buttons one color), a soft light along its top so it looks glossy, and
+     * a glow in the accent under it. Only one element per screen uses it.
      */
     public static final String PRIMARY_BUTTON = """
-            -fx-background-color: linear-gradient(to right, -accent, -series-2),
+            -fx-background-color: -accent,
                 linear-gradient(to bottom, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%);
             -fx-background-insets: 0, 1; -fx-background-radius: 999; -fx-border-radius: 999;
             -fx-effect: dropshadow(gaussian, -edge, 18, 0.2, 0, 6);
             -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
-    /** The main button under the mouse: a brighter gradient and a wider glow. */
+    /** The main button under the mouse: a brighter fill and a wider glow. */
     public static final String PRIMARY_BUTTON_HOVER = """
-            -fx-background-color: linear-gradient(to right, derive(-accent, 12%), derive(-series-2, 12%)),
+            -fx-background-color: derive(-accent, 12%),
                 linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0) 55%);
             -fx-background-insets: 0, 1; -fx-background-radius: 999; -fx-border-radius: 999;
             -fx-effect: dropshadow(gaussian, -edge, 26, 0.28, 0, 8);
@@ -141,9 +144,9 @@ public final class Styles {
             -fx-background-color: transparent; -fx-text-fill: -text-2;
             -fx-background-radius: 10; -fx-padding: 11 18; -fx-cursor: hand;
             """;
-    /** The picked choice: a raised accent choice that fades toward the second chart color, with a glow. */
+    /** The picked choice: a raised solid accent choice with a glow, like the main button. */
     public static final String SEGMENT_SELECTED = """
-            -fx-background-color: derive(-accent, -30%), linear-gradient(to right, -accent, -series-2);
+            -fx-background-color: derive(-accent, -30%), -accent;
             -fx-background-insets: 0, 0 0 2 0; -fx-effect: dropshadow(gaussian, -glow, 14, 0, 0, 4);
             -fx-background-radius: 10; -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 11 18; -fx-cursor: hand;
@@ -168,6 +171,20 @@ public final class Styles {
         stack.maxWidthProperty().bind(panel.maxWidthProperty());
         stack.maxHeightProperty().bind(panel.maxHeightProperty());
         return stack;
+    }
+
+    /**
+     * Lifts a card off the page with a soft, wide shadow behind it, the way premium
+     * finance apps give their surfaces depth. Anything the card keeps for its own
+     * reveal motion moves to the lifted wrapper, which is what gets revealed.
+     *
+     * @param card the card, with its style already set
+     * @return the card with its shadow, to put in the layout instead of the card
+     */
+    public static StackPane lift(Region card) {
+        StackPane lifted = shadowed(card, CARD_RADIUS, CARD_SHADOW);
+        lifted.getProperties().putAll(card.getProperties());
+        return lifted;
     }
 
     /**
@@ -263,6 +280,8 @@ public final class Styles {
             + " M5.5 10l1.5 1.5";
     /** A left arrow on a 16 px grid, for Back. */
     public static final String ICON_BACK = "M10 3.5L5.5 8l4.5 4.5";
+    /** A capital T on a 16 px grid, for type and fonts. */
+    public static final String ICON_TYPE = "M3 3.5h10 M8 3.5v9 M6 12.5h4";
     /** A dollar sign on a 16 px grid, for money sections. */
     public static final String ICON_DOLLAR = "M8 1.5v13 M11 4.5H6.8a2 2 0 0 0 0 4h2.4a2 2 0 0 1 0 4H5";
     /** A wallet on a 16 px grid, for the savings section. */
@@ -422,7 +441,7 @@ public final class Styles {
             /* the slider skin widens its track by the corner radius, so the radius stays at half the height */
             .slider .track { -fx-background-color: -field-border; -fx-background-radius: 3; -fx-pref-height: 6; }
             .slider .thumb {
-                -fx-background-color: linear-gradient(to right, -accent, -series-2);
+                -fx-background-color: -accent;
                 -fx-background-radius: 999; -fx-padding: 9; -fx-effect: dropshadow(gaussian, -edge, 10, 0.2, 0, 3);
             }
             .slider .axis { -fx-tick-label-fill: -text-3; -fx-tick-length: 0; -fx-minor-tick-length: 0; }

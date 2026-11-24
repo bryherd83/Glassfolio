@@ -38,7 +38,8 @@ public final class MarketStrip {
     public MarketStrip() {
         bar.setPadding(BAR_PADDING);
         bar.setAlignment(Pos.CENTER_LEFT);
-        bar.setStyle(Styles.SOLID_CARD);
+        // opaque under the glass sheen: see-through glass over the deep picture panel turned muddy grey
+        bar.setStyle(Styles.SOLID_CARD + "-fx-background-color: -bg, -card, linear-gradient(to bottom, -sheen, transparent 45%);");
         root.setPadding(OUTER_PADDING);
         root.setMaxHeight(Region.USE_PREF_SIZE); // sits at the panel's foot instead of filling it
         root.setVisible(false);

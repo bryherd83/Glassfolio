@@ -12,43 +12,45 @@ import javafx.scene.paint.Color;
  */
 public enum Theme {
     // AppIcon mirrors the -series-1/2/3 colors below for the window icon; change both together
-    /** Light glass over pink-violet blobs; violet accent. */
+    /** Light glass over cool violet, indigo and sky blobs; one violet accent with an indigo partner. */
     LIGHT("""
-            -bg: #f6effc;
-            -surface: rgba(255,255,255,0.62); -surface-border: #e6dcfb;
-            -glass: rgba(255,255,255,0.66); -glass-border: rgba(255,255,255,0.9);
-            -text: #0f172a; -text-2: #475569; -text-3: #556274;
-            -accent: #7c3aed; -accent-text: white;
+            -bg: #f5f3fb;
+            -surface: rgba(255,255,255,0.66); -surface-border: #e3defa;
+            -glass: rgba(255,255,255,0.68); -glass-border: rgba(255,255,255,0.92);
+            -text: #0f172a; -text-2: #334155; -text-3: #475569;
+            -accent: #7c3aed; -accent-2: #4f46e5; -accent-text: white;
             -up: #15803d; -down: #b91c1c; -error: #b91c1c;
-            -field-bg: white; -field-border: #d6c8f4;
-            -rank-bg: #f3ebff; -rank-text: #4c1d95; -grid: #e8edf5;
-            -blob-1: rgba(196,160,255,0.6); -blob-2: rgba(255,170,220,0.6); -blob-3: rgba(160,190,255,0.6);
+            -field-bg: white; -field-border: #d8d1f3;
+            -rank-bg: #f1ecff; -rank-text: #4c1d95; -grid: #e6e8f2;
+            -blob-1: rgba(167,139,250,0.55); -blob-2: rgba(129,140,248,0.45); -blob-3: rgba(125,211,252,0.40);
             -star: transparent; -vignette: rgba(15,23,42,0.10);
-            -scene-top: #a98bff; -scene-bottom: #ff9be0; -scene-text: #2e1065;
-            -series-1: #7c3aed; -series-2: #ec4899; -series-3: #0d9488;
-            -tint-1: rgba(169,139,255,0.22); -tint-2: rgba(255,155,224,0.18);
-            -glow: rgba(124,58,237,0.14); -edge: rgba(124,58,237,0.25);
-            -sheen: rgba(255,255,255,0.45); -frame: rgba(255,255,255,0.42); -card: rgba(255,255,255,0.58);
-            """, Color.web("#ffffff"), Color.web("#ffe3f7"), false),
+            -scene-top: #6d28d9; -scene-bottom: #1e1b4b; -scene-text: #ede9fe;
+            -series-1: #2563eb; -series-2: #d97706; -series-3: #0d9488;
+            -tint-1: rgba(139,92,246,0.16); -tint-2: rgba(79,70,229,0.12);
+            -glow: rgba(124,58,237,0.16); -edge: rgba(124,58,237,0.28);
+            -sheen: rgba(255,255,255,0.5); -frame: rgba(255,255,255,0.44); -card: rgba(255,255,255,0.62);
+            -card-shadow: rgba(30,27,75,0.10);
+            """, Color.web("#ffffff"), Color.web("#c4b5fd"), true),
 
-    /** Dark teal and navy; lime accent. */
+    /** Near-black ink with a teal hint; one acid-lime accent with an emerald partner. */
     DARK("""
-            -bg: #04100f;
-            -surface: rgba(10,28,30,0.82); -surface-border: rgba(255,255,255,0.10);
-            -glass: rgba(18,24,38,0.78); -glass-border: rgba(255,255,255,0.12);
-            -text: #f1f5f9; -text-2: #d3dae6; -text-3: #aab4c6;
-            -accent: #b8f23d; -accent-text: #0b1a10;
+            -bg: #070b0b;
+            -surface: rgba(16,22,22,0.86); -surface-border: rgba(255,255,255,0.08);
+            -glass: rgba(18,22,26,0.80); -glass-border: rgba(255,255,255,0.10);
+            -text: #f4f5f2; -text-2: #c9cfcc; -text-3: #9ba5a2;
+            -accent: #c6f432; -accent-2: #34d399; -accent-text: #0b1406;
             -up: #4ade80; -down: #f87171; -error: #fca5a5;
-            -field-bg: #0f2524; -field-border: rgba(255,255,255,0.16);
-            -rank-bg: rgba(255,255,255,0.08); -rank-text: #e2e8f0; -grid: rgba(255,255,255,0.08);
-            -blob-1: rgba(20,184,166,0.22); -blob-2: rgba(59,130,246,0.18); -blob-3: rgba(184,242,61,0.12);
+            -field-bg: #101616; -field-border: rgba(255,255,255,0.14);
+            -rank-bg: rgba(255,255,255,0.07); -rank-text: #e7ece9; -grid: rgba(255,255,255,0.07);
+            -blob-1: rgba(20,184,166,0.16); -blob-2: rgba(59,130,246,0.12); -blob-3: rgba(198,244,50,0.10);
             -star: #dbe4f5; -vignette: rgba(0,0,0,0.55);
-            -scene-top: #0b4d4a; -scene-bottom: #0a1f4d; -scene-text: #d5dcea;
+            -scene-top: #0d2a27; -scene-bottom: #070b0b; -scene-text: #d5dcd9;
             -series-1: #3b82f6; -series-2: #d97706; -series-3: #059669;
-            -tint-1: rgba(20,184,166,0.20); -tint-2: rgba(184,242,61,0.10);
-            -glow: rgba(184,242,61,0.18); -edge: rgba(184,242,61,0.35);
-            -sheen: rgba(255,255,255,0.06); -frame: rgba(10,28,30,0.62); -card: rgba(255,255,255,0.045);
-            """, Color.web("#b8f23d"), Color.web("#5eead4"), true);
+            -tint-1: rgba(198,244,50,0.08); -tint-2: rgba(52,211,153,0.07);
+            -glow: rgba(198,244,50,0.22); -edge: rgba(198,244,50,0.38);
+            -sheen: rgba(255,255,255,0.07); -frame: rgba(14,20,20,0.62); -card: rgba(255,255,255,0.06);
+            -card-shadow: rgba(0,0,0,0.45);
+            """, Color.web("#c6f432"), Color.web("#5eead4"), true);
 
     private final String stylesheet;
     private final Color shardColor;

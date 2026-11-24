@@ -212,8 +212,14 @@ public final class ResultsScreen {
         content.getChildren().add(YearBarsCard.build(data.indexes(), data.history()));
         content.setPadding(new Insets(CLIP_ROOM));
         scroll = new ScrollPane(content);
-        content.getChildren().subList(FIRST_REVEALED_SECTION, content.getChildren().size())
-                .forEach(section -> Motion.revealOnScroll(scroll, section));
+        List<Node> sections = List.copyOf(content.getChildren().subList(FIRST_REVEALED_SECTION, content.getChildren().size()));
+        content.getChildren().remove(FIRST_REVEALED_SECTION, content.getChildren().size());
+        for (Node section : sections) { // every section card gets the same soft lift, then builds in on scroll
+            Node lifted = section instanceof Region card ? Styles.lift(card) : section;
+            VBox.setVgrow(lifted, VBox.getVgrow(section));
+            content.getChildren().add(lifted);
+            Motion.revealOnScroll(scroll, lifted);
+        }
         scroll.setFitToWidth(true);
         scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scroll, Priority.ALWAYS);
@@ -394,12 +400,13 @@ public final class ResultsScreen {
             Suggestion suggestion = suggestions.get(i);
             VBox row = buildRow(i + 1, suggestion, history.getPercentChange(suggestion.stock().getTicker()), savings,
                     context);
-            list.getChildren().add(row);
-            if (i == 0) {
-                VBox.setMargin(row, TOP_CARD_LIFT);
-            }
-            Motion.fadeInStaggered(row, i);
             Motion.addHoverEdge(row);
+            StackPane lifted = Styles.lift(row);
+            list.getChildren().add(lifted);
+            if (i == 0) {
+                VBox.setMargin(lifted, TOP_CARD_LIFT);
+            }
+            Motion.fadeInStaggered(lifted, i);
         }
         return list;
     }

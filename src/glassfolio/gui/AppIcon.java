@@ -21,7 +21,7 @@ final class AppIcon {
     // share of the icon's height, shortest first: the startup animation's 38, 62 and 92 pixel bars
     private static final List<Double> HEIGHTS = List.of(38.0 / 92, 62.0 / 92, 1.0);
     // the -series-1/2/3 colors from Theme; a window icon is drawn before any stylesheet applies
-    private static final List<Color> COLORS = List.of(Color.web("#7c3aed"), Color.web("#ec4899"), Color.web("#0d9488"));
+    private static final List<Color> COLORS = List.of(Color.web("#2563eb"), Color.web("#d97706"), Color.web("#0d9488"));
     private static final List<String> COLOR_NAMES = List.of("-series-1", "-series-2", "-series-3");
     private static final List<Integer> ICON_SIZES = List.of(16, 32, 48, 64, 128, 256);
     private static final double BAR_SHARE = 0.26; // each bar's width as a share of the icon; crisp even at 16px
