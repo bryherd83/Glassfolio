@@ -472,9 +472,13 @@ public final class ResultsScreen {
         HBox head = new HBox(ROW_SPACING, rankLabel, details, gap, trendLine, scoreBox);
         head.setAlignment(Pos.CENTER_LEFT);
 
-        HBox tiles = new HBox(TILE_GAP,
-                tile("Past year", PAST_YEAR_TIP, value(stock.getOneYearReturn() * PERCENT, ResultsScreen::signedPercent,
-                        up ? Styles.UP : Styles.DOWN, order)));
+        HBox tiles = new HBox(TILE_GAP);
+        double pastYear = stock.getOneYearReturn() * PERCENT;
+        // skipped when the score shows this same number (the Growth profile scores the past year's rise)
+        if (!String.format("%.1f", pastYear).equals(String.format("%.1f", suggestion.score()))) {
+            tiles.getChildren().add(tile("Past year", PAST_YEAR_TIP,
+                    value(pastYear, ResultsScreen::signedPercent, up ? Styles.UP : Styles.DOWN, order)));
+        }
         if (context.economy() != null) {
             double real = context.economy().realReturn(stock.getOneYearReturn() * PERCENT);
             tiles.getChildren().add(tile("After inflation", AFTER_INFLATION_TIP, value(real, ResultsScreen::signedPercent, null, order)));

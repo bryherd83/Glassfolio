@@ -74,6 +74,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Fixed: the scroll build-in for the results finished before the page was even shown, so it was never seen.
 - The results end with where the data comes from, the date it is from, and a not-advice note. Every result card now explains its score.
 - Fixed: changing screens twice quickly, or opening About while a screen was still opening, could leave the old screen behind. The start picture also resumes after you come back to it.
+- The Growth results no longer show the past year twice: the score already is that number, so its "Past year" box is left out.
 - Results build themselves as you scroll: each section rises in the first time it comes into view, the "$1,000" bars grow out of their center line, and the yearly bars grow from zero.
 - Glass cards: every section card is see-through with a soft sheen and a light edge, and each section title has a small icon.
 - Results: Back moved to the far left with an arrow; Exit sits apart on the far right, so it isn't hit by mistake.
