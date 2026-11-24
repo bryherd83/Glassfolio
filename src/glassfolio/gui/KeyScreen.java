@@ -32,13 +32,15 @@ import javafx.util.Duration;
 public final class KeyScreen {
     /** FRED's page for getting a free key. */
     public static final String KEY_PAGE = "https://fred.stlouisfed.org/docs/api/api_key.html";
-    private static final double CARD_WIDTH = 440; // wide enough for the field hint next to Connect
+    private static final double CARD_WIDTH = 500; // wide enough for the display title and the field hint next to Connect
     private static final double SPACING = 14;
     private static final double LABEL_GAP = 5;
     private static final double CARD_PADDING = 30;
     private static final double BUTTON_ROW_SPACING = 12;
     private static final double SPINNER_SIZE = 24;
     private static final String CONNECT_TEXT = "Connect";
+    /** The large light display type the other screens use for their headlines. */
+    private static final String TITLE_STYLE = Styles.DISPLAY_LIGHT + "-fx-font-size: 32px; -fx-text-fill: -text;";
     private static final String CONNECTED_TEXT = "Connected";
     /** The check drawn in the main button's own text color, so it reads on the gradient. */
     private static final String CHECK_ON_ACCENT = "-fx-stroke: -accent-text;";
@@ -84,7 +86,7 @@ public final class KeyScreen {
             throw new IllegalArgumentException("KeyScreen needs a connect listener, a link opener and a back action");
         }
         Label title = new Label("Connect to live market data");
-        title.setStyle(Styles.TITLE);
+        title.setStyle(TITLE_STYLE);
         Label intro = new Label("Glassfolio reads real prices from the Federal Reserve. The key is free and takes a minute.");
         intro.setStyle(Styles.BODY);
         intro.setWrapText(true);
