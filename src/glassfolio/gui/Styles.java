@@ -477,8 +477,9 @@ public final class Styles {
                 -fx-background-color: -bg, -surface; -fx-background-radius: 10;
                 -fx-border-color: -surface-border; -fx-border-radius: 10; -fx-padding: 8 12;
                 -fx-text-fill: -text; -fx-font-family: 'Poppins'; -fx-font-size: 12px;
-                -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.18), 14, 0, 0, 4);
             }
+            /* no drop shadow on tips: on Windows its faint edge is part of the tip window, reaches under the
+               cursor and steals hover, so the tip flashes on and off while the mouse rests */
             .chart-legend { -fx-background-color: transparent; }
             .chart-legend-item { -fx-text-fill: -text-2; }
             .axis { -fx-tick-label-fill: -text-3; -fx-tick-label-font-size: 11px; }
