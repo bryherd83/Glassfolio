@@ -15,6 +15,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -65,6 +66,8 @@ public final class ResultsScreen {
     private static final double CLIP_ROOM = 8; // keeps card borders, and the lifted top card, from being cut off by the scroll pane
     private static final double BAR_SPACING = 12;
     private static final double EXIT_GAP = 20;
+    /** The narrowest window that fits the whole header bar, wordmark and profile chip included. */
+    private static final double FULL_BAR_WIDTH = 1100;
     private static final double PAGE_BOTTOM = 40; // room under the last card, so the page has a clear end
     private static final DateTimeFormatter AS_OF = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US);
     private static final double HERO_CHART_HEIGHT = 120;
@@ -341,6 +344,17 @@ public final class ResultsScreen {
         exitGap.setMinWidth(EXIT_GAP);
         HBox bar = new HBox(BAR_SPACING, back, brand, title, profile, spacer, switchProfile,
                 copy, GlassTheme.buildThemeSwitch(theme), exitGap, GlassTheme.buildExitButton());
+        // on a narrow window the full bar is wider than the screen and pushes the page off its left edge,
+        // so the wordmark and the profile chip step aside; the title and every button stay
+        bar.sceneProperty().addListener((obs, was, scene) -> {
+            if (scene != null) {
+                BooleanBinding wide = scene.widthProperty().greaterThanOrEqualTo(FULL_BAR_WIDTH);
+                for (Node extra : List.of(brand, profile)) {
+                    extra.visibleProperty().bind(wide);
+                    extra.managedProperty().bind(wide);
+                }
+            }
+        });
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(BAR_PADDING);
         bar.setStyle(HEADER_STYLE); // the frame's header, set off by a hairline
