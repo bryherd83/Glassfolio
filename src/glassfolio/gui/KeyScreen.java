@@ -192,7 +192,7 @@ public final class KeyScreen {
 
     /**
      * Confirms a working key: Connect turns into a check with "Connected", gives one
-     * short pulse and the chime, then the next screen opens.
+     * short pulse, then the next screen opens.
      *
      * @param then what to show once the confirmation has been seen
      * @throws NullPointerException if then is null
@@ -220,7 +220,6 @@ public final class KeyScreen {
         hold.setOnFinished(e -> then.run());
         pulse.play();
         hold.play();
-        Chime.play();
     }
 
     /**

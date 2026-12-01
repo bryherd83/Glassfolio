@@ -25,6 +25,9 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - More motion: numbers count up, cards slide in and lift when you point at them, and buttons press in when clicked.
 
 ### Changed
+- The app starts silently: no more startup chime.
+- The start screen picture is labeled plainly, for example "S&P 500, the past 12 months".
+- Tips on the round icon buttons no longer flash when the mouse rests on them.
 - The score on each suggestion now says what it counts: points under your swing limit (Stability) or percent risen in a year (Growth), instead of a bare "Match score".
 - Form hints read as hints ("Your first name", "Amount to invest, like 1000"), so an empty field no longer looks filled in.
 - The key screen is wider, so the field hint shows in full, and drops the extra box around the field.

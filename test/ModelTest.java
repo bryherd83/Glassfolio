@@ -3,7 +3,6 @@ import glassfolio.data.FredClient;
 import glassfolio.data.HistoryCache;
 import glassfolio.data.MarketDataSource;
 import glassfolio.data.VisitStore;
-import glassfolio.gui.Chime;
 import glassfolio.gui.Styles;
 import glassfolio.model.EconomySnapshot;
 import glassfolio.model.Growth;
@@ -146,14 +145,6 @@ public class ModelTest {
         check(stability.explainMiss(index("C", 0, 0.17), stabilityUser).contains("past your 16.2% limit"),
                 "stability explains the miss");
 
-        // The chime is real sound and never clips
-        byte[] chime = Chime.synthesize();
-        int loudest = 0;
-        for (int i = 0; i + 1 < chime.length; i += 2) {
-            loudest = Math.max(loudest, Math.abs((short) ((chime[i] & 0xff) | (chime[i + 1] << 8))));
-        }
-        check(loudest > 1000, "the chime is audible");
-        check(loudest < Short.MAX_VALUE, "the chime stays under full scale");
 
         // Period: a window re-measures change from its own first day
         List<Double> yearChange = List.of(0.0, 10.0, 21.0, 10.0, 0.0, 10.0, 21.0);

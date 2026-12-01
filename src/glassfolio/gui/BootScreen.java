@@ -22,7 +22,7 @@ import javafx.util.Duration;
 
 /**
  * The startup screen: three bars in the chart's colors rise like a small
- * rising chart while the chime plays, the wordmark appears under them, and the
+ * rising chart, the wordmark appears under them, and the
  * start screen opens over it. A click or any key skips it.
  */
 public final class BootScreen {
@@ -33,7 +33,7 @@ public final class BootScreen {
     private static final double BAR_ARC = 4;
     private static final double LOGO_SPACING = 20;
     private static final Duration BAR_RISE = Duration.millis(420);
-    private static final Duration BAR_STAGGER = Duration.millis(160); // matches the chime's note spacing
+    private static final Duration BAR_STAGGER = Duration.millis(160);
     private static final Duration WORDMARK_DELAY = Duration.millis(620);
     private static final Duration WORDMARK_FADE = Duration.millis(600);
     private static final double WORDMARK_RISE = 12;
@@ -80,14 +80,13 @@ public final class BootScreen {
     }
 
     /**
-     * Shows the screen, plays the chime and the animation.
+     * Shows the screen and plays the animation.
      *
      * @param stage the app's window
      */
     public void show(Stage stage) {
         stage.getScene().setRoot(screenRoot); // same Scene, so full screen stays on
         screenRoot.requestFocus(); // so a key press can skip
-        Chime.play();
 
         ParallelTransition rise = new ParallelTransition();
         for (int i = 0; i < bars.getChildren().size(); i++) {

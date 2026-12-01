@@ -48,10 +48,6 @@ classDiagram
         +BootScreen(Runnable onDone)
         +show(Stage stage)
     }
-    class Chime {
-        <<utility>>
-        +play()$
-    }
     class ResultsData {
         <<record>>
         +String strategyName
@@ -475,7 +471,6 @@ classDiagram
     FredClient ..> ApiKeyStore : checks format
     StockApp ..> ResultsScreen : creates
     StockApp ..> BootScreen : shows first
-    BootScreen ..> Chime
     ResultsScreen ..> ResultsData
     StockApp *-- HistoryCache
     StockApp *-- Market
@@ -634,7 +629,7 @@ Screenshots use made-up sample data, not live FRED numbers, and the dark theme.
 
 | Step | Screen |
 |---|---|
-| 0. A short startup animation and chime; a click or key skips it. | (animation, no screenshot) |
+| 0. A short startup animation; a click or key skips it. | (animation, no screenshot) |
 | 1. A ribbon of flowing light lines opens out across the night sky while the user fills in the form. Once data loads, the ribbon bends into the shape of the S&P 500's last 12 months. A market strip with the latest FRED values and a profile guide fill the rest of the screen. | ![Form](storyboard/1-form.png) |
 | 2. Glassfolio loads FRED data and ranks the indexes. The best pick is highlighted, left-out indexes say why, and one click shows the other profile. | ![Results](storyboard/2-results.png) |
 | 3. If no index fits the profile, the app says so and still shows the chart. | ![No match](storyboard/3-no-match.png) |
