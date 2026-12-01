@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glassfolio</title>
+<meta name="description" content="A Java desktop app that ranks the S&amp;P 500, NASDAQ and Dow for your risk profile, using real Federal Reserve data.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Hallmark v2.0.0 · direction: custom (the app's own glass look, user named) · shape: product page · hero: framed split like the app, words left, gradient panel with both themes right · nav: wordmark and one action · footer: credits and the advice notice · signature: the real results screen in both themes, overlapping on the app's gradient panel · genre: modern-minimal · posture: committed */
+/* critique: the app's screenshots and its own gradient carry the page; words stay short; no invented numbers, quotes or logos */
+/* waive 2b, 38iii: the app itself sets its title with gradient words (a design choice the user made); the site repeats it so the two match */
+:root {
+  --bg: #f6f1fb;
+  --surface: #fdfbff;
+  --glass: rgb(253 251 255 / 0.72);
+  --ink: #1c1530;
+  --muted: #5b5370;
+  --line: #e6dcf3;
+  --accent: #7c3aed;
+  --accent-ink: #ffffff;
+  --accent-2: #db2777;
+  --accent-3: #0d9488;
+  --grad-a: #7c3aed;
+  --grad-b: #db2777;
+  --panel-a: #a78bfa;
+  --panel-b: #f9a8d4;
+  --panel-ink: #1c1530;
+  --tint: #f1e8fd;
+  --tint-2: #fce7f3;
+  --tint-3: #ddf3ef;
+  --code-bg: rgb(255 255 255 / 0.55);
+  --dot: rgb(124 58 237 / 0.16);
+  --blob-1: #d9c4fb;
+  --blob-2: #fbcfe8;
+  --font: "Poppins", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  --radius-xl: 36px;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-pill: 999px;
+  --shadow: 0 32px 80px -32px rgb(76 29 149 / 0.45);
+  --shadow-sm: 0 16px 40px -20px rgb(76 29 149 / 0.4);
+  --button-edge: #5b21b6;
+  --max: 1160px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #061317;
+    --surface: #0d2329;
+    --glass: rgb(13 35 41 / 0.72);
+    --ink: #eef7ef;
+    --muted: #a8bfb8;
+    --line: #1d3a3f;
+    --accent: #b8f23d;
+    --accent-ink: #10220a;
+    --accent-2: #f5b82e;
+    --accent-3: #2dd4bf;
+    --grad-a: #b8f23d;
+    --grad-b: #f5b82e;
+    --panel-a: #0f4c4a;
+    --panel-b: #0b2a4a;
+    --panel-ink: #eef7ef;
+    --tint: #10302c;
+    --tint-2: #2a2a10;
+    --tint-3: #0c2f33;
+    --code-bg: rgb(4 18 22 / 0.6);
+    --dot: rgb(184 242 61 / 0.12);
+    --blob-1: #0f4c4a;
+    --blob-2: #1c3a12;
+    --shadow: 0 32px 80px -32px rgb(0 0 0 / 0.8);
+    --shadow-sm: 0 16px 40px -20px rgb(0 0 0 / 0.7);
+    --button-edge: #7aa823;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 17px;
+  line-height: 1.6;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(40rem 32rem at 10% 6%, var(--blob-1), transparent 70%),
+    radial-gradient(36rem 30rem at 94% 28%, var(--blob-2), transparent 70%),
+    radial-gradient(30rem 24rem at 50% 100%, var(--blob-1), transparent 70%);
+  opacity: 0.75;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--accent); }
+a:focus-visible, .button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  transition: none;
+}
+
+.wrap { width: min(var(--max), 100% - 32px); margin-inline: auto; }
+
+.grad {
+  background: linear-gradient(100deg, var(--grad-a), var(--grad-b));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+nav.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 20px;
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px 8px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  font-weight: 600;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.wordmark svg { width: 22px; height: 22px; }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 28px;
+  border-radius: var(--radius-pill);
+  border: 2px solid transparent;
+  font: 600 1rem var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.button.primary {
+  background: linear-gradient(100deg, var(--grad-a), var(--grad-b));
+  color: var(--accent-ink);
+  box-shadow: 0 4px 0 var(--button-edge), var(--shadow-sm);
+}
+.button.ghost { border-color: var(--line); color: var(--ink); background: var(--glass); }
+.button:hover { transform: translateY(-3px); }
+.button.primary:hover { box-shadow: 0 7px 0 var(--button-edge), var(--shadow-sm); }
+.button:active { transform: translateY(2px) scale(0.98); }
+.button.primary:active { box-shadow: 0 2px 0 var(--button-edge), var(--shadow-sm); }
+
+.frame {
+  border-radius: var(--radius-xl);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--shadow);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 32px;
+  align-items: stretch;
+  padding: 16px;
+  margin-block: 8px 72px;
+}
+.hero-copy { padding: 40px 16px 40px 32px; align-self: center; }
+.hero h1 {
+  margin: 0 0 20px;
+  font-size: clamp(2.6rem, 5.2vw, 4.2rem);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.hero p { margin: 0 0 32px; color: var(--muted); font-size: 1.15rem; max-width: 30ch; }
+.hero p b { color: var(--ink); font-weight: 600; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.panel {
+  position: relative;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--panel-a), var(--panel-b));
+  padding: 48px 40px 96px;
+  min-width: 0;
+}
+.panel .main-shot, .panel .side-shot {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 300ms ease;
+}
+.panel .side-shot {
+  position: absolute;
+  width: 46%;
+  left: 16px;
+  bottom: 24px;
+  transform: rotate(-3deg);
+}
+.panel:hover .main-shot { transform: translateY(-4px); }
+.panel:hover .side-shot { transform: rotate(-1deg) translateY(-8px); }
+
+section { padding-block: 64px; }
+h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+.lead { margin: 0 0 32px; color: var(--muted); max-width: 52ch; font-size: 1.05rem; }
+
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+}
+.pair figure { margin: 0; }
+.pair .shot {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: transform 300ms ease;
+}
+.pair figure:hover .shot { transform: translateY(-6px); }
+.pair figcaption { margin-top: 16px; font-weight: 500; }
+.pair figcaption span { display: block; color: var(--muted); font-weight: 400; font-size: 0.95rem; }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.features li {
+  padding: 28px;
+  border-radius: var(--radius-lg);
+  background: var(--tint);
+  border-left: 4px solid var(--accent);
+  transition: transform 200ms ease;
+}
+.features li:nth-child(3n+2) { background: var(--tint-2); border-left-color: var(--accent-2); }
+.features li:nth-child(3n) { background: var(--tint-3); border-left-color: var(--accent-3); }
+.features li:hover { transform: translateY(-4px); }
+.features strong { display: block; margin-bottom: 8px; font-weight: 600; font-size: 1.1rem; }
+.features span { color: var(--muted); font-size: 0.97rem; }
+
+.run {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 32px;
+  align-items: center;
+  padding: 48px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--panel-a), var(--panel-b));
+  color: var(--panel-ink);
+}
+.run h2 { color: var(--panel-ink); }
+.run ol { margin: 0; padding-left: 1.2em; }
+.run li { margin-bottom: 16px; }
+.run a { color: var(--panel-ink); font-weight: 600; }
+pre {
+  margin: 0;
+  padding: 24px;
+  border-radius: var(--radius-md);
+  background: var(--code-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  overflow-x: auto;
+  font: 0.9rem/1.7 var(--mono);
+  color: var(--panel-ink);
+}
+
+footer {
+  margin-top: 32px;
+  padding-block: 40px 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+footer p { margin: 0 0 8px; }
+.notice {
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  background: var(--tint);
+  border-left: 4px solid var(--accent);
+  color: var(--ink);
+}
+.notice b { display: block; color: var(--accent); font-weight: 600; }
+
+@media (max-width: 860px) {
+  .hero, .run, .pair, footer { grid-template-columns: minmax(0, 1fr); }
+  .features { grid-template-columns: minmax(0, 1fr); }
+  .hero-copy { padding: 24px 8px 8px; }
+  .panel { padding: 24px 16px 72px; }
+  .run { padding: 28px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .button, .panel .main-shot, .panel .side-shot, .pair .shot, .features li { transition: none; }
+  .button:hover, .button:active, .features li:hover, .pair figure:hover .shot, .panel:hover .main-shot { transform: none; }
+  .panel:hover .side-shot { transform: rotate(-3deg); }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Main">
+    <a class="wordmark" href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="13" width="5" height="9" rx="2" fill="var(--accent)"/><rect x="9.5" y="8" width="5" height="14" rx="2" fill="var(--accent-2)"/><rect x="17" y="3" width="5" height="19" rx="2" fill="var(--accent-3)"/></svg>
+      Glassfolio
+    </a>
+    <a class="button ghost" href="https://github.com/bryherd83/Glassfolio">View on GitHub</a>
+  </nav>
+
+  <header class="hero frame">
+    <div class="hero-copy">
+      <h1>Which <span class="grad">index fits you?</span></h1>
+      <p>Glassfolio ranks the <b>S&amp;P 500</b>, <b>NASDAQ</b> and <b>Dow</b> for your risk profile.</p>
+      <div class="actions">
+        <a class="button primary" href="#run">Run it</a>
+        <a class="button ghost" href="https://github.com/bryherd83/Glassfolio">Get the code</a>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="main-shot">
+        <picture>
+          <source srcset="storyboard/2-results.png" media="(prefers-color-scheme: dark)">
+          <img src="storyboard/light-results.png" width="1920" height="1080" alt="Glassfolio results: the Dow ranked first for a stability profile, with past-year change, after-inflation return, worst drop and savings comparison.">
+        </picture>
+      </div>
+      <div class="side-shot">
+        <picture>
+          <source srcset="storyboard/light-form.png" media="(prefers-color-scheme: dark)">
+          <img src="storyboard/1-form.png" width="1920" height="1080" alt="The start screen in the other theme.">
+        </picture>
+      </div>
+    </div>
+  </header>
+</div>
+
+<main class="wrap">
+  <section aria-labelledby="themes">
+    <h2 id="themes">Light glass <span class="grad">or dark teal</span></h2>
+    <p class="lead">Pick a name, a budget and a risk profile. Switch themes from any screen.</p>
+    <div class="pair">
+      <figure>
+        <div class="shot"><img src="storyboard/light-form.png" width="1920" height="1080" loading="lazy" alt="Start screen in the light theme: the form on the left and a particle chart of the S&amp;P 500 on the right."></div>
+        <figcaption>Light theme<span>Pink-violet glass, the look at launch</span></figcaption>
+      </figure>
+      <figure>
+        <div class="shot"><img src="storyboard/1-form.png" width="1920" height="1080" loading="lazy" alt="Start screen in the dark theme with lime accents."></div>
+        <figcaption>Dark theme<span>Teal and navy with lime</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="what">
+    <h2 id="what">What it <span class="grad">shows you</span></h2>
+    <p class="lead">Every number comes from FRED, the Federal Reserve’s data service.</p>
+    <ul class="features">
+      <li><strong>A ranked pick</strong><span>Stability picks the steadiest index; Growth picks the one that rose most.</span></li>
+      <li><strong>Why this pick?</strong><span>The rule and the numbers behind each result, in plain words.</span></li>
+      <li><strong>Worst case</strong><span>What your budget was worth at its lowest point last year.</span></li>
+      <li><strong>After inflation</strong><span>The real return, and how it compares with safe savings.</span></li>
+      <li><strong>Charts</strong><span>1 week to 1 year, plus 10 years with recessions shaded.</span></li>
+      <li><strong>Risk quiz</strong><span>Three questions if you’re not sure which profile fits.</span></li>
+    </ul>
+  </section>
+
+  <section id="run" aria-labelledby="run-title">
+    <div class="run">
+      <div>
+        <h2 id="run-title">Run it</h2>
+        <ol>
+          <li>Install JDK 25 and the <a href="https://gluonhq.com/products/javafx/">JavaFX 25 SDK</a>.</li>
+          <li>Get a free <a href="https://fred.stlouisfed.org/docs/api/api_key.html">FRED API key</a>.</li>
+          <li>Build and start it, then paste your key when asked.</li>
+        </ol>
+      </div>
+      <pre><code>git clone https://github.com/bryherd83/Glassfolio.git
+cd Glassfolio
+javac -d out\classes --module-path "&lt;javafx-sdk&gt;\lib" --add-modules javafx.controls (Get-ChildItem -Recurse src -Filter *.java).FullName
+java --module-path "&lt;javafx-sdk&gt;\lib" --add-modules javafx.controls -cp "out\classes;src" glassfolio.Main</code></pre>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div>
+    <p>Built by Blayne Ryherd and Luke Kawa.</p>
+    <p>Market data from <a href="https://fred.stlouisfed.org/">FRED</a>, Federal Reserve Bank of St. Louis. Typeface: Poppins.</p>
+  </div>
+  <p class="notice"><b>Not financial advice</b>Picks use the past year only, and the past doesn’t predict the future.</p>
+</footer>
+</body>
+</html>

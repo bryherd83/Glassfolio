@@ -5,6 +5,12 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 ## Unreleased
 
 ### Added
+- About box (data sources, font, not-advice note), a "Copy summary" button on the results, and plain-word tips when you rest the mouse on each result tile.
+- "Is your cash losing value?": compares what safe savings paid with how much prices rose, using your budget as the example.
+- "Year by year": bars for each index's return in each of the last ten finished years, with the best and worst year named.
+- A market mood gauge on the start screen: calm, normal or jumpy, read from today's VIX (FRED series VIXCLS). Point at it for what it means.
+- "What your money became": slide back 1 to 12 months and see what your budget would be worth today in each index. Past data only.
+- An Exit button on the start and results screens, since full screen has no window bar to close.
 - The results chart has a 10-year view with US recessions shaded (NBER dates from FRED's USREC series). Pointing at a shaded day says "recession".
 - Each suggestion and each left-out index has a "Why this pick?" link that opens a panel with the rule and how its score was worked out.
 - The quiz ends with a result screen: which profile fits you and why, with "Use" and "Retake the quiz".
@@ -19,12 +25,20 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - More motion: numbers count up, cards slide in and lift when you point at them, and buttons press in when clicked.
 
 ### Changed
+- The score on each suggestion now says what it counts: points under your swing limit (Stability) or percent risen in a year (Growth), instead of a bare "Match score".
+- Form hints read as hints ("Your first name", "Amount to invest, like 1000"), so an empty field no longer looks filled in.
+- The key screen is wider, so the field hint shows in full, and drops the extra box around the field.
+- "Change API key", "About" and the line above the headline use plain text color, so the bright color marks the main button.
+- A calmer start form: no box around the fields, more room between them, taller inputs, the quiz link beside Risk profile and the profile note as one quiet line. The About box and the market mood gauge are cleaner too.
+- Richer buttons: the main button uses the brand gradient with a soft glow; other buttons are light outlined pills. The results screen says "Past year" everywhere and its profile tag is plain text.
+- A bolder start screen: a bigger headline with a small "real market data" line above it and one plain line under it, played in one after another.
+- Cleaner screens: the startup screen has the same glass background as the rest, the key screen has one callout instead of two, the profile tag on the results is softer, and the gradient title is kept for the start headline and the quiz result only.
 - A pink-violet glass redesign: tinted callout boxes for the start blurb, form, quiz, disclaimer and API key screen; a violet-pink header band and tinted cards on the results page; gradient headlines; key words in the start blurb in bold violet. The dark theme is now teal and navy with a lime accent.
 - The 3D chart can be split with the mouse from the moment it appears; the split only pauses while the chart is turned away.
 - `User.setPassword` rejects null; removed the unused `SUBTITLE` style and `-sweep` color.
 - `Growth` validates its goal and `Stock.fromPrices` rejects zero or negative prices; quiz result style no longer sticks; plainer key-screen and quiz-result copy.
 - `Suggestion`, `Stock` and the chart math reject bad numbers instead of passing NaN or dividing by zero; docs say where the saved key is protected.
-- Calmer, clearer results: the score says what it is ("Fit for your profile"), tiles name your own budget and show the worst drop, trend lines are neutral, and errors are in plain words.
+- Calmer, clearer results: the score says what it is ("Match score"), tiles name your own budget and show the worst drop, trend lines are neutral, and errors are in plain words.
 - The API key screen sits in the same frame as the rest of the app.
 - The background dots part around the mouse and drift back, and the 3D chart breaks apart like a hologram where the mouse passes through it, then reassembles.
 - A slim modern scrollbar, and a clearer results header (a divider after the name, the profile as a small tag).

@@ -111,6 +111,52 @@ classDiagram
         +days() List~LocalDate~
         +percentChange(int index) List~Double~
     }
+    class MarketMood {
+        <<enumeration>>
+        CALM
+        NORMAL
+        JUMPY
+        +String SERIES_ID$
+        +double CALM_BELOW$
+        +double JUMPY_FROM$
+        +of(double vix)$ MarketMood
+    }
+    class MoodGauge {
+        -Arc fill
+        +node() Node
+        +show(double vix)
+    }
+    class YearlyReturns {
+        <<utility>>
+        +of(SortedMap prices, int currentYear)$ SortedMap
+    }
+    class YearBarsCard {
+        <<utility>>
+        +build(List~Stock~ indexes, HistoryCache history)$ VBox
+        -show(VBox card, Label note, List~Stock~ indexes, List~SortedMap~ returns)$
+    }
+    class CashCard {
+        <<utility>>
+        +build(EconomySnapshot economy, double budget)$ VBox
+    }
+    class PickSummary {
+        <<utility>>
+        +text(String strategyName, List~Suggestion~ picks, LocalDate date)$ String
+    }
+    class AboutDialog {
+        <<utility>>
+        +show(Window owner, ObservableValue~Theme~ theme)$
+    }
+    class PastInvestment {
+        <<utility>>
+        +int TRADING_DAYS_PER_MONTH$
+        +worth(double amount, List~Double~ changeSinceYearAgo, int daysAgo)$ double
+    }
+    class WhatIfCard {
+        <<utility>>
+        +build(List~Stock~ indexes, HistoryCache history, double budget)$ VBox
+        -showWorth(Label worth, Label change, List~Double~ year, double budget, int months)$
+    }
     class Recession {
         <<record>>
         +LocalDate start
@@ -143,11 +189,6 @@ classDiagram
         +showData(double[] values)
         +setTheme(Theme theme)
         +monthlyValues(List~Double~ daily)$ double[]
-    }
-    class EconomyPanel {
-        -GridPane grid
-        +node() Node
-        +show(EconomySnapshot economy)
     }
     class RiskQuiz {
         <<utility>>
@@ -200,6 +241,7 @@ classDiagram
         +buildRoot(Region content)$ Region
         +applyTheme(Scene scene, ObservableValue~Theme~ theme)$
         +buildThemeSwitch(ObjectProperty~Theme~ theme)$ Button
+        +buildExitButton()$ Button
     }
     class Styles {
         <<utility>>
@@ -367,6 +409,7 @@ classDiagram
     class MarketConditions {
         -MarketDataSource source
         +load() EconomySnapshot
+        +loadVolatility() double
     }
     class EconomySnapshot {
         <<record>>
@@ -376,6 +419,7 @@ classDiagram
         +double savingsRate
         +savingsWorth(double budget) double
         +realReturn(double nominalPercent) double
+        +realSavingsRate() double
     }
 
     Main ..> StockApp : launches
@@ -387,6 +431,17 @@ classDiagram
     IndexChart ..> ShadedLineChart
     IndexChart ..> LongHistory
     IndexChart ..> Recession
+    ResultsScreen ..> WhatIfCard
+    FormScreen *-- MoodGauge
+    MoodGauge ..> MarketMood
+    MarketConditions ..> MarketMood
+    WhatIfCard ..> PastInvestment
+    ResultsScreen ..> YearBarsCard
+    YearBarsCard ..> YearlyReturns
+    ResultsScreen ..> CashCard
+    CashCard ..> EconomySnapshot
+    ResultsScreen ..> PickSummary
+    FormScreen ..> AboutDialog
     ShadedLineChart --|> LineChart
     StockApp *-- ApiKeyStore
     KeyScreen ..> ApiKeyStore : checks format
@@ -403,7 +458,6 @@ classDiagram
     ParticleChart ..> Theme
     FormScreen *-- ParticleChart
     FormScreen *-- MarketStrip
-    FormScreen *-- EconomyPanel
     FormScreen *-- RiskQuizPanel
     RiskQuizPanel ..> RiskQuiz
     StockApp *-- VisitStore
@@ -521,7 +575,7 @@ If loading fails (bad key, no internet), the task's `onFailed` shows the error o
 | Secrets | The FRED API key is never written in the code or repo. Users paste it into a masked field on the key screen; the app tests it with one FRED request before saving it. The Remember box starts unticked; with it ticked, it is saved in the current user's Java preferences (on Windows the registry under that user, which other accounts can't read, like an environment variable; on macOS and Linux a plain-text file in the user's home folder). Unticked, the saved key is deleted and the key lives only in memory. The `FRED_API_KEY` environment variable still works for developers. The key is never logged or shown, and the field is cleared each time the screen opens. | `KeyScreen`, `ApiKeyStore`, `StockApp.checkKey`, `FredClient` constructor |
 | Network | Only HTTPS to `api.stlouisfed.org`. Connect (10 s) and request (30 s) timeouts, so a slow server can't freeze the app. Any status other than 200 becomes an error. | `FredClient` |
 | Sanitization | Every URL value is encoded with `URLEncoder` before it goes into the request. The API key must also be exactly 32 lowercase letters and digits (FRED's format), so nothing else can reach the URL. | `FredClient.buildUrl`, `ApiKeyStore.isValidFormat` |
-| Untrusted data | The XML parser refuses DOCTYPEs, which blocks XXE attacks (a response trying to read local files). A value that isn't a number stops the load instead of being guessed. | `FredClient.parseValues` |
+| Untrusted data | The XML parser refuses DOCTYPEs, which blocks XXE attacks (a response trying to read local files). A value that isn't a number, or a date that isn't a real date, stops the load instead of being guessed. | `FredClient.parseValues` |
 | Input validation | The budget field only lets digits and one decimal point be typed (up to 2 decimals). The form also rejects empty, `NaN` and `Infinity` values, and every constructor rejects out-of-range values with `IllegalArgumentException`. | `FormScreen`, `User`, `Stock`, `FredClient` |
 | Exception handling | Only specific exceptions are caught, and each one is either shown to the user in plain words or rethrown with its cause. Nothing is silently swallowed. | `FredClient`, `FormScreen`, `StockApp`, `Chime` |
 | Stored data | Only the API key (if the user asks) and the last visit are saved on the computer: the name, profile and top pick with its price, so the start screen can say "Welcome back", and only while "Remember me on this computer" is ticked (it starts unticked) (unticking it deletes the visit). "Not you?" deletes the visit but not the API key; if deleting fails, the form says so. Loaded values are checked (series id format, name lengths, no future dates). Only error types are logged, never the name. Both live in the current user's Java preferences and never leave the computer. A tampered key or visit is ignored, so the key screen opens again. No budget or name is stored or sent anywhere except the FRED request, which contains only series ids and dates. | `StockApp` |
@@ -529,7 +583,7 @@ If loading fails (bad key, no internet), the task's `onFailed` shows the error o
 | Threading | FRED data loads on a background `Task`; the screens only update on the JavaFX thread. The cache shared between the two uses a `ConcurrentHashMap`. | `StockApp`, `HistoryCache` |
 | Memory vs. speed | `HistoryCache` keeps each series after the first load, so charts never call FRED twice. The 3D chart's timer stops when nothing moves or the chart is off-screen. | `HistoryCache`, `ParticleChart` |
 
-**QA:** `test/ModelTest.java` runs 101 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, recession dates, lining up ten years of indexes, the dated-series cache, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
+**QA:** `test/ModelTest.java` runs 124 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, what a past investment became, the market mood bands, yearly returns, savings after inflation, the copied summary, recession dates, lining up ten years of indexes, the dated-series cache, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
 
 ## Window sizes
 

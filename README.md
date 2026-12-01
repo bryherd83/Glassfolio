@@ -80,8 +80,8 @@ java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls -cp 
 | Package | What it holds | Classes |
 |---|---|---|
 | `glassfolio` | Starts the app | `Main` |
-| `glassfolio.gui` | Screens, look and sound | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `DotField`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `ParticleChart`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
-| `glassfolio.model` | Rules and market objects | `Strategy`, `Stability`, `Growth`, `Suggestion`, `User`, `Market`, `MarketConditions`, `Stock`, `EconomySnapshot`, `Period`, `LongHistory`, `Recession`, `RiskQuiz` |
+| `glassfolio.gui` | Screens, look and sound | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `DotField`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `ParticleChart`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `WhatIfCard`, `MoodGauge`, `YearBarsCard`, `CashCard`, `AboutDialog`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
+| `glassfolio.model` | Rules and market objects | `Strategy`, `Stability`, `Growth`, `Suggestion`, `User`, `Market`, `MarketConditions`, `Stock`, `EconomySnapshot`, `Period`, `LongHistory`, `Recession`, `PastInvestment`, `MarketMood`, `YearlyReturns`, `PickSummary`, `RiskQuiz` |
 | `glassfolio.data` | Loading data from FRED | `MarketDataSource`, `FredClient`, `HistoryCache`, `ApiKeyStore`, `VisitStore` |
 
 The model never imports the GUI, so the rules don't depend on the screens.
