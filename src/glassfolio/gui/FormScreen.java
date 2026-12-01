@@ -52,6 +52,8 @@ public final class FormScreen {
     private static final double FORM_SIDE = 0.38; // the share of the screen's width the form column keeps clear
     private static final double STRIP_WIDTH = 640;
     private static final Insets STRIP_MARGIN = new Insets(0, 56, 44, 0);
+    /** The narrowest window where the form column and the market strip sit side by side without touching. */
+    private static final double WIDE_ENOUGH = FORM_COLUMN_WIDTH + STRIP_WIDTH + 2 * STRIP_MARGIN.getRight();
     private static final Insets CAPTION_MARGIN = new Insets(44, 230, 0, 0); // in the top row, left of the mood gauge
     private static final double LABEL_GAP = 5;
     private static final double FORM_SPACING = 10;
@@ -461,7 +463,12 @@ public final class FormScreen {
         chartCaption.setPadding(CAPTION_PADDING);
         chartCaption.setVisible(false); // shown once real data shapes the chart
         chartCaption.setMouseTransparent(true);
-        StackPane scene = new StackPane(chart, chartCaption, marketStrip.node(), moodGauge.node());
+        // the ribbon, its caption and the strip only fit beside the form on a wide window; on a narrow one they
+        // would land on top of the form and its buttons, so the form stands alone with the mood gauge
+        StackPane decor = new StackPane(chart, chartCaption, marketStrip.node());
+        decor.setPickOnBounds(false);
+        StackPane scene = new StackPane(decor, moodGauge.node());
+        scene.widthProperty().addListener((obs, was, width) -> decor.setVisible(width.doubleValue() >= WIDE_ENOUGH));
         // the ribbon takes the sky right of the form column, so it never runs behind the form
         chart.maxWidthProperty().bind(scene.widthProperty().multiply(1 - FORM_SIDE));
         StackPane.setAlignment(chart, Pos.CENTER_RIGHT);
