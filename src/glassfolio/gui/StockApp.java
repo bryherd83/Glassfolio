@@ -161,7 +161,8 @@ public class StockApp extends Application {
             return;
         }
         Task<Loaded> load = loadTask();
-        load.setOnSucceeded(e -> form.showMarketPreview(load.getValue().indexes(), history, load.getValue().economy()));
+        load.setOnSucceeded(e -> form.showMarketPreview(load.getValue().indexes(), history, load.getValue().economy(),
+                load.getValue().vix()));
         load.setOnFailed(e -> LOG.log(System.Logger.Level.WARNING, "Market preview unavailable: " + load.getException().getClass().getSimpleName()));
         startInBackground(load);
     }
@@ -207,7 +208,8 @@ public class StockApp extends Application {
                 ? new Stability(Stability.DEFAULT_MAX_VOLATILITY)
                 : new Growth(Growth.DEFAULT_MIN_GROWTH);
         List<Stock> indexes = loaded.indexes();
-        ResultsData data = new ResultsData(strategy.getName(), strategy.rule(user), Suggestion.rank(strategy, user, indexes),
+        ResultsData data = new ResultsData(strategy.getName(), strategy.rule(user), strategy.scoreLabel(),
+                Suggestion.rank(strategy, user, indexes),
                 Suggestion.missed(strategy, user, indexes), indexes, history, loaded.economy(), user.getBudget());
 
         // only what the user chose on the form is remembered, not the other-profile preview
@@ -264,7 +266,7 @@ public class StockApp extends Application {
         return new Task<>() {
             @Override
             protected Loaded call() throws IOException, InterruptedException {
-                return new Loaded(market.loadIndexes(), loadEconomy());
+                return new Loaded(market.loadIndexes(), loadEconomy(), loadVolatility());
             }
         };
     }
@@ -297,10 +299,27 @@ public class StockApp extends Application {
     }
 
     /**
-     * Everything the background task loads for the results screen.
+     * Loads today's VIX for the mood gauge. It is extra, so a failure hides the
+     * gauge instead of blocking anything else.
+     *
+     * @return the VIX close, or null if it couldn't be loaded
+     * @throws InterruptedException if the loading thread is interrupted
+     */
+    private Double loadVolatility() throws InterruptedException {
+        try {
+            return conditions.loadVolatility();
+        } catch (IOException | IllegalStateException e) {
+            LOG.log(System.Logger.Level.WARNING, "VIX unavailable: " + e.getClass().getSimpleName());
+            return null;
+        }
+    }
+
+    /**
+     * Everything the background task loads for the start and results screens.
      *
      * @param indexes the loaded indexes
      * @param economy the economy numbers, or null if they couldn't be loaded
+     * @param vix     today's VIX close, or null if it couldn't be loaded
      */
-    private record Loaded(List<Stock> indexes, EconomySnapshot economy) { }
+    private record Loaded(List<Stock> indexes, EconomySnapshot economy, Double vix) { }
 }

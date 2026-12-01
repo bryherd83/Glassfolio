@@ -1,5 +1,6 @@
 package glassfolio.gui;
 
+import javafx.application.Platform;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -77,6 +78,19 @@ public final class GlassTheme {
         Button button = new Button("Switch theme");
         Styles.clickable(button, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
         button.setOnAction(e -> theme.set(theme.get().other()));
+        return button;
+    }
+
+    /**
+     * Builds the button that closes the app. The app opens full screen with no
+     * window bar, so this is the one exit that needs no keyboard shortcut.
+     *
+     * @return the button
+     */
+    public static Button buildExitButton() {
+        Button button = new Button("Exit");
+        Styles.clickable(button, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
+        button.setOnAction(e -> Platform.exit());
         return button;
     }
 }

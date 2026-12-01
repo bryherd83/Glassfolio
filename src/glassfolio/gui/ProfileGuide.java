@@ -10,8 +10,7 @@ import glassfolio.model.Stability;
  */
 public final class ProfileGuide {
     /** The reminder shown under the form. */
-    public static final String NOTE = "Picks use the past year only, and the past doesn't predict the future. "
-            + "This is not financial advice.";
+    public static final String NOTE = "Picks use the past year only, and the past doesn't predict the future.";
     private static final double PERCENT = 100;
 
     private ProfileGuide() {

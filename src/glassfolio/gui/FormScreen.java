@@ -7,6 +7,7 @@ import glassfolio.model.Stock;
 import glassfolio.model.User;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
@@ -37,7 +38,8 @@ import javafx.stage.Stage;
 
 /**
  * First screen: one rounded frame floating on the backdrop. The left panel holds
- * the wordmark, headline and form; the right panel is a picture of the market:
+ * the wordmark, a small source line, the headline, one line under it and the
+ * form; the right panel is a picture of the market:
  * the particle chart on a sky-colored scene with the live market numbers along
  * its foot. It only checks the input and hands a valid User to its listener
  * (Observer pattern: the controller listens through onSubmit). No investing
@@ -60,26 +62,27 @@ public final class FormScreen {
     private static final double BUTTON_ROW_SPACING = 12;
     private static final double SPINNER_SIZE = 24;
     private static final Insets CAPTION_PADDING = new Insets(22, 26, 0, 26);
+    private static final Insets GAUGE_MARGIN = new Insets(18, 18, 0, 0);
     private static final String BUDGET_PATTERN = "\\d{0,12}(\\.\\d{0,2})?";
     private static final String NO_PASSWORD = ""; // the app has no sign-in yet, so it never asks for one
     private static final double BRAND_SPACING = 10;
 
     private static final String SCENE_STYLE = "-fx-background-color: linear-gradient(to bottom, -scene-top, -scene-bottom);"
             + " -fx-background-radius: " + SCENE_RADIUS + ";";
-    /** The headline fades from ink through the accent to pink, so the title carries the page's color. */
-    private static final String HEADLINE_STYLE = Styles.HERO
-            + " -fx-text-fill: linear-gradient(to right, -text 0%, -accent 55%, -series-2 100%);";
-    private static final String BLURB_STYLE = "-fx-font-family: 'Poppins'; -fx-font-size: 14px; -fx-fill: -rank-text;";
-    private static final String BLURB_POP_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-fill: -accent;";
-    /** The tinted box the blurb sits in, with a glow so it reads as a card. */
-    private static final String BLURB_BOX_STYLE = Styles.TINT_BOX + "-fx-effect: dropshadow(gaussian, -glow, 20, 0, 0, 6);";
+    private static final String HEADLINE_STYLE = Styles.BRAND_TEXT;
+    private static final double BLURB_LINE_SPACING = 3;
+    private static final int HERO_STAGGER_START = 1; // order 0 is the frame's own entrance
+    private static final String BLURB_STYLE = "-fx-font-family: 'Poppins'; -fx-font-size: 16px; -fx-fill: -text-2;";
+    private static final String BLURB_POP_STYLE = Styles.HEADING + "-fx-font-size: 16px; -fx-fill: -text;";
+    /** Small accent caps above the headline that say where the numbers come from. */
+    private static final String EYEBROW_STYLE = Styles.CAPS + "-fx-text-fill: -text-2;";
+    private static final String EYEBROW_TEXT = "Real market data from the Federal Reserve";
+    private static final double HEADLINE_GAP = 8;
     private static final String FIELD_LABEL_STYLE = Styles.CAPS;
     private static final String HINT_STYLE = Styles.BODY;
-    /** The profile callout: a violet-to-pink tint with a bold accent bar, so it reads as a highlight. */
-    private static final String CALLOUT_STYLE = "-fx-font-size: 13px; -fx-line-spacing: 2px; -fx-text-fill: -rank-text;"
-            + " -fx-background-color: linear-gradient(to right, -tint-1, -tint-2);"
-            + " -fx-background-radius: 14; -fx-border-color: transparent transparent transparent -accent;"
-            + " -fx-border-width: 0 0 0 4; -fx-border-radius: 14; -fx-padding: 8 12 8 14;";
+    /** One quiet line under the risk picker; a boxed callout made the form feel crowded. */
+    private static final String PROFILE_HINT_STYLE = Styles.META;
+    private static final double FIELD_GAP = 20; // room between the form's groups, so each reads as one step
     private static final String WELCOME_STYLE = Styles.LABEL;
     private static final DateTimeFormatter VISIT_DATE = DateTimeFormatter.ofPattern("MMM d", Locale.US);
     private static final double PERCENT = 100;
@@ -103,9 +106,10 @@ public final class FormScreen {
     private final HBox frame;
     private final MarketStrip marketStrip = new MarketStrip();
     private final Label chartCaption = new Label();
-    private final EconomyPanel economyPanel = new EconomyPanel();
     private final RiskQuizPanel quiz = new RiskQuizPanel(this::pickProfile, () -> showQuiz(false));
     private final Label welcomeLine = new Label();
+    private final MoodGauge moodGauge = new MoodGauge();
+    private final List<Node> heroLines = new ArrayList<>(); // the title lines, played in one after another
     private final Label sinceLine = new Label();
     private final Hyperlink notYouLink = new Hyperlink("Not you?");
     private final CheckBox rememberBox = new CheckBox("Remember me");
@@ -128,15 +132,15 @@ public final class FormScreen {
             throw new IllegalArgumentException("FormScreen needs a submit listener and a change-key action");
         }
         this.onSubmit = onSubmit;
-        changeKeyLink.setStyle(LINK_STYLE);
+        changeKeyLink.setStyle(Styles.QUIET_LINK);
         changeKeyLink.setOnAction(e -> onChangeKey.run());
 
-        usernameField.setPromptText("For example Alex");
+        usernameField.setPromptText("Your first name");
         usernameField.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().length() <= User.MAX_NAME_LENGTH ? change : null));
         rememberBox.setSelected(false); // nothing is saved unless the user asks
         rememberBox.setStyle("-fx-font-size: 14px; -fx-text-fill: -text;"); // in ink, not grey, so it is seen beside the button
-        budgetField.setPromptText("For example 1000");
+        budgetField.setPromptText("Amount to invest, like 1000");
         // only digits and one decimal point can be typed, so most mistakes never happen
         budgetField.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().matches(BUDGET_PATTERN) ? change : null));
@@ -159,7 +163,7 @@ public final class FormScreen {
             }
             profileHint.setText(ProfileGuide.describe(now == stabilityButton));
         });
-        profileHint.setStyle(CALLOUT_STYLE); // a soft callout, set apart from the fields
+        profileHint.setStyle(PROFILE_HINT_STYLE);
         profileHint.setWrapText(true);
         profileHint.setMinHeight(Region.USE_PREF_SIZE);
 
@@ -171,6 +175,7 @@ public final class FormScreen {
         spinner.managedProperty().bind(spinner.visibleProperty()); // takes no room in the button row until shown
         statusLabel.setWrapText(true);
         statusLabel.setMinHeight(Region.USE_PREF_SIZE);
+        statusLabel.managedProperty().bind(statusLabel.textProperty().isNotEmpty()); // no empty gap under the button
 
         chart = new ParticleChart(theme.get());
         theme.addListener((obs, oldTheme, newTheme) -> chart.setTheme(newTheme)); // this screen lives as long as the app
@@ -198,6 +203,9 @@ public final class FormScreen {
     public void show(Stage stage) {
         stage.getScene().setRoot(screenRoot); // same Scene, so full screen stays on
         Motion.playEntrance(frame);
+        for (int i = 0; i < heroLines.size(); i++) {
+            Motion.fadeInStaggered(heroLines.get(i), HERO_STAGGER_START + i); // eyebrow, headline, then the line under it
+        }
         chart.play();
     }
 
@@ -207,8 +215,12 @@ public final class FormScreen {
      * @param indexes the loaded indexes
      * @param history where each index's past year comes from
      * @param economy the economy numbers, or null to leave those tiles out
+     * @param vix     today's VIX close for the mood gauge, or null to keep it hidden
      */
-    public void showMarketPreview(List<Stock> indexes, HistoryCache history, EconomySnapshot economy) {
+    public void showMarketPreview(List<Stock> indexes, HistoryCache history, EconomySnapshot economy, Double vix) {
+        if (vix != null) {
+            moodGauge.show(vix);
+        }
         if (indexes.isEmpty()) {
             return;
         }
@@ -378,11 +390,12 @@ public final class FormScreen {
 
         Label headline = new Label("Which index fits you?");
         headline.setStyle(HEADLINE_STYLE);
-        headline.setWrapText(true);
         headline.setMinHeight(Region.USE_PREF_SIZE);
-        TextFlow blurb = new TextFlow(plain("Pick your "), pop("risk"), plain(" level and we will rank the "),
+        Label eyebrow = new Label(EYEBROW_TEXT.toUpperCase(Locale.ROOT)); // JavaFX CSS has no text-transform
+        eyebrow.setStyle(EYEBROW_STYLE);
+        TextFlow blurb = new TextFlow(plain("We'll rank the "),
                 pop("S&P 500"), plain(", "), pop("NASDAQ"), plain(" and "), pop("Dow"), plain(" for you."));
-        blurb.setLineSpacing(2);
+        blurb.setLineSpacing(BLURB_LINE_SPACING);
         blurb.setMinHeight(Region.USE_PREF_SIZE);
         welcomeLine.setStyle(WELCOME_STYLE);
         sinceLine.setStyle(HINT_STYLE);
@@ -394,23 +407,28 @@ public final class FormScreen {
         welcomeBox.getChildren().setAll(welcomeRow, sinceLine);
         welcomeBox.managedProperty().bind(welcomeBox.visibleProperty());
         welcomeBox.setVisible(false); // only for someone who has been here before
-        VBox blurbBox = new VBox(blurb);
-        blurbBox.setStyle(BLURB_BOX_STYLE);
-        VBox intro = new VBox(FORM_SPACING / 2, welcomeBox, headline, blurbBox);
+        heroLines.addAll(List.of(eyebrow, headline, blurb));
+        VBox intro = new VBox(FORM_SPACING / 2, welcomeBox, new VBox(HEADLINE_GAP, eyebrow, headline, blurb));
 
-        Hyperlink quizLink = new Hyperlink("Not sure? Take the 3-question quiz");
+        Hyperlink quizLink = new Hyperlink("Not sure? Take the quiz");
         quizLink.setStyle(LINK_STYLE);
         quizLink.setOnAction(e -> showQuiz(true));
+        Label riskLabel = new Label("RISK PROFILE");
+        riskLabel.setLabelFor(stabilityButton);
+        riskLabel.setStyle(FIELD_LABEL_STYLE);
+        Region riskGap = new Region();
+        HBox.setHgrow(riskGap, Priority.ALWAYS);
+        HBox riskHead = new HBox(riskLabel, riskGap, quizLink); // the quiz sits with the choice it helps make
+        riskHead.setAlignment(Pos.CENTER_LEFT);
         HBox submitRow = new HBox(BUTTON_ROW_SPACING, suggestButton, rememberBox, spinner);
         submitRow.setAlignment(Pos.CENTER_LEFT); // the box sits beside the button, one line instead of two
-        VBox fields = new VBox(FORM_SPACING,
+        // no card around the fields: one less box inside the frame keeps the panel calm
+        VBox fields = new VBox(FIELD_GAP,
                 labeled("NAME", usernameField),
                 labeled("BUDGET ($)", budgetField),
-                labeled("RISK PROFILE", stabilityButton,
-                        new VBox(LABEL_GAP * 2, buildRiskPicker(), profileHint, quizLink)),
+                new VBox(LABEL_GAP, riskHead, buildRiskPicker(), profileHint),
                 submitRow,
                 statusLabel);
-        fields.setStyle(Styles.GROUP_CARD);
         fieldsBox = fields;
         fields.managedProperty().bind(fields.visibleProperty());
         quiz.node().managedProperty().bind(quiz.node().visibleProperty());
@@ -422,14 +440,18 @@ public final class FormScreen {
         VBox.setVgrow(push, Priority.ALWAYS);
         Region gap = new Region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox controls = new HBox(BRAND_SPACING, changeKeyLink, gap, GlassTheme.buildThemeSwitch(theme));
+        Hyperlink aboutLink = new Hyperlink("About");
+        aboutLink.setStyle(Styles.QUIET_LINK);
+        aboutLink.setOnAction(e -> AboutDialog.show(aboutLink.getScene().getWindow(), theme));
+        HBox controls = new HBox(BRAND_SPACING, changeKeyLink, aboutLink, gap, GlassTheme.buildThemeSwitch(theme),
+                GlassTheme.buildExitButton());
         controls.setAlignment(Pos.CENTER_LEFT);
         Label note = new Label(ProfileGuide.NOTE);
         note.setStyle(NOTE_STYLE);
         note.setWrapText(true);
         note.setMinHeight(Region.USE_PREF_SIZE);
 
-        Label noteTitle = new Label("Good to know");
+        Label noteTitle = new Label("Not financial advice");
         noteTitle.setStyle(Styles.BOX_TITLE);
         VBox noteBox = new VBox(LABEL_GAP, noteTitle, note);
         noteBox.setStyle(Styles.TINT_BOX);
@@ -451,8 +473,10 @@ public final class FormScreen {
         chartCaption.setPadding(CAPTION_PADDING);
         chartCaption.setVisible(false); // shown once real data shapes the chart
         chartCaption.setMouseTransparent(true);
-        StackPane scene = new StackPane(StarField.build(), chart, chartCaption, marketStrip.node());
+        StackPane scene = new StackPane(StarField.build(), chart, chartCaption, marketStrip.node(), moodGauge.node());
         StackPane.setAlignment(chartCaption, Pos.TOP_LEFT);
+        StackPane.setAlignment(moodGauge.node(), Pos.TOP_RIGHT);
+        StackPane.setMargin(moodGauge.node(), GAUGE_MARGIN);
         StackPane.setAlignment(marketStrip.node(), Pos.BOTTOM_CENTER);
         scene.setStyle(SCENE_STYLE);
         scene.setMinSize(0, 0);
@@ -476,14 +500,24 @@ public final class FormScreen {
         return groove;
     }
 
-    /** @return a run of blurb text in the light weight */
+    /**
+     * Makes a run of blurb text in the regular weight.
+     *
+     * @param text the words
+     * @return the run
+     */
     private static Text plain(String text) {
         Text run = new Text(text);
         run.setStyle(BLURB_STYLE);
         return run;
     }
 
-    /** @return a run of blurb text in the accent color and a heavier weight, so key words stand out */
+    /**
+     * Makes a run of blurb text in ink and a heavier weight, so the index names stand out.
+     *
+     * @param text the words
+     * @return the run
+     */
     private static Text pop(String text) {
         Text run = new Text(text);
         run.setStyle(BLURB_POP_STYLE);

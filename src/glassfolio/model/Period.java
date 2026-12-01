@@ -25,6 +25,8 @@ public enum Period {
     private final int tradingDays;
 
     /**
+     * Sets the period's button text and length.
+     *
      * @param label       the text on the period's button
      * @param tradingDays how many trading days it covers (markets trade about 5 days a week)
      */

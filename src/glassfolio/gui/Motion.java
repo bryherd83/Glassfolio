@@ -33,8 +33,8 @@ public final class Motion {
     private static final Duration LIFT = Duration.millis(180);
     private static final double LIFT_HEIGHT = -4;
     private static final Duration COUNT = Duration.millis(900);
-    // fast start, slow finish, so the number settles instead of stopping hard
-    private static final Interpolator EASE_OUT = Interpolator.SPLINE(0.2, 0.8, 0.2, 1);
+    /** Fast start, soft landing, so motion settles instead of stopping hard; shared so everything eases alike. */
+    static final Interpolator EASE_OUT = Interpolator.SPLINE(0.2, 0.8, 0.2, 1);
 
     private Motion() {
     }

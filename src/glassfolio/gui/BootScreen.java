@@ -39,7 +39,8 @@ public final class BootScreen {
     private static final double WORDMARK_RISE = 12;
     private static final Duration HOLD = Duration.millis(300);
     private static final Duration FADE_OUT = Duration.millis(450);
-    private static final String WORDMARK_STYLE = Styles.HEADING + "-fx-font-size: 42px; -fx-text-fill: -text;";
+    // solid ink and smaller, so the start headline right after is the only gradient moment
+    private static final String WORDMARK_STYLE = Styles.DISPLAY + "-fx-font-size: 34px; -fx-text-fill: -text;";
 
     private final Region screenRoot;
     private final VBox logo;
@@ -73,8 +74,7 @@ public final class BootScreen {
         logo = new VBox(LOGO_SPACING, bars, wordmark);
         logo.setAlignment(Pos.CENTER);
 
-        StackPane root = new StackPane(logo);
-        root.setStyle(Styles.BACKGROUND);
+        Region root = GlassTheme.buildRoot(new StackPane(logo)); // the same blobs as the screens it fades into
         root.addEventFilter(MouseEvent.MOUSE_CLICKED, e -> finish());
         root.addEventFilter(KeyEvent.KEY_PRESSED, e -> finish());
         screenRoot = root;

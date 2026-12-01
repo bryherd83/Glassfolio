@@ -2,14 +2,17 @@ package glassfolio.gui;
 
 import glassfolio.data.HistoryCache;
 import glassfolio.model.EconomySnapshot;
+import glassfolio.model.PickSummary;
 import glassfolio.model.Stock;
 import glassfolio.model.Suggestion;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.DoubleFunction;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javafx.animation.PauseTransition;
 import javafx.beans.property.ObjectProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
@@ -20,6 +23,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
@@ -28,6 +33,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Second screen: one rounded frame with a header (wordmark, title, profile,
@@ -73,14 +79,13 @@ public final class ResultsScreen {
     private static final String CARD_STYLE = Styles.SOLID_CARD
             + "-fx-background-color: linear-gradient(to bottom right, -surface, -tint-1);";
     /**
-     * The top pick: a stronger double tint, accent border and glow, like a featured plan.
+     * The top pick: a stronger double tint and an accent border, like a featured plan.
      * Its background-color replaces CARD_STYLE's on purpose (the later declaration wins).
      */
     private static final String TOP_CARD_STYLE = CARD_STYLE
             + "-fx-background-color: -surface, linear-gradient(to bottom right, -tint-1, -tint-2),"
             + " linear-gradient(to bottom right, -tint-1, transparent);"
-            + " -fx-border-color: -accent; -fx-border-width: 2;"
-            + " -fx-effect: dropshadow(gaussian, -edge, 32, 0.15, 0, 10);";
+            + " -fx-border-color: -accent; -fx-border-width: 2;";
     /**
      * Raises the top pick above the other cards. A layout margin, not a translate,
      * because the entrance and hover animations own translateY.
@@ -97,8 +102,8 @@ public final class ResultsScreen {
     // the top pick reads first: bigger name and score than the rest
     private static final String TOP_NAME_STYLE = Styles.HEADING + "-fx-font-size: 21px; -fx-text-fill: -text;";
     private static final String TOP_SCORE_STYLE = Styles.DISPLAY + "-fx-font-size: 40px; -fx-text-fill: -accent;";
-    /** The page title fades from ink to the accent, like the start screen headline. */
-    private static final String TITLE_STYLE = Styles.TITLE + "-fx-text-fill: linear-gradient(to right, -text, -accent);";
+    /** Plain ink: the gradient is kept for the start headline and the quiz result. */
+    private static final String TITLE_STYLE = Styles.TITLE;
     /** The economy numbers sit in the same tinted box as the start screen callouts. */
     private static final String STRIP_STYLE = "-fx-background-color: linear-gradient(to right, -tint-1, -tint-2);"
             + " -fx-background-radius: 16; -fx-border-color: -edge; -fx-border-radius: 16;";
@@ -113,10 +118,8 @@ public final class ResultsScreen {
             -fx-background-color: -accent; -fx-background-radius: %s;
             -fx-text-fill: -accent-text; -fx-font-size: 14px;
             """.formatted(RANK_SIZE / 2) + Styles.HEADING;
-    private static final String PROFILE_CHIP_STYLE = Styles.HEADING + """
-            -fx-background-color: -accent; -fx-background-radius: 999; -fx-padding: 5 14;
-            -fx-font-size: 13px; -fx-text-fill: -accent-text;
-            """;
+    // plain grey text, so it can't be mistaken for a rank badge or a "Not suggested" pill
+    private static final String PROFILE_CHIP_STYLE = Styles.HEADING + "-fx-font-size: 13px; -fx-text-fill: -text-3;";
     private static final String BACK_STYLE = "-fx-background-color: transparent; -fx-text-fill: -accent; "
             + "-fx-font-size: 13px; -fx-padding: 8 10; -fx-cursor: hand;";
     private static final String MISSED_NAME_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-text-fill: -text;";
@@ -134,8 +137,19 @@ public final class ResultsScreen {
     private static final String MISSED_ACTUAL_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-fill: -down;";
     /** The user's goal or limit in a left-out row: bold in the accent color. */
     private static final String MISSED_GOAL_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-fill: -accent;";
+    private static final String COPY_TEXT = "Copy summary";
+    private static final String COPIED_TEXT = "Copied";
+    private static final Duration COPIED_TIME = Duration.millis(1500);
+    /** The quieter of the two header links, so Back stays the one accent link. */
+    private static final String COPY_STYLE = BACK_STYLE + "-fx-text-fill: -text-2;";
+    private static final Duration TIP_DELAY = Duration.millis(250); // the default 1 s makes the help easy to miss
     /** Explains the score, shown when hovering the score or its caption. */
-    private static final String SCORE_TIP = "How well the index fits your profile. Higher is better.";
+    private static final String SCORE_TIP = "Higher fits your profile better. \"Why this pick?\" shows the math.";
+    // plain-word meanings for each tile, for people new to investing
+    private static final String PAST_YEAR_TIP = "How much the index rose or fell over the last 12 months.";
+    private static final String AFTER_INFLATION_TIP = "The past year's change once rising prices are taken out.";
+    private static final String LOWEST_TIP = "The least your budget was worth during the year's worst slide.";
+    private static final String SAVINGS_TIP = "Compared with keeping the same money in 3-month Treasury bills.";
     /** Finds the percent numbers in a reason, so they can be colored. */
     private static final Pattern PERCENT_NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?%");
     private static final double MISSED_SPACING = 8;
@@ -156,8 +170,9 @@ public final class ResultsScreen {
      * @param budget  the user's budget, for the worst-case sentence
      * @param economy the economy numbers for the inflation sentence, or null if they didn't load
      * @param rule    the strategy's rule in plain words, for the "Why this pick?" panel
+     * @param scoreLabel what the score counts, for the caption under the top pick's score
      */
-    private record CardContext(double budget, EconomySnapshot economy, String rule) { }
+    private record CardContext(double budget, EconomySnapshot economy, String rule, String scoreLabel) { }
 
     private final VBox root;
     private final Region screenRoot;
@@ -185,14 +200,19 @@ public final class ResultsScreen {
         }
         Double savings = data.economy() == null ? null : data.economy().savingsWorth(data.budget());
         content.getChildren().add(buildList(data.strategyName(), data.picks(), data.history(), savings,
-                new CardContext(data.budget(), data.economy(), data.rule())));
+                new CardContext(data.budget(), data.economy(), data.rule(), data.scoreLabel())));
         if (!data.missed().isEmpty()) {
             content.getChildren().add(buildMissedCard(data.missed(), data.rule()));
+        }
+        content.getChildren().add(WhatIfCard.build(data.indexes(), data.history(), data.budget()));
+        if (data.economy() != null) {
+            content.getChildren().add(CashCard.build(data.economy(), data.budget()));
         }
         String topTicker = data.picks().isEmpty() ? null : data.picks().get(0).stock().getTicker();
         VBox chartCard = IndexChart.build(data.indexes(), data.history(), topTicker);
         VBox.setVgrow(chartCard, Priority.ALWAYS);
         content.getChildren().add(chartCard);
+        content.getChildren().add(YearBarsCard.build(data.indexes(), data.history()));
         content.setPadding(new Insets(CLIP_ROOM));
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -201,7 +221,8 @@ public final class ResultsScreen {
         // fill a tall window instead of leaving a gap; still scrolls when the window is short
         content.minHeightProperty().bind(scroll.viewportBoundsProperty().map(bounds -> bounds.getHeight() - 2 * CLIP_ROOM));
 
-        root = new VBox(SECTION_SPACING, buildTopBar(data.strategyName(), theme, switchLabel, onSwitch, onBack),
+        String summary = PickSummary.text(data.strategyName(), data.picks(), LocalDate.now());
+        root = new VBox(SECTION_SPACING, buildTopBar(data.strategyName(), theme, switchLabel, onSwitch, onBack, summary),
                 scroll);
         root.setPadding(new Insets(OUTER_PADDING));
         root.setMaxWidth(MAX_CONTENT_WIDTH);
@@ -223,22 +244,23 @@ public final class ResultsScreen {
     }
 
     /**
-     * Builds the frame's header: wordmark, title, profile,
-     * the other-profile switch, theme switch and Back.
+     * Builds the frame's header: wordmark, title, profile, the other-profile
+     * switch, theme switch, Copy summary, Back and Exit.
      *
      * @param strategyName the user's strategy
      * @param theme        the app's current theme
      * @param switchLabel  the text on the other-profile button
      * @param onSwitch     called when the user clicks it
      * @param onBack       called when the user clicks Back
+     * @param summary      the results as plain text, for Copy summary
      * @return the bar
      */
     private static HBox buildTopBar(String strategyName, ObjectProperty<Theme> theme, String switchLabel,
-                                    Runnable onSwitch, Runnable onBack) {
+                                    Runnable onSwitch, Runnable onBack, String summary) {
         Label title = new Label("Your suggestions");
         title.setStyle(TITLE_STYLE);
         Label profile = new Label(strategyName + " profile");
-        profile.setStyle(PROFILE_CHIP_STYLE); // a small tag, so it reads as the page's setting, not more title
+        profile.setStyle(PROFILE_CHIP_STYLE);
 
         Button switchProfile = new Button(switchLabel);
         Styles.clickable(switchProfile, Styles.SECONDARY_BUTTON, Styles.SECONDARY_BUTTON_HOVER);
@@ -248,11 +270,25 @@ public final class ResultsScreen {
         Styles.clickable(back, BACK_STYLE, BACK_STYLE + "-fx-underline: true;");
         back.setOnAction(e -> onBack.run());
 
+        Button copy = new Button(COPY_TEXT);
+        Styles.clickable(copy, COPY_STYLE, COPY_STYLE + "-fx-underline: true;");
+        // never shrinks once laid out, so Back and Exit don't jump left when the text turns to "Copied"
+        copy.minWidthProperty().bind(copy.widthProperty());
+        PauseTransition resetCopy = new PauseTransition(COPIED_TIME);
+        resetCopy.setOnFinished(e -> copy.setText(COPY_TEXT));
+        copy.setOnAction(e -> {
+            ClipboardContent content = new ClipboardContent();
+            content.putString(summary);
+            Clipboard.getSystemClipboard().setContent(content);
+            copy.setText(COPIED_TEXT); // says it worked, then turns back
+            resetCopy.playFromStart();
+        });
+
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
         HBox brand = Styles.wordmark();
         HBox bar = new HBox(BAR_SPACING, brand, title, profile, spacer, switchProfile,
-                GlassTheme.buildThemeSwitch(theme), back);
+                GlassTheme.buildThemeSwitch(theme), copy, back, GlassTheme.buildExitButton());
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(BAR_PADDING);
         bar.setStyle(HEADER_STYLE); // the frame's header, set off by a hairline
@@ -270,7 +306,7 @@ public final class ResultsScreen {
         HBox strip = new HBox(SECTION_SPACING,
                 economyItem("Fed interest rate", economy.fedFundsRate()),
                 new Separator(Orientation.VERTICAL),
-                economyItem("Inflation, last 12 months", economy.inflation()),
+                economyItem("Inflation, past year", economy.inflation()),
                 new Separator(Orientation.VERTICAL),
                 economyItem("Unemployment", economy.unemployment()),
                 new Separator(Orientation.VERTICAL),
@@ -373,7 +409,7 @@ public final class ResultsScreen {
         Label score = new Label();
         Motion.countUp(score, suggestion.score(), v -> String.format("%.1f", v), order);
         score.setStyle(top ? TOP_SCORE_STYLE : SCORE_STYLE);
-        Label scoreCaption = new Label("Fit for your profile");
+        Label scoreCaption = new Label(context.scoreLabel());
         scoreCaption.setStyle(Styles.META);
         scoreCaption.setVisible(top); // said once, on the top pick; the score's tooltip explains it on every card
         scoreCaption.setManaged(top);
@@ -389,13 +425,13 @@ public final class ResultsScreen {
 
         // every fact gets its own small box, label inside, so nothing is crammed or cut off
         HBox tiles = new HBox(TILE_GAP,
-                tile("Last 12 months", value(stock.getOneYearReturn() * PERCENT, ResultsScreen::signedPercent,
+                tile("Past year", PAST_YEAR_TIP, value(stock.getOneYearReturn() * PERCENT, ResultsScreen::signedPercent,
                         up ? Styles.UP : Styles.DOWN, order)));
         if (context.economy() != null) {
             double real = context.economy().realReturn(stock.getOneYearReturn() * PERCENT);
-            tiles.getChildren().add(tile("After inflation", value(real, ResultsScreen::signedPercent, null, order)));
+            tiles.getChildren().add(tile("After inflation", AFTER_INFLATION_TIP, value(real, ResultsScreen::signedPercent, null, order)));
         }
-        VBox lowPoint = tile(String.format("Your $%,.0f at its lowest", context.budget()),
+        VBox lowPoint = tile(String.format("Your $%,.0f at its lowest", context.budget()), LOWEST_TIP,
                 value(stock.worstCaseValue(context.budget()), v -> String.format("$%,.0f", v), null, order));
         Label drop = new Label("Worst drop " + signedPercent(-stock.getBiggestDrop() * PERCENT));
         drop.setStyle(DROP_STYLE);
@@ -403,7 +439,7 @@ public final class ResultsScreen {
         tiles.getChildren().add(lowPoint);
         if (savings != null) {
             double versus = Math.round(suggestion.worth() - savings); // whole dollars, so "$0" is never red
-            tiles.getChildren().add(tile(versus >= 0 ? "Ahead of savings by" : "Behind savings by",
+            tiles.getChildren().add(tile(versus >= 0 ? "Ahead of savings by" : "Behind savings by", SAVINGS_TIP,
                     value(Math.abs(versus), v -> String.format("$%,.0f", v), versus >= 0 ? Styles.UP : Styles.DOWN, order)));
         }
 
@@ -417,10 +453,11 @@ public final class ResultsScreen {
      * Puts one fact in its own small box: a label over its value.
      *
      * @param label what the fact is
+     * @param tip   one plain sentence shown when the mouse rests on the box
      * @param value the value, already styled
      * @return the box, which shares the row's width with its neighbors
      */
-    private static VBox tile(String label, Label value) {
+    private static VBox tile(String label, String tip, Label value) {
         Label name = new Label(label.toUpperCase(Locale.ROOT));
         name.setStyle(Styles.CAPS);
         name.setMinWidth(Region.USE_PREF_SIZE);
@@ -430,6 +467,10 @@ public final class ResultsScreen {
         box.setPrefWidth(0); // every tile gets the same share of the row
         box.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(box, Priority.ALWAYS);
+        Tooltip help = new Tooltip(tip);
+        help.setShowDelay(TIP_DELAY);
+        Tooltip.install(box, help);
+        box.setAccessibleHelp(tip);
         return box;
     }
 

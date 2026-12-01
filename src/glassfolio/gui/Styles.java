@@ -32,6 +32,9 @@ public final class Styles {
     // from clear steps in size, weight and color.
     /** Level 1, the one headline per screen, in Poppins SemiBold. */
     public static final String HERO = HEADING + "-fx-font-size: 40px; -fx-text-fill: -text;";
+    /** The brand's one gradient moment: ink to accent to pink, on the start headline. */
+    public static final String BRAND_TEXT = HEADING
+            + "-fx-font-size: 42px; -fx-text-fill: linear-gradient(to right, -text 0%, -accent 55%, -series-2 100%);";
     /** Level 2, stat numbers: index values, economy numbers, scores. */
     public static final String NUMBER = DISPLAY + "-fx-font-size: 24px; -fx-text-fill: -text;";
     /** Level 3, section titles, card names and questions. */
@@ -55,10 +58,6 @@ public final class Styles {
     /** A tinted callout box with a glowing edge, for text that should stand out. */
     public static final String TINT_BOX = "-fx-background-color: linear-gradient(to right, -tint-1, -tint-2);"
             + " -fx-background-radius: 16; -fx-border-color: -edge; -fx-border-radius: 16; -fx-padding: 10 14 10 14;";
-    /** A card that groups related controls, with a soft glow. */
-    public static final String GROUP_CARD = "-fx-background-color: -surface; -fx-background-radius: 22;"
-            + " -fx-border-color: -edge; -fx-border-radius: 22; -fx-padding: 16 20 18 20;"
-            + " -fx-effect: dropshadow(gaussian, -glow, 24, 0, 0, 8);";
     /** The wordmark in its own white pill, so the app name reads apart from the page title. */
     public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 999;"
             + " -fx-border-color: -edge; -fx-border-radius: 999; -fx-padding: 6 16 6 12;"
@@ -80,25 +79,32 @@ public final class Styles {
             -fx-effect: dropshadow(gaussian, -glow, 20, 0, 0, 6);
             """;
     /**
-     * Style for the main action button: a solid pill with a darker bottom edge, so it
-     * looks raised and pressable. Only one element per screen uses the accent.
+     * Style for the main action button: a pill in the brand gradient (the same one as
+     * the picked risk choice), a soft light along its top so it looks glossy, and a
+     * colored glow under it. Only one element per screen uses it.
      */
     public static final String PRIMARY_BUTTON = """
-            -fx-background-color: derive(-accent, -30%), -accent; -fx-background-insets: 0, 0 0 3 0;
-            -fx-background-radius: 999; -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
-            -fx-padding: 12 30 15 30; -fx-font-size: 15px; -fx-cursor: hand;
+            -fx-background-color: linear-gradient(to right, -accent, -series-2),
+                linear-gradient(to bottom, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%);
+            -fx-background-insets: 0, 1; -fx-background-radius: 999;
+            -fx-effect: dropshadow(gaussian, -edge, 18, 0.2, 0, 6);
+            -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
+            -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
-    /** The main button under the mouse: a brighter accent and a deeper bottom edge. */
+    /** The main button under the mouse: a brighter gradient and a wider glow. */
     public static final String PRIMARY_BUTTON_HOVER = """
-            -fx-background-color: derive(-accent, -38%), derive(-accent, 14%); -fx-background-insets: 0, 0 0 4 0;
-            -fx-background-radius: 999; -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
-            -fx-padding: 12 30 15 30; -fx-font-size: 15px; -fx-cursor: hand;
+            -fx-background-color: linear-gradient(to right, derive(-accent, 12%), derive(-series-2, 12%)),
+                linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0) 55%);
+            -fx-background-insets: 0, 1; -fx-background-radius: 999;
+            -fx-effect: dropshadow(gaussian, -edge, 26, 0.28, 0, 8);
+            -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
+            -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
-    /** Style for less important buttons, like Back: a raised pill on the surface color. */
+    /** Style for less important buttons, like Back: a light outlined pill with a soft shadow. */
     public static final String SECONDARY_BUTTON = """
-            -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1 1 3 1;
-            -fx-background-radius: 999; -fx-text-fill: -text;
-            -fx-padding: 9 22 12 22; -fx-cursor: hand;
+            -fx-background-color: -field-border, -surface; -fx-background-insets: 0, 1;
+            -fx-background-radius: 999; -fx-effect: dropshadow(gaussian, -glow, 10, 0, 0, 3);
+            -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
     /** A pill-shaped well that holds other controls, like a field and its button. */
     public static final String WELL = """
@@ -166,12 +172,14 @@ public final class Styles {
 
     /** A secondary button under the mouse: its outline turns the accent color. */
     public static final String SECONDARY_BUTTON_HOVER = """
-            -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1 1 3 1;
-            -fx-background-radius: 999; -fx-text-fill: -text;
-            -fx-padding: 9 22 12 22; -fx-cursor: hand;
+            -fx-background-color: -accent, -surface; -fx-background-insets: 0, 1;
+            -fx-background-radius: 999; -fx-effect: dropshadow(gaussian, -edge, 14, 0, 0, 4);
+            -fx-text-fill: -text; -fx-padding: 10 22 10 22; -fx-cursor: hand;
             """;
     /** A text link: the accent color, a hand cursor, underlined only under the mouse (see the sheet). */
     public static final String LINK = "-fx-font-size: 13px; -fx-text-fill: -accent; -fx-padding: 0; -fx-cursor: hand;";
+    /** A utility link (settings, about) in plain text color, so the accent stays on the main action. */
+    public static final String QUIET_LINK = "-fx-font-size: 13px; -fx-text-fill: -text-2; -fx-padding: 0; -fx-cursor: hand;";
 
     /**
      * Gives a button its look, a different look under the mouse, and the shared
@@ -226,7 +234,8 @@ public final class Styles {
                 -fx-background-color: -field-bg; -fx-background-radius: 10;
                 -fx-border-color: -field-border; -fx-border-radius: 10;
                 -fx-text-fill: -text; -fx-prompt-text-fill: -text-3;
-                -fx-highlight-fill: -accent; -fx-highlight-text-fill: -accent-text; -fx-padding: 6 10;
+                -fx-highlight-fill: -accent; -fx-highlight-text-fill: -accent-text; -fx-padding: 10 14;
+                -fx-font-size: 14px;
             }
             .text-field:focused, .combo-box:focused { -fx-border-color: -accent; }
             .combo-box .list-cell { -fx-text-fill: -text; -fx-background-color: transparent; }
@@ -236,6 +245,12 @@ public final class Styles {
             .combo-box-popup .list-view .list-cell { -fx-background-color: -bg; -fx-text-fill: -text; }
             .combo-box-popup .list-view .list-cell:hover { -fx-background-color: -rank-bg; }
             .progress-indicator { -fx-progress-color: -accent; }
+            .slider .track { -fx-background-color: -field-border; -fx-background-radius: 999; -fx-pref-height: 6; }
+            .slider .thumb {
+                -fx-background-color: linear-gradient(to right, -accent, -series-2);
+                -fx-background-radius: 999; -fx-padding: 9; -fx-effect: dropshadow(gaussian, -edge, 10, 0.2, 0, 3);
+            }
+            .slider .axis { -fx-tick-label-fill: -text-3; -fx-tick-length: 0; -fx-minor-tick-length: 0; }
             .chart-plot-background { -fx-background-color: transparent; }
             .chart-vertical-grid-lines { -fx-stroke: transparent; }
             .chart-horizontal-grid-lines { -fx-stroke: -grid; }
@@ -249,6 +264,9 @@ public final class Styles {
             .default-color0.chart-legend-item-symbol { -fx-background-color: -series-1, -surface; }
             .default-color1.chart-legend-item-symbol { -fx-background-color: -series-2, -surface; }
             .default-color2.chart-legend-item-symbol { -fx-background-color: -series-3, -surface; }
+            .default-color0.chart-bar { -fx-bar-fill: -series-1; -fx-background-radius: 4 4 0 0; }
+            .default-color1.chart-bar { -fx-bar-fill: -series-2; -fx-background-radius: 4 4 0 0; }
+            .default-color2.chart-bar { -fx-bar-fill: -series-3; -fx-background-radius: 4 4 0 0; }
             .chart-legend { -fx-background-color: transparent; }
             .chart-legend-item { -fx-text-fill: -text-2; }
             .axis { -fx-tick-label-fill: -text-3; -fx-tick-label-font-size: 11px; }

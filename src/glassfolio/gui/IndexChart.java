@@ -50,10 +50,11 @@ final class IndexChart {
     private static final String TOP_LINE_STYLE = "-fx-stroke-width: 4px;"; // tells the top pick apart without color
     private static final String HEADING_STYLE = Styles.SECTION;
     private static final String LOADING_TEXT = "Loading ten years from FRED...";
-    private static final String LOAD_FAILED_TEXT = "Couldn't load ten years. ";
-    private static final String TOO_FEW_DAYS_TEXT = "FRED has too few shared days to draw ten years.";
-    private static final String RECESSION_NOTE = "Shaded: US recession months (NBER dates, FRED series USREC).";
-    private static final String NO_RECESSION_NOTE = "No US recession in these ten years (FRED series USREC).";
+    private static final String LOAD_FAILED_TEXT = "Couldn't load ten years.";
+    private static final String TOO_FEW_DAYS_TEXT = "Not enough data to draw ten years.";
+    private static final String RECESSION_NOTE = "Grey bands are US recessions.";
+    private static final String NO_RECESSION_NOTE = "No US recessions in these ten years.";
+    private static final System.Logger LOG = System.getLogger(IndexChart.class.getName());
     private static final String RECESSION_TAG = "  ·  recession";
     private static final DateTimeFormatter MONTH_TICK = DateTimeFormatter.ofPattern("MMM", Locale.US);
     private static final DateTimeFormatter TICK_DATE = DateTimeFormatter.ofPattern("MMM d", Locale.US);
@@ -193,8 +194,11 @@ final class IndexChart {
             }
         });
         load.setOnFailed(e -> {
-            String reason = load.getException() == null ? null : load.getException().getMessage();
-            status.setText(LOAD_FAILED_TEXT + (reason == null ? "" : reason));
+            Throwable error = load.getException();
+            LOG.log(System.Logger.Level.WARNING, "Ten-year load failed: "
+                    + (error == null ? "unknown" : error.getClass().getSimpleName()));
+            // FredClient's IOException messages are written for users; anything else stays generic
+            status.setText(error instanceof IOException ? LOAD_FAILED_TEXT + " " + error.getMessage() : LOAD_FAILED_TEXT);
             status.setStyle(Styles.META + Styles.ERROR);
         });
         StockApp.startInBackground(load);

@@ -30,10 +30,16 @@ public record Recession(LocalDate start, LocalDate end) {
     }
 
     /**
+     * Tells whether a day is inside this recession.
+     *
      * @param day the day to check
-     * @return true if the day falls inside this recession
+     * @return true if the day is on or after the start and before the end
+     * @throws IllegalArgumentException if day is null
      */
     public boolean contains(LocalDate day) {
+        if (day == null) {
+            throw new IllegalArgumentException("contains needs a day");
+        }
         return !day.isBefore(start) && day.isBefore(end);
     }
 

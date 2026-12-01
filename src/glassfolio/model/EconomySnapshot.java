@@ -43,6 +43,16 @@ public record EconomySnapshot(double fedFundsRate, double inflation, double unem
     }
 
     /**
+     * Tells what safe savings really earned once rising prices are taken out.
+     * Below 0 means cash in savings lost buying power over the past year.
+     *
+     * @return the savings rate after inflation, in percent
+     */
+    public double realSavingsRate() {
+        return realReturn(savingsRate);
+    }
+
+    /**
      * Removes inflation from a return, so the user sees what their money can
      * really buy now: (1 + return) / (1 + inflation) - 1.
      *

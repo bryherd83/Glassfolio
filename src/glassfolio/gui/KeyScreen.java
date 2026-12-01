@@ -26,7 +26,7 @@ import javafx.stage.Stage;
 public final class KeyScreen {
     /** FRED's page for getting a free key. */
     public static final String KEY_PAGE = "https://fred.stlouisfed.org/docs/api/api_key.html";
-    private static final double CARD_WIDTH = 380;
+    private static final double CARD_WIDTH = 440; // wide enough for the field hint next to Connect
     private static final double SPACING = 14;
     private static final double LABEL_GAP = 5;
     private static final double CARD_PADDING = 30;
@@ -70,9 +70,8 @@ public final class KeyScreen {
             throw new IllegalArgumentException("KeyScreen needs a connect listener, a link opener and a back action");
         }
         Label title = new Label("Add your FRED key");
-        title.setStyle(Styles.TITLE + "-fx-text-fill: linear-gradient(to right, -text, -accent);");
-        Label intro = new Label("Glassfolio gets its prices from FRED, the Federal Reserve's free data "
-                + "service.");
+        title.setStyle(Styles.TITLE);
+        Label intro = new Label("Prices come from FRED, the Federal Reserve's free data service.");
         intro.setStyle(Styles.BOX_TEXT + "-fx-font-size: 14px;");
         intro.setWrapText(true);
 
@@ -101,7 +100,9 @@ public final class KeyScreen {
         backButton.setOnAction(e -> onBack.run());
         spinner.setPrefSize(SPINNER_SIZE, SPINNER_SIZE);
         spinner.setVisible(false);
+        spinner.managedProperty().bind(spinner.visibleProperty()); // hidden parts take no room
         statusLabel.setWrapText(true);
+        statusLabel.managedProperty().bind(statusLabel.textProperty().isNotEmpty());
 
         Label note = new Label("Your key is only sent to FRED, over a secure connection. "
                 + "Leave the box unticked on a shared computer.");
@@ -119,15 +120,11 @@ public final class KeyScreen {
 
         HBox buttons = new HBox(BUTTON_ROW_SPACING, backButton, spinner);
         buttons.setAlignment(Pos.CENTER_LEFT);
-        VBox introBox = new VBox(LABEL_GAP, intro, getKey);
+        // one callout for where the key comes from and where it goes
+        VBox introBox = new VBox(LABEL_GAP, intro, getKey, note);
         introBox.setStyle(Styles.TINT_BOX);
         VBox keyGroup = new VBox(SPACING, new VBox(LABEL_GAP, fieldLabel, keyWell), rememberBox, buttons, statusLabel);
-        keyGroup.setStyle(Styles.GROUP_CARD);
-        Label noteTitle = new Label("Your key stays private");
-        noteTitle.setStyle(Styles.BOX_TITLE);
-        VBox noteBox = new VBox(LABEL_GAP, noteTitle, note);
-        noteBox.setStyle(Styles.TINT_BOX + "-fx-border-color: transparent transparent transparent -accent; -fx-border-width: 0 0 0 4;");
-        card = new VBox(SPACING, Styles.wordmark(), title, introBox, keyGroup, noteBox);
+        card = new VBox(SPACING, Styles.wordmark(), title, introBox, keyGroup);
         card.setPadding(new Insets(CARD_PADDING));
         card.setStyle(Styles.FRAME); // the same frame as the other screens
         card.setPrefWidth(CARD_WIDTH);
@@ -163,7 +160,7 @@ public final class KeyScreen {
         spinner.setVisible(busy);
         if (busy) {
             statusLabel.setStyle(Styles.STATUS);
-            statusLabel.setText("Checking your key with FRED");
+            statusLabel.setText("Checking your key...");
         }
     }
 

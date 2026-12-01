@@ -52,6 +52,18 @@ public class MarketConditions {
     }
 
     /**
+     * Loads the newest VIX close, for the market mood gauge.
+     *
+     * @return the newest VIX value
+     * @throws IOException           if the data can't be downloaded or read
+     * @throws InterruptedException  if the request is interrupted
+     * @throws IllegalStateException if the VIX has no recent data
+     */
+    public double loadVolatility() throws IOException, InterruptedException {
+        return latest(source.getValues(MarketMood.SERIES_ID, LocalDate.now().minusMonths(1)), MarketMood.SERIES_ID);
+    }
+
+    /**
      * Averages a series, so a year of rates becomes one comparable number.
      *
      * @param values   the series values

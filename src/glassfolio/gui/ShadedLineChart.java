@@ -8,8 +8,7 @@ import javafx.scene.shape.Rectangle;
 
 /**
  * A line chart that shades stretches of its x-axis behind the lines, used to
- * mark recessions. The bands are placed again on every layout, so they follow
- * the chart when the window is resized.
+ * mark recessions. The bands follow the chart when the window is resized.
  */
 final class ShadedLineChart extends LineChart<Number, Number> {
     private static final String BAND_STYLE = "-fx-fill: -text-3; -fx-opacity: 0.16;";

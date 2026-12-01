@@ -80,6 +80,12 @@ public class Growth extends Strategy {
         return stock.getOneYearReturn() * SCORE_SCALE;
     }
 
+    /** The score is the percent the index rose. */
+    @Override
+    public String scoreLabel() {
+        return "% rose in a year";
+    }
+
     /** Growth uses the same limit for every user. */
     @Override
     public double adjustThreshold(double base, User user) {

@@ -108,7 +108,7 @@ public class FredClient implements MarketDataSource {
         StringBuilder url = new StringBuilder(BASE_URL)
                 .append("?series_id=").append(URLEncoder.encode(seriesId, StandardCharsets.UTF_8))
                 .append("&api_key=").append(URLEncoder.encode(apiKey, StandardCharsets.UTF_8))
-                .append("&observation_start=").append(startDate)
+                .append("&observation_start=").append(URLEncoder.encode(startDate.toString(), StandardCharsets.UTF_8))
                 .append("&units=").append(URLEncoder.encode(units, StandardCharsets.UTF_8));
         return URI.create(url.toString());
     }

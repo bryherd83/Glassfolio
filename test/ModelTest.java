@@ -9,6 +9,9 @@ import glassfolio.model.Growth;
 import glassfolio.model.LongHistory;
 import glassfolio.model.Market;
 import glassfolio.model.MarketConditions;
+import glassfolio.model.MarketMood;
+import glassfolio.model.PastInvestment;
+import glassfolio.model.PickSummary;
 import glassfolio.model.Period;
 import glassfolio.model.Recession;
 import glassfolio.model.RiskQuiz;
@@ -16,6 +19,7 @@ import glassfolio.model.Stability;
 import glassfolio.model.Stock;
 import glassfolio.model.Suggestion;
 import glassfolio.model.User;
+import glassfolio.model.YearlyReturns;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.prefs.BackingStoreException;
@@ -71,6 +75,8 @@ public class ModelTest {
         check(stability.scoreMath(index("C", 0, 0.17), stabilityUser).contains("swings 17.0% a year, past your 16.2% limit"),
                 "Stability math for a miss");
         check(stability.rule(stabilityUser).contains("less than 16.2% a year"), "Stability rule names the limit");
+        // the score caption matches what each score counts (Stability's math says "points", Growth's says "rose")
+        check(stability.scoreLabel().contains("Points") && growth.scoreLabel().contains("rose"), "score captions name their unit");
 
         // Suggestion.rank: filters zeros, best first, worth uses the budget
         List<Suggestion> ranked = Suggestion.rank(growth, growthUser,
@@ -182,7 +188,46 @@ public class ModelTest {
         check(near(lined.percentChange(0).get(0), 0) && near(lined.percentChange(1).get(1), 200),
                 "each line starts at 0%; 50 -> 150 is +200%");
         check(new LongHistory(List.of(), 1).days().isEmpty(), "no series gives no days");
+        java.util.TreeMap<LocalDate, Double> zeroStart = new java.util.TreeMap<>(java.util.Map.of(jan, 0.0, jan.plusDays(1), 5.0));
+        check(new LongHistory(List.of(zeroStart), 1).percentChange(0).isEmpty(), "a first price of 0 can't be measured");
+        expectRejected(() -> recessions.get(0).contains(null), "a missing day for a recession");
         expectRejected(() -> new LongHistory(List.of(early), 0), "a step under 1");
+
+        // MarketMood: VIX under 20 is calm, 20 up to 30 normal, 30 and up jumpy
+        check(MarketMood.of(12) == MarketMood.CALM && MarketMood.of(20) == MarketMood.NORMAL
+                && MarketMood.of(29.9) == MarketMood.NORMAL && MarketMood.of(30) == MarketMood.JUMPY, "VIX bands");
+        expectRejected(() -> MarketMood.of(-1), "a negative VIX");
+        expectRejected(() -> MarketMood.of(Double.NaN), "a VIX that is NaN");
+        check(near(new MarketConditions((seriesId, start, units) -> List.of(18.0, 21.5)).loadVolatility(), 21.5),
+                "the gauge uses the newest VIX close");
+
+        // PickSummary: one line per pick, dated, with the not-advice line
+        String summary = PickSummary.text("Growth", List.of(new Suggestion(index("QQQ", 0.2, 0), 20, "r", "m", 0)),
+                LocalDate.of(2026, 11, 19));
+        check(summary.startsWith("Glassfolio picks, Growth profile (Nov 19, 2026)"), "summary names profile and date");
+        check(summary.contains("1. QQQ, match score 20, past year +20.0%"), "summary lists each pick");
+        check(summary.endsWith("Not financial advice."), "summary ends with the not-advice line");
+        check(PickSummary.text("Growth", List.of(), jan).contains("No index fit"), "an empty list still says something");
+        expectRejected(() -> PickSummary.text(null, List.of(), jan), "a summary with no profile");
+
+        // YearlyReturns: last close to last close, finished years only
+        java.util.TreeMap<LocalDate, Double> closes = new java.util.TreeMap<>(java.util.Map.of(
+                LocalDate.of(2020, 6, 1), 90.0, LocalDate.of(2020, 12, 31), 100.0,
+                LocalDate.of(2021, 12, 30), 120.0, LocalDate.of(2022, 12, 30), 90.0, LocalDate.of(2023, 3, 1), 95.0));
+        java.util.SortedMap<Integer, Double> years = YearlyReturns.of(closes, 2023);
+        check(years.keySet().equals(java.util.Set.of(2021, 2022)), "first year and the unfinished year are left out");
+        check(near(years.get(2021), 20) && near(years.get(2022), -25), "100 -> 120 is +20%, 120 -> 90 is -25%");
+        expectRejected(() -> YearlyReturns.of(null, 2023), "missing prices for yearly returns");
+        expectRejected(() -> YearlyReturns.of(new java.util.TreeMap<>(java.util.Map.of(jan, 0.0)), 2023), "a price of 0");
+
+        // PastInvestment: $1,000 put in when the index was +10% and now +21% is worth $1,100
+        List<Double> climb = List.of(0.0, 10.0, 21.0);
+        check(near(PastInvestment.worth(1000, climb, 1), 1100), "110 -> 121 turns $1,000 into $1,100");
+        check(near(PastInvestment.worth(1000, climb, 99), 1210), "more days than the year starts at its first day");
+        check(near(PastInvestment.worth(1000, climb, 0), 1000), "put in today is worth what was put in");
+        expectRejected(() -> PastInvestment.worth(-1, climb, 1), "a negative amount");
+        expectRejected(() -> PastInvestment.worth(1000, List.of(), 1), "no changes to measure");
+        expectRejected(() -> PastInvestment.worth(1000, List.of(-100.0, 5.0), 1), "a start at -100%");
 
         // HistoryCache loads a dated series once; sources without dates say so
         int[] calls = {0};
@@ -254,6 +299,8 @@ public class ModelTest {
         check(near(inflation.realReturn(3), 0), "a 3% gain with 3% inflation buys nothing more");
         check(near(inflation.realReturn(10), 110.0 / 103 * 100 - 100), "10% with 3% inflation is about +6.8%");
         expectRejected(() -> inflation.realReturn(Double.NaN), "a real return of NaN");
+        check(near(inflation.realSavingsRate(), 104.0 / 103 * 100 - 100), "4% savings with 3% inflation is about +0.97%");
+        check(new EconomySnapshot(4, 5, 4, 3).realSavingsRate() < 0, "savings under inflation lose buying power");
 
         // Bad input is rejected
         expectRejected(() -> new User("a", "b", 0, User.STABILITY_PROFILE), "budget of 0");

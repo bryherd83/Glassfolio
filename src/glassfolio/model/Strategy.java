@@ -80,4 +80,11 @@ public abstract class Strategy {
      * @return the score math in plain words
      */
     public abstract String scoreMath(Stock stock, User user);
+
+    /**
+     * Names what the score counts, so the number on a card has a unit.
+     *
+     * @return a short caption, for example "% rose in a year"
+     */
+    public abstract String scoreLabel();
 }
