@@ -2,9 +2,9 @@
 
 A Java desktop app that suggests a U.S. market index (S&P 500, NASDAQ Composite or Dow Jones) based on your risk profile, using live data from FRED (Federal Reserve Economic Data).
 
-![Results screen](docs/storyboard/light-results.png)
+![Results screen](docs/storyboard/2-results.png)
 
-*Results screen with real FRED data (light theme).*
+*Results screen with real FRED data.*
 
 ## What it does
 
@@ -16,11 +16,15 @@ A Java desktop app that suggests a U.S. market index (S&P 500, NASDAQ Composite 
 - Charts all three indexes over 1 week, 1 month, 3 months or 1 year, and a 10-year view with recessions shaded.
 - Shows the current Fed interest rate, inflation and unemployment.
 - Compares each pick with keeping the same budget in safe savings (the past year's average 3-month Treasury bill rate).
-- The start screen shows a live market overview and explains each risk profile in plain words.
+- The start screen shows the S&P 500's past 12 months as a flowing ribbon of light, a live strip with all three indexes, and a market mood gauge (calm, normal or jumpy, from today's VIX).
+- "What your money became": slide back 1 to 12 months to see what your budget would be worth today in each index.
+- "How did each year go?": each index's return in each of the last ten finished years.
+- "Is your cash losing value?": what safe savings paid next to how much prices rose.
+- Copy summary puts the results on your clipboard as plain text.
 - Not sure which profile fits? A 3-question risk quiz suggests one.
 - "Remember me" (off by default) welcomes you back with your last name, budget and profile.
-- Light theme (pink-violet glass) at launch and a dark theme (teal and lime), switchable from either screen.
-- Opens full screen; press F11 or Esc to switch to a window.
+- A night-sky dark theme at launch and a light glass theme, switchable from either screen.
+- Opens full screen; press F11 or Esc to switch to a window. Small windows get a simpler layout so nothing overlaps.
 
 ## Requirements
 
