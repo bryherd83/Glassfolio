@@ -116,6 +116,8 @@ classDiagram
         +String SERIES_ID$
         +double CALM_BELOW$
         +double JUMPY_FROM$
+        +label() String
+        +meaning() String
         +of(double vix)$ MarketMood
     }
     class MoodGauge {
@@ -338,12 +340,18 @@ classDiagram
     class User {
         +int STABILITY_PROFILE$
         +int GROWTH_PROFILE$
+        +int MAX_NAME_LENGTH$
         -String username
         -String password
         -double budget
         -int riskProfile
+        +User(String username, String password, double budget, int riskProfile)
+        +getUsername() String
+        +getPassword() String
         +getBudget() double
         +getRiskProfile() int
+        +setUsername(String username)
+        +setPassword(String password)
         +setBudget(double budget)
         +setRiskProfile(int riskProfile)
     }
@@ -385,8 +393,14 @@ classDiagram
         -double yearLow
         -double biggestDrop
         +fromPrices(String ticker, String name, List~Double~ prices)$ Stock
+        +getTicker() String
+        +getName() String
+        +getPrice() double
         +getOneYearReturn() double
         +getVolatility() double
+        +getYearHigh() double
+        +getYearLow() double
+        +getBiggestDrop() double
         +worstCaseValue(double amount) double
     }
     class Suggestion {
