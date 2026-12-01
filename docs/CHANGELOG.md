@@ -27,7 +27,8 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 ### Changed
 - The app starts silently: no more startup chime.
 - The start screen picture is labeled plainly, for example "S&P 500, the past 12 months".
-- Tips on the round icon buttons no longer flash when the mouse rests on them.
+- Tips no longer flash when the mouse rests on a button. Tips are flat cards now, without the drop shadow.
+- Small windows: the start screen shows just the form and the market mood gauge, and the results header drops the wordmark and profile chip, so nothing overlaps or runs off the edge.
 - The score on each suggestion now says what it counts: points under your swing limit (Stability) or percent risen in a year (Growth), instead of a bare "Match score".
 - Form hints read as hints ("Your first name", "Amount to invest, like 1000"), so an empty field no longer looks filled in.
 - The key screen is wider, so the field hint shows in full, and drops the extra box around the field.
