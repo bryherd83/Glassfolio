@@ -222,7 +222,7 @@ public final class FormScreen {
         double[] months = LightRibbons.monthlyValues(history.getPercentChange(lead.getTicker()));
         if (months.length >= 2) {
             chart.showData(months);
-            chartCaption.setText(lead.getName() + ", the past year as light");
+            chartCaption.setText(lead.getName() + ", the past 12 months");
             chartCaption.setVisible(true);
         }
     }
