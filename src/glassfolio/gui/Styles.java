@@ -19,6 +19,7 @@ import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Shape;
 import javafx.scene.text.Font;
+import javafx.stage.PopupWindow;
 import javafx.util.Duration;
 
 /**
@@ -326,6 +327,15 @@ public final class Styles {
         button.setMaxSize(ICON_BUTTON_SIZE, ICON_BUTTON_SIZE);
         Tooltip tip = new Tooltip();
         tip.setShowDelay(TIP_DELAY);
+        // JavaFX drops a tip just right of the cursor; near the screen's right edge it is pushed back under the
+        // cursor, the button loses hover, the tip hides, hover returns: it flashes forever. Grow it leftward there.
+        button.hoverProperty().addListener((obs, was, over) -> {
+            if (over && button.getScene() != null) {
+                boolean rightHalf = button.localToScene(button.getBoundsInLocal()).getCenterX() > button.getScene().getWidth() / 2;
+                tip.setAnchorLocation(rightHalf ? PopupWindow.AnchorLocation.CONTENT_TOP_RIGHT
+                        : PopupWindow.AnchorLocation.CONTENT_TOP_LEFT);
+            }
+        });
         button.setTooltip(tip);
         setName(button, name);
         return button;
