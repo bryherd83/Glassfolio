@@ -10,70 +10,40 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Hallmark v2.0.0 · direction: custom (the app's own glass look, user named) · shape: product page · hero: framed split like the app, words left, gradient panel with both themes right · nav: wordmark and one action · footer: credits and the advice notice · signature: the real results screen in both themes, overlapping on the app's gradient panel · genre: modern-minimal · posture: committed */
-/* critique: the app's screenshots and its own gradient carry the page; words stay short; no invented numbers, quotes or logos */
-/* waive 2b, 38iii: the app itself sets its title with gradient words (a design choice the user made); the site repeats it so the two match */
+/* Calm page, loud screenshots: the app's own screens carry the color, the page stays solid and quiet. */
 :root {
-  --bg: #f6f1fb;
-  --surface: #fdfbff;
-  --glass: rgb(253 251 255 / 0.72);
-  --ink: #1c1530;
-  --muted: #5b5370;
-  --line: #e6dcf3;
-  --accent: #7c3aed;
+  --bg: #f7f6fb;
+  --surface: #ffffff;
+  --ink: #17132b;
+  --muted: #5c5672;
+  --line: #e4e0ef;
+  --accent: #6d3df0;
   --accent-ink: #ffffff;
-  --accent-2: #db2777;
-  --accent-3: #0d9488;
-  --grad-a: #7c3aed;
-  --grad-b: #db2777;
-  --panel-a: #a78bfa;
-  --panel-b: #f9a8d4;
-  --panel-ink: #1c1530;
-  --tint: #f1e8fd;
-  --tint-2: #fce7f3;
-  --tint-3: #ddf3ef;
-  --code-bg: rgb(255 255 255 / 0.55);
-  --dot: rgb(124 58 237 / 0.16);
-  --blob-1: #d9c4fb;
-  --blob-2: #fbcfe8;
+  --accent-2: #f59e0b;
+  --accent-3: #10b981;
+  --stage: #0d0b1f;
+  --stage-ink: #ece9ff;
+  --code-bg: #0d0b1f;
+  --code-ink: #e5e2f7;
   --font: "Poppins", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
-  --radius-xl: 36px;
-  --radius-lg: 24px;
-  --radius-md: 16px;
-  --radius-pill: 999px;
-  --shadow: 0 32px 80px -32px rgb(76 29 149 / 0.45);
-  --shadow-sm: 0 16px 40px -20px rgb(76 29 149 / 0.4);
-  --button-edge: #5b21b6;
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --shadow: 0 24px 60px -30px rgb(23 19 43 / 0.45);
   --max: 1160px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #061317;
-    --surface: #0d2329;
-    --glass: rgb(13 35 41 / 0.72);
-    --ink: #eef7ef;
-    --muted: #a8bfb8;
-    --line: #1d3a3f;
-    --accent: #b8f23d;
-    --accent-ink: #10220a;
-    --accent-2: #f5b82e;
-    --accent-3: #2dd4bf;
-    --grad-a: #b8f23d;
-    --grad-b: #f5b82e;
-    --panel-a: #0f4c4a;
-    --panel-b: #0b2a4a;
-    --panel-ink: #eef7ef;
-    --tint: #10302c;
-    --tint-2: #2a2a10;
-    --tint-3: #0c2f33;
-    --code-bg: rgb(4 18 22 / 0.6);
-    --dot: rgb(184 242 61 / 0.12);
-    --blob-1: #0f4c4a;
-    --blob-2: #1c3a12;
-    --shadow: 0 32px 80px -32px rgb(0 0 0 / 0.8);
-    --shadow-sm: 0 16px 40px -20px rgb(0 0 0 / 0.7);
-    --button-edge: #7aa823;
+    --bg: #07061a;
+    --surface: #110f27;
+    --ink: #eeecfa;
+    --muted: #a6a1c2;
+    --line: #262243;
+    --accent: #a78bfa;
+    --accent-ink: #120d2b;
+    --stage: #15123a;
+    --code-bg: #15123a;
+    --shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
   }
 }
 
@@ -82,41 +52,23 @@ html, body { overflow-x: clip; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background-color: var(--bg);
-  background-image: radial-gradient(var(--dot) 1.2px, transparent 1.4px);
-  background-size: 24px 24px;
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
   font-size: 17px;
   line-height: 1.6;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(40rem 32rem at 10% 6%, var(--blob-1), transparent 70%),
-    radial-gradient(36rem 30rem at 94% 28%, var(--blob-2), transparent 70%),
-    radial-gradient(30rem 24rem at 50% 100%, var(--blob-1), transparent 70%);
-  opacity: 0.75;
 }
 img { display: block; max-width: 100%; height: auto; }
 a { color: var(--accent); }
 a:focus-visible, .button:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;
-  transition: none;
 }
 
 .wrap { width: min(var(--max), 100% - 32px); margin-inline: auto; }
 
-.grad {
-  background: linear-gradient(100deg, var(--grad-a), var(--grad-b));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+/* one accent word per heading, the way the app's own title does it */
+.grad { color: var(--accent); }
 
 nav.top {
   display: flex;
@@ -128,10 +80,6 @@ nav.top {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 20px 8px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  border: 1px solid var(--line);
   font-weight: 600;
   font-size: 1.15rem;
   color: var(--ink);
@@ -143,46 +91,32 @@ nav.top {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 28px;
-  border-radius: var(--radius-pill);
-  border: 2px solid transparent;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
   font: 600 1rem var(--font);
   text-decoration: none;
   cursor: pointer;
-  transition: transform 160ms ease, box-shadow 160ms ease;
+  color: var(--ink);
+  background: var(--surface);
+  transition: background-color 160ms ease;
 }
-.button.primary {
-  background: linear-gradient(100deg, var(--grad-a), var(--grad-b));
-  color: var(--accent-ink);
-  box-shadow: 0 4px 0 var(--button-edge), var(--shadow-sm);
-}
-.button.ghost { border-color: var(--line); color: var(--ink); background: var(--glass); }
-.button:hover { transform: translateY(-3px); }
-.button.primary:hover { box-shadow: 0 7px 0 var(--button-edge), var(--shadow-sm); }
-.button:active { transform: translateY(2px) scale(0.98); }
-.button.primary:active { box-shadow: 0 2px 0 var(--button-edge), var(--shadow-sm); }
-
-.frame {
-  border-radius: var(--radius-xl);
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
-  box-shadow: var(--shadow);
-}
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.button.primary:hover { filter: brightness(1.08); }
+.button.ghost:hover { background: var(--bg); }
 
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 32px;
-  align-items: stretch;
-  padding: 16px;
-  margin-block: 8px 72px;
+  gap: 48px;
+  align-items: center;
+  margin-block: 24px 72px;
 }
-.hero-copy { padding: 40px 16px 40px 32px; align-self: center; }
+.hero-copy { padding-block: 24px; }
 .hero h1 {
   margin: 0 0 20px;
-  font-size: clamp(2.6rem, 5.2vw, 4.2rem);
+  font-size: clamp(2.6rem, 5.2vw, 4rem);
   line-height: 1.05;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -194,33 +128,31 @@ nav.top {
 .hero p b { color: var(--ink); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
+/* the screenshots sit on a dark stage, like the app's own night sky */
 .panel {
   position: relative;
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--panel-a), var(--panel-b));
-  padding: 48px 40px 96px;
+  background: var(--stage);
+  padding: 40px 32px 88px;
   min-width: 0;
 }
 .panel .main-shot, .panel .side-shot {
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow);
-  transition: transform 300ms ease;
 }
 .panel .side-shot {
   position: absolute;
   width: 46%;
-  left: 16px;
+  left: 20px;
   bottom: 24px;
-  transform: rotate(-3deg);
+  border: 1px solid rgb(255 255 255 / 0.12);
 }
-.panel:hover .main-shot { transform: translateY(-4px); }
-.panel:hover .side-shot { transform: rotate(-1deg) translateY(-8px); }
 
 section { padding-block: 64px; }
 h2 {
   margin: 0 0 12px;
-  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
   line-height: 1.12;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -236,61 +168,44 @@ h2 {
   gap: 32px;
 }
 .pair figure { margin: 0; }
-.pair .shot {
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  transition: transform 300ms ease;
-}
-.pair figure:hover .shot { transform: translateY(-6px); }
+.pair .shot { border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
 .pair figcaption { margin-top: 16px; font-weight: 500; }
 .pair figcaption span { display: block; color: var(--muted); font-weight: 400; font-size: 0.95rem; }
 
+/* a plain list: the features are facts, not cards */
 .features {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
+  column-gap: 40px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
-.features li {
-  padding: 28px;
-  border-radius: var(--radius-lg);
-  background: var(--tint);
-  border-left: 4px solid var(--accent);
-  transition: transform 200ms ease;
-}
-.features li:nth-child(3n+2) { background: var(--tint-2); border-left-color: var(--accent-2); }
-.features li:nth-child(3n) { background: var(--tint-3); border-left-color: var(--accent-3); }
-.features li:hover { transform: translateY(-4px); }
-.features strong { display: block; margin-bottom: 8px; font-weight: 600; font-size: 1.1rem; }
+.features li { padding-block: 20px; border-top: 1px solid var(--line); }
+.features strong { display: block; margin-bottom: 4px; font-weight: 600; font-size: 1.05rem; }
 .features span { color: var(--muted); font-size: 0.97rem; }
 
 .run {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: 32px;
+  gap: 40px;
   align-items: center;
-  padding: 48px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--panel-a), var(--panel-b));
-  color: var(--panel-ink);
+  padding: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
-.run h2 { color: var(--panel-ink); }
 .run ol { margin: 0; padding-left: 1.2em; }
-.run li { margin-bottom: 16px; }
-.run a { color: var(--panel-ink); font-weight: 600; }
+.run li { margin-bottom: 12px; }
+.run a { font-weight: 600; }
 pre {
   margin: 0;
   padding: 24px;
   border-radius: var(--radius-md);
   background: var(--code-bg);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  color: var(--code-ink);
   overflow-x: auto;
-  font: 0.9rem/1.7 var(--mono);
-  color: var(--panel-ink);
+  font: 0.85rem/1.7 var(--mono);
 }
 
 footer {
@@ -301,29 +216,21 @@ footer {
   gap: 32px;
   color: var(--muted);
   font-size: 0.95rem;
+  border-top: 1px solid var(--line);
 }
 footer p { margin: 0 0 8px; }
-.notice {
-  padding: 16px 20px;
-  border-radius: var(--radius-md);
-  background: var(--tint);
-  border-left: 4px solid var(--accent);
-  color: var(--ink);
-}
-.notice b { display: block; color: var(--accent); font-weight: 600; }
+.notice { color: var(--ink); }
+.notice b { display: block; font-weight: 600; }
 
 @media (max-width: 860px) {
   .hero, .run, .pair, footer { grid-template-columns: minmax(0, 1fr); }
   .features { grid-template-columns: minmax(0, 1fr); }
-  .hero-copy { padding: 24px 8px 8px; }
   .panel { padding: 24px 16px 72px; }
   .run { padding: 28px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .button, .panel .main-shot, .panel .side-shot, .pair .shot, .features li { transition: none; }
-  .button:hover, .button:active, .features li:hover, .pair figure:hover .shot, .panel:hover .main-shot { transform: none; }
-  .panel:hover .side-shot { transform: rotate(-3deg); }
+  .button { transition: none; }
 }
 </style>
 </head>
@@ -337,7 +244,7 @@ footer p { margin: 0 0 8px; }
     <a class="button ghost" href="https://github.com/bryherd83/Glassfolio">View on GitHub</a>
   </nav>
 
-  <header class="hero frame">
+  <header class="hero">
     <div class="hero-copy">
       <h1>Which <span class="grad">index fits you?</span></h1>
       <p>Glassfolio ranks the <b>S&amp;P 500</b>, <b>NASDAQ</b> and <b>Dow</b> for your risk profile.</p>
