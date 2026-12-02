@@ -6,6 +6,7 @@
 <title>Glassfolio</title>
 <meta name="description" content="A Java desktop app that ranks the S&amp;P 500, NASDAQ and Dow for your risk profile, using real Federal Reserve data.">
 <meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='13' width='5' height='9' rx='2' fill='%236d3df0'/%3E%3Crect x='9.5' y='8' width='5' height='14' rx='2' fill='%23f59e0b'/%3E%3Crect x='17' y='3' width='5' height='19' rx='2' fill='%2310b981'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
@@ -133,20 +134,13 @@ nav.top {
   position: relative;
   border-radius: var(--radius-lg);
   background: var(--stage);
-  padding: 40px 32px 88px;
+  padding: 24px;
   min-width: 0;
 }
-.panel .main-shot, .panel .side-shot {
+.panel .main-shot {
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow);
-}
-.panel .side-shot {
-  position: absolute;
-  width: 46%;
-  left: 20px;
-  bottom: 24px;
-  border: 1px solid rgb(255 255 255 / 0.12);
 }
 
 section { padding-block: 64px; }
@@ -206,6 +200,8 @@ pre {
   color: var(--code-ink);
   overflow-x: auto;
   font: 0.85rem/1.7 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 footer {
@@ -225,7 +221,7 @@ footer p { margin: 0 0 8px; }
 @media (max-width: 860px) {
   .hero, .run, .pair, footer { grid-template-columns: minmax(0, 1fr); }
   .features { grid-template-columns: minmax(0, 1fr); }
-  .panel { padding: 24px 16px 72px; }
+  .panel { padding: 16px; }
   .run { padding: 28px 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -260,19 +256,13 @@ footer p { margin: 0 0 8px; }
           <img src="storyboard/light-results.png" width="1920" height="1080" alt="Glassfolio results: the Dow ranked first for a stability profile, with past-year change, after-inflation return, worst drop and savings comparison.">
         </picture>
       </div>
-      <div class="side-shot">
-        <picture>
-          <source srcset="storyboard/light-form.png" media="(prefers-color-scheme: dark)">
-          <img src="storyboard/1-form.png" width="1920" height="1080" alt="The start screen in the other theme.">
-        </picture>
-      </div>
     </div>
   </header>
 </div>
 
 <main class="wrap">
   <section aria-labelledby="themes">
-    <h2 id="themes">Night sky <span class="grad">or light glass</span></h2>
+    <h2 id="themes">Night sky or light glass</h2>
     <p class="lead">Pick a name, a budget and a risk profile. Switch themes from any screen.</p>
     <div class="pair">
       <figure>
@@ -287,7 +277,7 @@ footer p { margin: 0 0 8px; }
   </section>
 
   <section aria-labelledby="what">
-    <h2 id="what">What it <span class="grad">shows you</span></h2>
+    <h2 id="what">What it shows you</h2>
     <p class="lead">Every number comes from FRED, the Federal Reserve’s data service.</p>
     <ul class="features">
       <li><strong>A ranked pick</strong><span>Stability picks the steadiest index; Growth picks the one that rose most.</span></li>
@@ -315,7 +305,7 @@ footer p { margin: 0 0 8px; }
       <pre><code>git clone https://github.com/bryherd83/Glassfolio.git
 cd Glassfolio
 javac -d out\classes --module-path "&lt;javafx-sdk&gt;\lib" --add-modules javafx.controls (Get-ChildItem -Recurse src -Filter *.java).FullName
-java --module-path "&lt;javafx-sdk&gt;\lib" --add-modules javafx.controls -cp "out\classes;src" glassfolio.Main</code></pre>
+java --module-path "&lt;javafx-sdk&gt;\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp "out\classes;src" glassfolio.Main</code></pre>
     </div>
   </section>
 </main>
