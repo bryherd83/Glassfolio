@@ -42,7 +42,7 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 /**
- * Second screen: one rounded frame with a header (wordmark, title, profile,
+ * Second screen: one rounded frame with a header (title, profile,
  * the other-profile switch, theme switch and Back), the economy numbers in a
  * tile, then one card per suggested index, best first: a head row (rank, name,
  * reason, trend line, score) over a row of fact tiles. Then the indexes left
@@ -51,6 +51,16 @@ import javafx.util.Duration;
  * It only displays data it is given.
  */
 public final class ResultsScreen {
+    // the count-up takes 0.9 s from the moment the cut starts, so the light crosses the settled number
+    private static final Duration WORTH_SHINE_DELAY = Duration.millis(1300);
+    private static final String FLOOR_CLASS = "floor-light"; // Theme puts the picture on this class
+    private static final String FLOOR_ART = "/backdrop/floor-dark.png"; // rendered with its light twin by art/floor.py
+    private static final String FLOOR_STYLE = "-fx-background-size: 100% 100%; -fx-background-repeat: no-repeat;";
+    private static final double FLOOR_HEIGHT = 64;
+    private static final double FLOOR_ART_LIGHT_ROW = 35;  // where the light line sits in the 120 px tall render
+    private static final double FLOOR_ART_HEIGHT = 120;
+    private static final double FLOOR_LIGHT_OFFSET = FLOOR_HEIGHT * FLOOR_ART_LIGHT_ROW / FLOOR_ART_HEIGHT;
+    private static final double FLOOR_TAIL = 20;         // the reflection's faint end may run under the next card's gap
     private static final double OUTER_PADDING = 24;
     private static final Insets FRAME_MARGIN = new Insets(40, 48, 48, 48); // leaves room to see the background
     /** The header sits straight on the sky, set off from the cards by one hairline. */
@@ -66,8 +76,8 @@ public final class ResultsScreen {
     private static final double CLIP_ROOM = 8; // keeps card borders, and the lifted top card, from being cut off by the scroll pane
     private static final double BAR_SPACING = 12;
     private static final double EXIT_GAP = 20;
-    /** The narrowest window that fits the whole header bar, wordmark and profile chip included. */
-    private static final double FULL_BAR_WIDTH = 1100;
+    /** The narrowest window that fits the whole header bar, profile chip included. */
+    private static final double FULL_BAR_WIDTH = 960;
     private static final double PAGE_BOTTOM = 40; // room under the last card, so the page has a clear end
     private static final DateTimeFormatter AS_OF = DateTimeFormatter.ofPattern("MMMM d, yyyy", Locale.US);
     private static final double HERO_CHART_HEIGHT = 120;
@@ -130,7 +140,7 @@ public final class ResultsScreen {
     // plain grey text, so it can't be mistaken for a rank badge or the "Not suggested" tag
     private static final String PROFILE_CHIP_STYLE = Styles.HEADING + "-fx-font-size: 13px; -fx-text-fill: -text-3;";
     private static final String MISSED_NAME_STYLE = Styles.HEADING + "-fx-font-size: 14px; -fx-text-fill: -text;";
-    /** The "Not suggested" title as a small violet tag, so the card has a clear start. */
+    /** The "Not suggested" title as a small tag, so the card has a clear start. */
     private static final String MISSED_HEADING_STYLE = Styles.HEADING
             + "-fx-font-size: 13px; -fx-text-fill: -rank-text; -fx-background-color: -rank-bg;"
             + " -fx-background-radius: 6; -fx-padding: 4 12 4 12;";
@@ -246,10 +256,10 @@ public final class ResultsScreen {
                 scroll);
         root.setPadding(new Insets(OUTER_PADDING));
         root.setMaxWidth(MAX_CONTENT_WIDTH);
-        // no frame, like the start screen: the header and the cards float straight on the night sky
+        // no frame, like the start screen: the header and the cards float straight on the backdrop
         StackPane centered = new StackPane(root);
         centered.setPadding(FRAME_MARGIN);
-        screenRoot = GlassTheme.buildRoot(centered);
+        screenRoot = GlassTheme.buildRoot(centered, false); // the plain sky: a picture behind the cards would muddy the numbers
         Styles.keepWholeText(screenRoot);
     }
 
@@ -259,6 +269,7 @@ public final class ResultsScreen {
      * @param stage the app's window
      */
     public void show(Stage stage) {
+        GlassTheme.fadeThroughNextScreen(stage.getScene()); // arrives like the next shot of a film
         GlassTheme.showScreen(stage, screenRoot);
         Motion.playEntrance(root);
         focusTopPick(stage.getScene());
@@ -295,7 +306,7 @@ public final class ResultsScreen {
     }
 
     /**
-     * Builds the frame's header: wordmark, title, profile, the other-profile
+     * Builds the frame's header: title, profile, the other-profile
      * switch, theme switch, Copy summary, Back and Exit.
      *
      * @param strategyName the user's strategy
@@ -339,20 +350,18 @@ public final class ResultsScreen {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox brand = Styles.wordmark();
         Region exitGap = new Region(); // keeps Exit apart from the everyday buttons
         exitGap.setMinWidth(EXIT_GAP);
-        HBox bar = new HBox(BAR_SPACING, back, brand, title, profile, spacer, switchProfile,
+        // no wordmark here: the home screen carries it, and the bar reads faster with one less box
+        HBox bar = new HBox(BAR_SPACING, back, title, profile, spacer, switchProfile,
                 copy, GlassTheme.buildThemeSwitch(theme), exitGap, GlassTheme.buildExitButton());
         // on a narrow window the full bar is wider than the screen and pushes the page off its left edge,
-        // so the wordmark and the profile chip step aside; the title and every button stay
+        // so the profile chip steps aside; the title and every button stay
         bar.sceneProperty().addListener((obs, was, scene) -> {
             if (scene != null) {
                 BooleanBinding wide = scene.widthProperty().greaterThanOrEqualTo(FULL_BAR_WIDTH);
-                for (Node extra : List.of(brand, profile)) {
-                    extra.visibleProperty().bind(wide);
-                    extra.managedProperty().bind(wide);
-                }
+                profile.visibleProperty().bind(wide);
+                profile.managedProperty().bind(wide);
             }
         });
         bar.setAlignment(Pos.CENTER_LEFT);
@@ -427,14 +436,38 @@ public final class ResultsScreen {
             VBox row = buildRow(i + 1, suggestion, history.getPercentChange(suggestion.stock().getTicker()), savings,
                     context);
             Motion.addHoverEdge(row);
-            StackPane lifted = Styles.lift(row);
-            list.getChildren().add(lifted);
+            Region card = Styles.lift(row);
             if (i == 0) {
-                VBox.setMargin(lifted, TOP_CARD_LIFT);
+                card = standOnFloor(card);
+                VBox.setMargin(card, TOP_CARD_LIFT);
             }
-            Motion.fadeInStaggered(lifted, i);
+            list.getChildren().add(card);
+            Motion.fadeInStaggered(card, i);
         }
         return list;
+    }
+
+    /**
+     * Stands the top pick on the startup film's glossy floor: a thin gold light
+     * along its bottom edge with a soft reflection under it. The picture comes from
+     * the theme's stylesheet (art/floor.py), so the card stays plain without it.
+     *
+     * @param card the top suggestion's card
+     * @return the card with the floor under it, or the card alone when the pictures are missing
+     */
+    private static Region standOnFloor(Region card) {
+        if (ResultsScreen.class.getResource(FLOOR_ART) == null) {
+            return card;
+        }
+        Region floor = new Region();
+        floor.getStyleClass().add(FLOOR_CLASS);
+        floor.setStyle(FLOOR_STYLE);
+        floor.setMinHeight(FLOOR_HEIGHT);
+        floor.setPrefHeight(FLOOR_HEIGHT);
+        floor.setMouseTransparent(true);
+        VBox stand = new VBox(card, floor);
+        VBox.setMargin(floor, new Insets(-FLOOR_LIGHT_OFFSET, 0, -FLOOR_TAIL, 0)); // the light meets the card's edge
+        return stand;
     }
 
     /**
@@ -534,9 +567,11 @@ public final class ResultsScreen {
         Label worth = new Label();
         worth.setStyle(HERO_WORTH_STYLE);
         Motion.countUp(worth, top.worth(), v -> String.format("$%,.0f", v), 0);
+        StackPane shinedWorth = Motion.addShine(worth);
+        Motion.playShineWhenShown(shinedWorth, WORTH_SHINE_DELAY); // one gold sweep once the count has landed
         Label caption = new Label(String.format("Your $%,.0f a year ago, worth today", budget));
         caption.setStyle(Styles.META);
-        VBox figure = new VBox(caption, worth);
+        VBox figure = new VBox(caption, shinedWorth);
         figure.setAlignment(Pos.CENTER_LEFT);
         figure.setMinWidth(Region.USE_PREF_SIZE);
         Pane area = Sparkline.buildArea(trend, "-accent", HERO_CHART_HEIGHT);

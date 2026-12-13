@@ -16,6 +16,8 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.Observable;
 import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.SimpleDoubleProperty;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableValue;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -63,6 +65,7 @@ public final class Motion {
     /** Fast start, soft landing, so motion settles instead of stopping hard; shared so everything eases alike. */
     static final Interpolator EASE_OUT = Interpolator.SPLINE(0.2, 0.8, 0.2, 1);
 
+    /** Not used: this class only holds static helpers. */
     private Motion() {
     }
 
@@ -272,6 +275,33 @@ public final class Motion {
     }
 
     /**
+     * Sweeps the light across a label once when it first appears in a window, after
+     * a delay. For labels built before their screen is shown.
+     *
+     * @param shined a node from {@link #addShine}
+     * @param delay  how long after it appears the light starts
+     */
+    public static void playShineWhenShown(Node shined, Duration delay) {
+        if (!(shined.getProperties().get(SHINE_KEY) instanceof Timeline sweep)) {
+            return; // not from addShine: nothing to play
+        }
+        sweep.setDelay(delay);
+        if (shined.getScene() != null) {
+            sweep.playFromStart();
+            return;
+        }
+        shined.sceneProperty().addListener(new ChangeListener<>() {
+            @Override
+            public void changed(ObservableValue<? extends Scene> obs, Scene oldScene, Scene newScene) {
+                if (newScene != null) {
+                    shined.sceneProperty().removeListener(this);
+                    sweep.playFromStart();
+                }
+            }
+        });
+    }
+
+    /**
      * Sweeps the light across a label once, after the screen's entrance.
      *
      * @param shined a node from {@link #addShine}; anything else is left alone
@@ -284,7 +314,7 @@ public final class Motion {
     }
 
     /**
-     * Builds the band's text paint: clear, then a soft white peak at the light's
+     * Builds the band's text paint: clear, then a soft gold peak at the light's
      * place, then clear again.
      *
      * @param at where the light is, 0 to 1 across the text
@@ -295,7 +325,7 @@ public final class Motion {
         double peak = Math.clamp(at, 0, 1) * PERCENT;
         double to = Math.clamp(at + SHINE_WIDTH, 0, 1) * PERCENT;
         return String.format(Locale.ROOT, "-fx-text-fill: linear-gradient(to right, transparent %.2f%%,"
-                + " rgba(255,255,255,0.8) %.2f%%, transparent %.2f%%);", from, peak, to);
+                + " -shine %.2f%%, transparent %.2f%%);", from, peak, to); // -shine: each theme's gold light
     }
 
     /**
