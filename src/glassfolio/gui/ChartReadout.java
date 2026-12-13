@@ -42,6 +42,7 @@ final class ChartReadout {
     /** A faint band behind the hovered year, so the bars being read stand out. */
     private static final String BAND_STYLE = "-fx-fill: -text; -fx-opacity: 0.06;";
 
+    /** Not used: this class only holds static helpers. */
     private ChartReadout() {
     }
 

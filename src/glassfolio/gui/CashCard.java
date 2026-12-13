@@ -18,6 +18,7 @@ final class CashCard {
     private static final String ANSWER_STYLE = Styles.HEADING + "-fx-font-size: 16px; -fx-text-fill: ";
     private static final String BODY_STYLE = Styles.BODY;
 
+    /** Not used: this class only holds static helpers. */
     private CashCard() {
     }
 

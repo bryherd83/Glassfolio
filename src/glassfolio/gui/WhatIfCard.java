@@ -76,6 +76,7 @@ final class WhatIfCard {
                           Label worth, Label change, Tooltip tip) {
     }
 
+    /** Not used: this class only holds static helpers. */
     private WhatIfCard() {
     }
 

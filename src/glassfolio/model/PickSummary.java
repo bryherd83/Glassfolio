@@ -13,6 +13,7 @@ public final class PickSummary {
     private static final double PERCENT = 100;
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US);
 
+    /** Not used: this class only holds static helpers. */
     private PickSummary() {
     }
 

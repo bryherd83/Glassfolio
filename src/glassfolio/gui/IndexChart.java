@@ -61,6 +61,7 @@ final class IndexChart {
     private static final DateTimeFormatter YEAR_TICK = DateTimeFormatter.ofPattern("yyyy", Locale.US);
     private static final DateTimeFormatter HOVER_DATE = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US);
 
+    /** Not used: this class only holds static helpers. */
     private IndexChart() {
     }
 

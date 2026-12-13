@@ -34,6 +34,7 @@ public class HistoryCache implements MarketDataSource {
         this.source = source;
     }
 
+    /** {@inheritDoc} Returns a saved copy when this series was already loaded. */
     @Override
     public List<Double> getValues(String seriesId, LocalDate startDate, String units)
             throws IOException, InterruptedException {

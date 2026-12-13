@@ -15,6 +15,7 @@ public final class Sparkline {
     private static final double AREA_STROKE = 2.5;
     private static final double AREA_TOP_ROOM = 6; // keeps the line's peak from touching the top edge
 
+    /** Not used: this class only holds static helpers. */
     private Sparkline() {
     }
 

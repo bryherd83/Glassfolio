@@ -13,6 +13,7 @@ import java.util.TreeMap;
 public final class YearlyReturns {
     private static final double PERCENT = 100;
 
+    /** Not used: this class only holds static helpers. */
     private YearlyReturns() {
     }
 

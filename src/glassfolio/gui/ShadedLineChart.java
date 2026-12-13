@@ -46,6 +46,7 @@ final class ShadedLineChart extends LineChart<Number, Number> {
         }
     }
 
+    /** Lays out the line as usual, then places the shaded bands behind it. */
     @Override
     protected void layoutPlotChildren() {
         super.layoutPlotChildren();

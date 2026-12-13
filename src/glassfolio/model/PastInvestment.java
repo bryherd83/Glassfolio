@@ -11,6 +11,7 @@ public final class PastInvestment {
     public static final int TRADING_DAYS_PER_MONTH = 21;
     private static final double PERCENT = 100;
 
+    /** Not used: this class only holds static helpers. */
     private PastInvestment() {
     }
 

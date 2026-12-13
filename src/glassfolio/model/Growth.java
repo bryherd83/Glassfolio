@@ -31,6 +31,13 @@ public class Growth extends Strategy {
         this.baseMinGrowth = checkLimit(baseMinGrowth);
     }
 
+    /**
+     * Checks the growth goal.
+     *
+     * @param limit the goal to check
+     * @return the goal, if it is a finite number of 0 or more
+     * @throws IllegalArgumentException if it is not
+     */
     private static double checkLimit(double limit){
         if (!Double.isFinite(limit) || limit < 0) {
             throw new IllegalArgumentException("Growth goal must be 0 or more");

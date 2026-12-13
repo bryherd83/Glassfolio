@@ -41,6 +41,7 @@ final class YearBarsCard {
     private static final String NO_YEARS_TEXT = "Not enough data for a year-by-year view.";
     private static final System.Logger LOG = System.getLogger(YearBarsCard.class.getName());
 
+    /** Not used: this class only holds static helpers. */
     private YearBarsCard() {
     }
 

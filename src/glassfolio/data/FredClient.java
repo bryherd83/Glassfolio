@@ -55,12 +55,14 @@ public class FredClient implements MarketDataSource {
         this.http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT).build();
     }
 
+    /** {@inheritDoc} Asks FRED for the series' observations. */
     @Override
     public List<Double> getValues(String seriesId, LocalDate startDate, String units)
             throws IOException, InterruptedException {
         return new ArrayList<>(fetch(seriesId, startDate, units).values());
     }
 
+    /** {@inheritDoc} Asks FRED for the series' observations with their dates. */
     @Override
     public SortedMap<LocalDate, Double> getDatedValues(String seriesId, LocalDate startDate)
             throws IOException, InterruptedException {

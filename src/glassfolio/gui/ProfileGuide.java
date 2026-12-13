@@ -11,6 +11,7 @@ import glassfolio.model.Stability;
 public final class ProfileGuide {
     private static final double PERCENT = 100;
 
+    /** Not used: this class only holds static helpers. */
     private ProfileGuide() {
     }
 

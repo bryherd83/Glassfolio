@@ -28,6 +28,7 @@ public final class RiskQuiz {
     /** The lowest total that picks Growth. */
     public static final int GROWTH_THRESHOLD = 4;
 
+    /** Not used: this class only holds static helpers. */
     private RiskQuiz() {
     }
 
