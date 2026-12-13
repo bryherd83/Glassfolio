@@ -2,7 +2,7 @@
 
 What changed for people using Glassfolio. Developer details are in the commit history.
 
-## 1.0.0 – 2026-12-12
+## 1.0.0 – 2026-11-23 to 2026-12-12
 
 ### Added
 - A startup film: the logo's three gold bars rise from a glossy black floor, then the name fades in. Click or press any key to skip it.
