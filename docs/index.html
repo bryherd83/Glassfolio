@@ -6,44 +6,44 @@
 <title>Glassfolio</title>
 <meta name="description" content="A Java desktop app that ranks the S&amp;P 500, NASDAQ and Dow for your risk profile, using real Federal Reserve data.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='13' width='5' height='9' rx='2' fill='%236d3df0'/%3E%3Crect x='9.5' y='8' width='5' height='14' rx='2' fill='%23f59e0b'/%3E%3Crect x='17' y='3' width='5' height='19' rx='2' fill='%2310b981'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%2309090b'/%3E%3Crect x='2' y='13' width='5' height='9' rx='2' fill='%23d6b47a'/%3E%3Crect x='9.5' y='8' width='5' height='14' rx='2' fill='%23d6b47a'/%3E%3Crect x='17' y='3' width='5' height='19' rx='2' fill='%23d6b47a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Calm page, loud screenshots: the app's own screens carry the color, the page stays solid and quiet. */
 :root {
-  --bg: #f7f6fb;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --ink: #17132b;
-  --muted: #5c5672;
-  --line: #e4e0ef;
-  --accent: #6d3df0;
+  --ink: #18181b;
+  --muted: #57534e;
+  --line: #e7e2d8;
+  --accent: #8a6420;
   --accent-ink: #ffffff;
-  --accent-2: #f59e0b;
-  --accent-3: #10b981;
-  --stage: #0d0b1f;
-  --stage-ink: #ece9ff;
-  --code-bg: #0d0b1f;
-  --code-ink: #e5e2f7;
+  --accent-2: #a8803c;
+  --accent-3: #c9a465;
+  --stage: #09090b;
+  --stage-ink: #f1ece2;
+  --code-bg: #141416;
+  --code-ink: #e8e4dc;
   --font: "Poppins", system-ui, sans-serif;
   --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
   --radius-lg: 20px;
   --radius-md: 12px;
-  --shadow: 0 24px 60px -30px rgb(23 19 43 / 0.45);
+  --shadow: 0 24px 60px -30px rgb(41 37 36 / 0.35);
   --max: 1160px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #07061a;
-    --surface: #110f27;
-    --ink: #eeecfa;
-    --muted: #a6a1c2;
-    --line: #262243;
-    --accent: #a78bfa;
-    --accent-ink: #120d2b;
-    --stage: #15123a;
-    --code-bg: #15123a;
+    --bg: #09090b;
+    --surface: #111113;
+    --ink: #f4f4f5;
+    --muted: #b4b4bb;
+    --line: #232326;
+    --accent: #d6b47a;
+    --accent-ink: #0b0a08;
+    --stage: #141416;
+    --code-bg: #141416;
     --shadow: 0 24px 60px -30px rgb(0 0 0 / 0.8);
   }
 }
@@ -129,7 +129,7 @@ nav.top {
 .hero p b { color: var(--ink); font-weight: 600; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-/* the screenshots sit on a dark stage, like the app's own night sky */
+/* the screenshots sit on a dark stage, like the app's own dark theme */
 .panel {
   position: relative;
   border-radius: var(--radius-lg);
@@ -262,16 +262,16 @@ footer p { margin: 0 0 8px; }
 
 <main class="wrap">
   <section aria-labelledby="themes">
-    <h2 id="themes">Night sky or light glass</h2>
+    <h2 id="themes">Dark or light</h2>
     <p class="lead">Pick a name, a budget and a risk profile. Switch themes from any screen.</p>
     <div class="pair">
       <figure>
         <div class="shot"><img src="storyboard/light-form.png" width="1920" height="1080" loading="lazy" alt="Start screen in the light theme: the form on the left and a ribbon of light tracing the S&amp;P 500's past 12 months on the right."></div>
-        <figcaption>Light theme<span>Violet and sky-blue glass</span></figcaption>
+        <figcaption>Light theme<span>Warm ivory with a bronze accent</span></figcaption>
       </figure>
       <figure>
-        <div class="shot"><img src="storyboard/1-form.png" width="1920" height="1080" loading="lazy" alt="Start screen in the dark theme: a night sky with a violet and cyan aurora."></div>
-        <figcaption>Dark theme<span>Night sky with an aurora, the look at launch</span></figcaption>
+        <div class="shot"><img src="storyboard/1-form.png" width="1920" height="1080" loading="lazy" alt="Start screen in the dark theme: a gold ribbon of light tracing the S&amp;P 500&#39;s past 12 months on near-black."></div>
+        <figcaption>Dark theme<span>Near-black with champagne gold, the look at launch</span></figcaption>
       </figure>
     </div>
   </section>
@@ -280,6 +280,7 @@ footer p { margin: 0 0 8px; }
     <h2 id="what">What it shows you</h2>
     <p class="lead">Every number comes from FRED, the Federal Reserve’s data service.</p>
     <ul class="features">
+      <li><strong>A startup film</strong><span>Three gold bars rise in a short film rendered in Blender.</span></li>
       <li><strong>A ranked pick</strong><span>Stability picks the steadiest index; Growth picks the one that rose most.</span></li>
       <li><strong>Why this pick?</strong><span>The rule and the numbers behind each result, in plain words.</span></li>
       <li><strong>Worst case</strong><span>What your budget was worth at its lowest point last year.</span></li>
