@@ -41,7 +41,7 @@ public final class Styles {
     public static final String DISPLAY_LIGHT = "-fx-font-family: 'Poppins Light';";
     /**
      * Level 1, the start screen's hero headline: large and light, ink fading into the accent
-     * and its partner color, set straight on the night sky.
+     * and its partner color, set straight on the backdrop.
      */
     public static final String HERO_DISPLAY = DISPLAY_LIGHT + "-fx-font-size: 58px;"
             + " -fx-text-fill: linear-gradient(to right, -text 0%, -text 38%, -accent 72%, -accent-2 100%);";
@@ -68,16 +68,13 @@ public final class Styles {
     /** The frame's soft shadow, drawn on a plate behind it (see {@link #shadowed}). */
     public static final String FRAME_SHADOW = "dropshadow(gaussian, rgba(15, 23, 42, 0.22), 60, 0, 0, 28)";
     private static final double CARD_RADIUS = 16;
-    /** A card's shadow: wide and soft, in a color each theme sets (cool violet ink in light, black in dark). */
+    /** A card's shadow: wide and soft, in a color each theme sets (warm ink in light, black in dark). */
     private static final String CARD_SHADOW = "dropshadow(gaussian, -card-shadow, 28, 0, 0, 8)";
     /** How far past its panel a shadow can reach: FRAME_SHADOW's blur plus its drop. */
     private static final double SHADOW_REACH = 100;
     /** A softly tinted callout box with a thin edge, for text that should stand apart. */
     public static final String TINT_BOX = "-fx-background-color: -rank-bg;"
             + " -fx-background-radius: 16; -fx-border-color: -surface-border; -fx-border-radius: 16; -fx-padding: 10 14 10 14;";
-    /** The wordmark in its own white tag, so the app name reads apart from the page title. */
-    public static final String BRAND_PILL = "-fx-background-color: -surface; -fx-background-radius: 10;"
-            + " -fx-border-color: -edge; -fx-border-radius: 10; -fx-padding: 6 16 6 12;";
     /** A small title for a callout box, in the box's own text color so the accent stays on the main action. */
     public static final String BOX_TITLE = HEADING + "-fx-font-size: 12px; -fx-text-fill: -rank-text;";
     /** Text inside a tinted box. */
@@ -98,24 +95,24 @@ public final class Styles {
             -fx-border-radius: 16, 15; -fx-border-width: 1;
             """;
     /**
-     * Style for the main action button: a solid pill in the accent (premium finance
-     * apps keep buttons one color), a soft light along its top so it looks glossy, and
-     * a glow in the accent under it. Only one element per screen uses it.
+     * Style for the main action button: a solid block in the accent (premium finance
+     * apps keep buttons one color), a faint light along its top, and only a small
+     * neutral shadow, no glow. Only one element per screen uses it.
      */
     public static final String PRIMARY_BUTTON = """
             -fx-background-color: -accent,
-                linear-gradient(to bottom, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%);
-            -fx-background-insets: 0, 1; -fx-background-radius: 999; -fx-border-radius: 999;
-            -fx-effect: dropshadow(gaussian, -edge, 18, 0.2, 0, 6);
+                linear-gradient(to bottom, rgba(255,255,255,0.16), rgba(255,255,255,0) 55%);
+            -fx-background-insets: 0, 1; -fx-background-radius: 12; -fx-border-radius: 12;
+            -fx-effect: dropshadow(gaussian, -card-shadow, 10, 0, 0, 3);
             -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
-    /** The main button under the mouse: a brighter fill and a wider glow. */
+    /** The main button under the mouse: a slightly deeper fill (keeps white text readable on bronze) and shadow. */
     public static final String PRIMARY_BUTTON_HOVER = """
-            -fx-background-color: derive(-accent, 12%),
-                linear-gradient(to bottom, rgba(255,255,255,0.34), rgba(255,255,255,0) 55%);
-            -fx-background-insets: 0, 1; -fx-background-radius: 999; -fx-border-radius: 999;
-            -fx-effect: dropshadow(gaussian, -edge, 26, 0.28, 0, 8);
+            -fx-background-color: derive(-accent, -8%),
+                linear-gradient(to bottom, rgba(255,255,255,0.22), rgba(255,255,255,0) 55%);
+            -fx-background-insets: 0, 1; -fx-background-radius: 12; -fx-border-radius: 12;
+            -fx-effect: dropshadow(gaussian, -card-shadow, 14, 0, 0, 4);
             -fx-text-fill: -accent-text; -fx-font-family: 'Poppins SemiBold';
             -fx-padding: 13 32 13 32; -fx-font-size: 15px; -fx-cursor: hand;
             """;
@@ -139,9 +136,9 @@ public final class Styles {
     public static final String BARE_FIELD = """
             -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 6 6 6 14;
             """;
-    /** A choice in a segmented well that isn't picked. */
+    /** A choice in a segmented well that isn't picked: a soft chip, so both read as buttons before either is picked. */
     public static final String SEGMENT = """
-            -fx-background-color: transparent; -fx-text-fill: -text-2;
+            -fx-background-color: -rank-bg; -fx-text-fill: -text;
             -fx-background-radius: 10; -fx-padding: 11 18; -fx-cursor: hand;
             """;
     /** The picked choice: a raised solid accent choice with a glow, like the main button. */
@@ -215,8 +212,7 @@ public final class Styles {
         name.setStyle(HEADING + "-fx-font-size: 20px; -fx-text-fill: -text;");
         HBox wordmark = new HBox(WORDMARK_SPACING, mark, name);
         wordmark.setAlignment(Pos.CENTER_LEFT);
-        wordmark.setStyle(BRAND_PILL);
-        wordmark.setMaxWidth(Region.USE_PREF_SIZE); // the tag hugs the name instead of filling the row
+        wordmark.setMaxWidth(Region.USE_PREF_SIZE); // hugs the name instead of filling the row
         return wordmark;
     }
 
@@ -529,6 +525,7 @@ public final class Styles {
     private static final double FONT_LOAD_SIZE = 12; // any size works; JavaFX registers the whole family
     private static final System.Logger LOG = System.getLogger(Styles.class.getName());
 
+    /** Not used: this class only holds static helpers. */
     private Styles() {
     }
 

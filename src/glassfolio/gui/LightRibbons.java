@@ -1,8 +1,10 @@
 package glassfolio.gui;
 
 import java.util.List;
+import java.util.Objects;
 import javafx.animation.AnimationTimer;
 import javafx.beans.value.ObservableValue;
+import javafx.geometry.VPos;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
@@ -12,6 +14,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.CycleMethod;
 import javafx.scene.paint.LinearGradient;
 import javafx.scene.paint.Stop;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Window;
 
 /**
@@ -48,6 +53,16 @@ public final class LightRibbons extends Pane {
     private static final double EDGE_FADE = 0.16; // the share of the width over which each end fades out
     private static final double EASE_POWER = 3;   // how sharply the opening slows toward its end
     private static final double FULL_TURN = Math.PI * 2;
+    private static final double MARK_RADIUS = 4.5;   // the dot on the year's high and low
+    private static final double MARK_RING = 3;       // the halo around each dot, so it reads over the lines
+    private static final double LABEL_GAP = 10;      // between the ribbon's outer line and a label
+    private static final double TAG_PAD_X = 10;
+    private static final double TAG_HEIGHT = 28;     // fits one line of the label font with room above and below
+    private static final double HALO_ALPHA = 0.25;
+    private static final double STEM_ALPHA = 0.6;    // the thin line from a dot to its label
+    private static final Color DARK_TAG = Color.web("#09090b", 0.8);  // the dark theme's -bg, so a label sits on the page color
+    private static final Color LIGHT_TAG = Color.rgb(255, 255, 255, 0.85); // white glass on the light page
+    private static final Font LABEL_FONT = Font.font("Poppins SemiBold", 13);
 
     private final Canvas canvas = new Canvas();
     private final AnimationTimer timer;
@@ -56,6 +71,7 @@ public final class LightRibbons extends Pane {
     private Color startColor;
     private Color endColor;
     private BlendMode blend;
+    private Color tagColor; // behind the high and low labels: the sky's own shade, nearly solid
     private long lastFrame = -1;
     private double time;
     private double flowIn = 1; // 0 to 1; the opening animation's progress
@@ -63,6 +79,13 @@ public final class LightRibbons extends Pane {
     private double mouseY;
     private double pull; // eases toward 1 while the mouse is over the ribbon
     private boolean playing; // set by play(), so the ribbon resumes when its screen comes back
+    private double[] values; // the real values behind the shape, or null while the placeholder shows
+    private int highIndex;
+    private int lowIndex;
+    private String highLabel;
+    private String lowLabel;
+    private double highTagWidth; // measured once per data set, not every frame
+    private double lowTagWidth;
 
     /**
      * Builds the ribbon. It fills whatever space its parent gives it.
@@ -146,10 +169,21 @@ public final class LightRibbons extends Pane {
         }
         double min = Double.MAX_VALUE;
         double max = -Double.MAX_VALUE;
-        for (double v : values) {
-            min = Math.min(min, v);
-            max = Math.max(max, v);
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] > max) {
+                max = values[i];
+                highIndex = i;
+            }
+            if (values[i] < min) {
+                min = values[i];
+                lowIndex = i;
+            }
         }
+        this.values = values.clone();
+        highLabel = String.format("High %+.1f%%", max);
+        lowLabel = String.format("Low %+.1f%%", min);
+        highTagWidth = tagWidth(highLabel);
+        lowTagWidth = tagWidth(lowLabel);
         double range = (max == min) ? 1 : max - min; // flat data: avoid dividing by zero
         double[] heights = new double[values.length];
         for (int i = 0; i < values.length; i++) {
@@ -167,11 +201,14 @@ public final class LightRibbons extends Pane {
      * Recolors the ribbon for a theme: additive light on the dark sky, plain ink on the light one.
      *
      * @param theme the theme to use
+     * @throws NullPointerException if theme is null
      */
     public void setTheme(Theme theme) {
+        Objects.requireNonNull(theme, "theme");
         startColor = theme.artColor();
         endColor = theme.artGlowColor();
         blend = theme.glow() ? BlendMode.ADD : BlendMode.SRC_OVER;
+        tagColor = theme.glow() ? DARK_TAG : LIGHT_TAG;
     }
 
     /** Draws one frame: every line of the ribbon, from the back to the front. */
@@ -217,6 +254,76 @@ public final class LightRibbons extends Pane {
             pen.strokePolyline(xs, ys, points);
         }
         pen.setGlobalBlendMode(BlendMode.SRC_OVER);
+        if (values != null && highIndex != lowIndex) {
+            pen.setGlobalAlpha(open); // the marks arrive with the ribbon
+            mark(pen, highIndex, highLabel, highTagWidth, true);
+            mark(pen, lowIndex, lowLabel, lowTagWidth, false);
+            pen.setGlobalAlpha(1);
+        }
+    }
+
+    /**
+     * Pins one month of the real data to the ribbon: a dot on its center line
+     * and a label with the change since the start of the year, so the shape can
+     * be read, not just looked at.
+     *
+     * @param pen      the canvas to draw on
+     * @param index    the month to mark
+     * @param label    the label's text
+     * @param tagWidth the label tag's width, measured once in showData
+     * @param above    true to put the label over the dot, false under it
+     */
+    private void mark(GraphicsContext pen, int index, String label, double tagWidth, boolean above) {
+        double width = canvas.getWidth();
+        double height = canvas.getHeight();
+        double across = (double) index / (values.length - 1);
+        // the ends of the ribbon fade out, so a mark there moves in to where the lines are seen
+        double shownAcross = Math.max(EDGE_FADE, Math.min(1 - EDGE_FADE, across));
+        double x = shownAcross * width;
+        double y = (BASE - heightAt(shown, shownAcross) * DATA_SPAN) * height;
+        pen.setFill(fade(endColor, HALO_ALPHA));
+        pen.fillOval(x - MARK_RADIUS - MARK_RING, y - MARK_RADIUS - MARK_RING,
+                2 * (MARK_RADIUS + MARK_RING), 2 * (MARK_RADIUS + MARK_RING));
+        pen.setFill(startColor);
+        pen.fillOval(x - MARK_RADIUS, y - MARK_RADIUS, 2 * MARK_RADIUS, 2 * MARK_RADIUS);
+        // the label sits past the ribbon's outer lines, so no line runs through the text
+        double reach = SPREAD / 2 * height + LABEL_GAP;
+        double tagY = above ? y - reach - TAG_HEIGHT : y + reach;
+        pen.setStroke(fade(startColor, STEM_ALPHA));
+        pen.setLineWidth(1);
+        pen.strokeLine(x, y, x, above ? tagY + TAG_HEIGHT : tagY);
+        drawTag(pen, label, tagWidth, x, tagY);
+    }
+
+    /**
+     * Draws a label on a small solid tag, centered on x.
+     *
+     * @param pen   the canvas to draw on
+     * @param text  the label
+     * @param width the tag's width
+     * @param x     the tag's center
+     * @param top   the tag's top edge
+     */
+    private void drawTag(GraphicsContext pen, String text, double width, double x, double top) {
+        pen.setFill(tagColor);
+        pen.fillRoundRect(x - width / 2, top, width, TAG_HEIGHT, TAG_HEIGHT, TAG_HEIGHT);
+        pen.setFill(startColor);
+        pen.setFont(LABEL_FONT);
+        pen.setTextAlign(TextAlignment.CENTER);
+        pen.setTextBaseline(VPos.CENTER);
+        pen.fillText(text, x, top + TAG_HEIGHT / 2);
+    }
+
+    /**
+     * Measures how wide a label's tag must be.
+     *
+     * @param text the label
+     * @return the tag's width, padding included
+     */
+    private static double tagWidth(String text) {
+        Text probe = new Text(text);
+        probe.setFont(LABEL_FONT);
+        return probe.getLayoutBounds().getWidth() + 2 * TAG_PAD_X;
     }
 
     /**

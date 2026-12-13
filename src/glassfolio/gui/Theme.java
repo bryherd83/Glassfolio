@@ -1,5 +1,6 @@
 package glassfolio.gui;
 
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import javafx.scene.paint.Color;
@@ -7,62 +8,86 @@ import javafx.scene.paint.Color;
 /**
  * The app's two color themes. Each defines the same named colors (like -text or
  * -accent) that every style in the app refers to, so switching the theme only
- * swaps one small stylesheet. The light ribbon's colors live here too because
- * 3D materials can't be styled with CSS.
+ * swaps one small stylesheet. That stylesheet also names the theme's rendered
+ * backdrop picture (from art/intro.py), dark or light. The light ribbon's colors
+ * live here too because canvas drawing can't be styled with CSS.
  */
 public enum Theme {
-    // AppIcon mirrors the -series-1/2/3 colors below for the window icon; change both together
-    /** Light glass over cool violet, indigo and sky blobs; one violet accent with an indigo partner. */
+    // AppIcon mirrors the -accent colors below for the window icon; change both together
+    /** Warm ivory paper with ink text; one bronze accent, and a soft gold light across the top. */
     LIGHT("""
-            -bg: #f5f3fb;
-            -surface: rgba(255,255,255,0.66); -surface-border: #e3defa;
-            -glass: rgba(255,255,255,0.68); -glass-border: rgba(255,255,255,0.92);
-            -text: #0f172a; -text-2: #334155; -text-3: #475569;
-            -accent: #7c3aed; -accent-2: #4f46e5; -accent-text: white;
+            -bg: #f6f4ef;
+            -surface: rgba(255,255,255,0.72); -surface-border: #e7e2d8;
+            -glass: rgba(255,255,255,0.74); -glass-border: rgba(255,255,255,0.95);
+            -text: #18181b; -text-2: #3f3f46; -text-3: #57534e;
+            -accent: #8a6420; -accent-2: #6b4e1a; -accent-text: white;
             -up: #15803d; -down: #b91c1c; -error: #b91c1c;
-            -field-bg: white; -field-border: #d8d1f3;
-            -rank-bg: #f1ecff; -rank-text: #4c1d95; -grid: #e6e8f2;
-            -blob-1: rgba(167,139,250,0.55); -blob-2: rgba(129,140,248,0.45); -blob-3: rgba(125,211,252,0.40);
-            -star: transparent; -vignette: rgba(15,23,42,0.10);
-            -scene-top: #6d28d9; -scene-bottom: #1e1b4b; -scene-text: #4c1d95;
-            -series-1: #2563eb; -series-2: #d97706; -series-3: #0d9488;
-            -tint-1: rgba(139,92,246,0.16); -tint-2: rgba(79,70,229,0.12);
-            -glow: rgba(124,58,237,0.16); -edge: rgba(124,58,237,0.28);
-            -sheen: rgba(255,255,255,0.5); -frame: rgba(255,255,255,0.44); -card: rgba(255,255,255,0.62);
-            -card-shadow: rgba(30,27,75,0.10);
-            -aurora-1: rgba(139,92,246,0.32); -aurora-2: rgba(56,189,248,0.22);
-            """, Color.web("#6d28d9"), Color.web("#0891b2"), false), // ink violet to deep cyan; added light would vanish on a light sky
+            -field-bg: white; -field-border: #ddd6c8;
+            -rank-bg: #efe9dd; -rank-text: #4a3510; -grid: #e8e4dc;
+            -vignette: rgba(41,37,36,0.06);
+            -scene-top: #57534e; -scene-bottom: #18181b; -scene-text: #44403c;
+            -series-1: #3a5a99; -series-2: #9a6f22; -series-3: #2f7a5c;
+            -tint-1: rgba(138,100,32,0.10); -tint-2: rgba(24,24,27,0.04);
+            -glow: rgba(138,100,32,0.14); -edge: rgba(138,100,32,0.30);
+            -sheen: rgba(255,255,255,0.6); -frame: rgba(255,255,255,0.5); -card: rgba(255,255,255,0.66);
+            -card-shadow: rgba(41,37,36,0.08);
+            -aurora-1: rgba(214,180,122,0.12); -aurora-2: rgba(246,244,239,0);
+            -shine: rgba(201,150,58,0.85);
+            """, Color.web("#1c1917"), Color.web("#8a6420"), false, // ink to bronze; added light would vanish on a light sky
+            "light", 0.45),
 
-    /** Deep space: near-black with violet and cyan aurora; the same violet accent as light, lifted for the dark. */
+    /** Near-black with warm white ink; one champagne-gold accent, and a faint warm light across the top. */
     DARK("""
-            -bg: #05060b;
-            -surface: rgba(17,19,32,0.86); -surface-border: rgba(255,255,255,0.08);
-            -glass: rgba(18,20,34,0.78); -glass-border: rgba(255,255,255,0.11);
-            -text: #f5f5fa; -text-2: #c4c6d6; -text-3: #9496ad;
-            -accent: #a78bfa; -accent-2: #22d3ee; -accent-text: #0b0820;
+            -bg: #09090b;
+            -surface: rgba(255,255,255,0.035); -surface-border: rgba(255,255,255,0.08);
+            -glass: rgba(20,20,23,0.72); -glass-border: rgba(255,255,255,0.09);
+            -text: #f4f4f5; -text-2: #b4b4bb; -text-3: #8e8e96;
+            -accent: #d6b47a; -accent-2: #e8d3a8; -accent-text: #0b0a08;
             -up: #4ade80; -down: #f87171; -error: #fca5a5;
-            -field-bg: #0e1020; -field-border: rgba(255,255,255,0.14);
-            -rank-bg: rgba(255,255,255,0.07); -rank-text: #e9e7ff; -grid: rgba(255,255,255,0.07);
-            -blob-1: rgba(124,58,237,0.22); -blob-2: rgba(34,211,238,0.10); -blob-3: rgba(79,70,229,0.16);
-            -star: #dbe4f5; -vignette: rgba(0,0,0,0.6);
-            -scene-top: #120a2a; -scene-bottom: #05060b; -scene-text: #d8d6ea;
-            -series-1: #3b82f6; -series-2: #d97706; -series-3: #059669;
-            -tint-1: rgba(167,139,250,0.10); -tint-2: rgba(34,211,238,0.07);
-            -glow: rgba(167,139,250,0.28); -edge: rgba(167,139,250,0.45);
-            -sheen: rgba(255,255,255,0.06); -frame: rgba(12,13,24,0.62); -card: rgba(255,255,255,0.05);
+            -field-bg: #111113; -field-border: rgba(255,255,255,0.12);
+            -rank-bg: rgba(255,255,255,0.06); -rank-text: #f4f4f5; -grid: rgba(255,255,255,0.06);
+            -vignette: rgba(0,0,0,0.55);
+            -scene-top: #141416; -scene-bottom: #09090b; -scene-text: #d4d4d8;
+            -series-1: #8fa8d8; -series-2: #d6b47a; -series-3: #7fc4a6;
+            -tint-1: rgba(214,180,122,0.08); -tint-2: rgba(255,255,255,0.04);
+            -glow: rgba(214,180,122,0.22); -edge: rgba(214,180,122,0.40);
+            -sheen: rgba(255,255,255,0.05); -frame: rgba(14,14,16,0.7); -card: rgba(255,255,255,0.04);
             -card-shadow: rgba(0,0,0,0.5);
-            -aurora-1: rgba(139,92,246,0.55); -aurora-2: rgba(34,211,238,0.28);
-            """, Color.web("#a78bfa"), Color.web("#22d3ee"), true);
+            -aurora-1: rgba(214,180,122,0.09); -aurora-2: rgba(255,255,255,0.025);
+            -shine: rgba(255,232,190,0.9);
+            """, Color.web("#f1ece2"), Color.web("#d6b47a"), true,
+            "dark", 0.45);
+
+    private static final String ART_FOLDER = "/backdrop/";
 
     private final String stylesheet;
     private final Color artColor;
     private final Color artGlowColor;
     private final boolean glow;
 
-    Theme(String colors, Color artColor, Color artGlowColor, boolean glow) {
-        String css = ".root {" + colors + "}";
+    /**
+     * Builds a theme.
+     *
+     * @param colors       the CSS color variables for the theme
+     * @param artColor     the light ribbon's main color
+     * @param artGlowColor the light ribbon's glow color
+     * @param glow         whether the ribbon's light adds up into a glow
+     * @param artName      the name of this theme's rendered pictures in /backdrop (from art/intro.py and art/floor.py)
+     * @param artOpacity   how strongly the backdrop picture shows, from 0 to 1
+     */
+    Theme(String colors, Color artColor, Color artGlowColor, boolean glow, String artName, double artOpacity) {
+        StringBuilder css = new StringBuilder(".root {").append(colors).append('}');
+        URL backdrop = Theme.class.getResource(ART_FOLDER + artName + ".jpg");
+        if (backdrop != null) { // without the picture the backdrop is still the plain sky
+            css.append(".backdrop-art { -fx-background-image: url(\"").append(backdrop.toExternalForm())
+                    .append("\"); -fx-opacity: ").append(artOpacity).append("; }");
+        }
+        URL floor = Theme.class.getResource(ART_FOLDER + "floor-" + artName + ".png");
+        if (floor != null) { // without it the top pick simply has no floor under it
+            css.append(".floor-light { -fx-background-image: url(\"").append(floor.toExternalForm()).append("\"); }");
+        }
         this.stylesheet = "data:text/css;base64,"
-                + Base64.getEncoder().encodeToString(css.getBytes(StandardCharsets.UTF_8));
+                + Base64.getEncoder().encodeToString(css.toString().getBytes(StandardCharsets.UTF_8));
         this.artColor = artColor;
         this.artGlowColor = artGlowColor;
         this.glow = glow;

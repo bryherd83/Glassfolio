@@ -36,10 +36,10 @@ import javafx.scene.text.TextFlow;
 import javafx.stage.Stage;
 
 /**
- * First screen: a night sky with no frame. A ribbon of flowing light lines, shaped
+ * First screen: a dark stage with no frame. A ribbon of flowing light lines, shaped
  * by the market's past year, fills the screen's right side, with the live market
  * numbers and mood at its edges. The wordmark, a large light headline, the
- * form in one dark glass card and its footer float over the sky's left side. It only checks the input and hands a valid User to its listener
+ * form in one glass card and its footer float over the left side. It only checks the input and hands a valid User to its listener
  * (Observer pattern: the controller listens through onSubmit). No investing
  * logic lives here.
  */
@@ -54,7 +54,7 @@ public final class FormScreen {
     private static final Insets STRIP_MARGIN = new Insets(0, 56, 44, 0);
     /** The narrowest window where the form column and the market strip sit side by side without touching. */
     private static final double WIDE_ENOUGH = FORM_COLUMN_WIDTH + STRIP_WIDTH + 2 * STRIP_MARGIN.getRight();
-    private static final Insets CAPTION_MARGIN = new Insets(44, 230, 0, 0); // in the top row, left of the mood gauge
+    private static final double CAPTION_GAP = 8; // between the caption and the market strip under it
     private static final double LABEL_GAP = 5;
     private static final double FORM_SPACING = 10;
     private static final double SECTION_GAP = 28;
@@ -63,7 +63,7 @@ public final class FormScreen {
     private static final String SUGGEST_TEXT = "Get suggestions";
     private static final String LOADING_TEXT = "Loading market data";
     private static final String SPINNER_ON_ACCENT = "-fx-progress-color: -accent-text;";
-    private static final Insets CAPTION_PADDING = new Insets(22, 26, 0, 26);
+    private static final Insets CAPTION_PADDING = new Insets(0, 22, 0, 22); // lines the text up with the strip's own
     private static final Insets GAUGE_MARGIN = new Insets(18, 18, 0, 0);
     private static final String BUDGET_PATTERN = "\\d{0,12}(\\.\\d{0,2})?";
     private static final String NO_PASSWORD = ""; // the app has no sign-in yet, so it never asks for one
@@ -132,8 +132,11 @@ public final class FormScreen {
         changeKeyButton.setOnAction(e -> onChangeKey.run());
 
         usernameField.setPromptText("Your first name");
-        usernameField.setTextFormatter(new TextFormatter<String>(change ->
-                change.getControlNewText().length() <= User.MAX_NAME_LENGTH ? change : null));
+        // emoji, digits and symbols can't be typed or pasted; User checks the same rule again
+        usernameField.setTextFormatter(new TextFormatter<String>(change -> {
+            String text = change.getControlNewText();
+            return text.length() <= User.MAX_NAME_LENGTH && text.matches(User.NAME_CHARACTERS) ? change : null;
+        }));
         rememberBox.setSelected(false); // nothing is saved unless the user asks
         rememberBox.setStyle("-fx-font-size: 14px; -fx-text-fill: -text;"); // in ink, not grey, so it is seen beside the button
         budgetField.setPromptText("Amount to invest, like 1000");
@@ -176,7 +179,7 @@ public final class FormScreen {
         chart = new LightRibbons(theme.get());
         theme.addListener((obs, oldTheme, newTheme) -> chart.setTheme(newTheme)); // this screen lives as long as the app
 
-        // no frame: the light ribbon fills the whole screen like a night sky, and the form floats over its left side
+        // no frame: the light ribbon fills the whole screen, and the form floats over its left side
         StackPane sky = buildScenePanel();
         frame = buildFormPanel(theme);
         frame.setMaxWidth(FORM_COLUMN_WIDTH);
@@ -443,7 +446,7 @@ public final class FormScreen {
         footer.setAlignment(Pos.CENTER_LEFT);
 
 
-        // the form sits in one dark glass card; the headline and the footer sit straight on the sky
+        // the form sits in one glass card; the headline and the footer sit straight on the sky
         VBox card = new VBox(formOrQuiz);
         card.setPadding(CARD_PADDING);
         card.setStyle(Styles.SOLID_CARD);
@@ -453,8 +456,8 @@ public final class FormScreen {
     }
 
     /**
-     * Builds the right panel: the light ribbon on a sky-colored scene, its
-     * caption at the top and the market strip along the foot.
+     * Builds the right panel: the light ribbon on a sky-colored scene, with
+     * its caption just under it and the market strip along the foot.
      *
      * @return the panel
      */
@@ -463,22 +466,24 @@ public final class FormScreen {
         chartCaption.setPadding(CAPTION_PADDING);
         chartCaption.setVisible(false); // shown once real data shapes the chart
         chartCaption.setMouseTransparent(true);
+        Region strip = (Region) marketStrip.node();
+        // the caption rides on top of the strip, so it always sits between the ribbon and the prices
+        VBox foot = new VBox(CAPTION_GAP, chartCaption, strip);
+        foot.setMaxSize(STRIP_WIDTH, Region.USE_PREF_SIZE);
+        foot.setPickOnBounds(false);
         // the ribbon, its caption and the strip only fit beside the form on a wide window; on a narrow one they
         // would land on top of the form and its buttons, so the form stands alone with the mood gauge
-        StackPane decor = new StackPane(chart, chartCaption, marketStrip.node());
+        StackPane decor = new StackPane(chart, foot);
         decor.setPickOnBounds(false);
         StackPane scene = new StackPane(decor, moodGauge.node());
         scene.widthProperty().addListener((obs, was, width) -> decor.setVisible(width.doubleValue() >= WIDE_ENOUGH));
         // the ribbon takes the sky right of the form column, so it never runs behind the form
         chart.maxWidthProperty().bind(scene.widthProperty().multiply(1 - FORM_SIDE));
         StackPane.setAlignment(chart, Pos.CENTER_RIGHT);
-        StackPane.setAlignment(chartCaption, Pos.TOP_RIGHT);
-        StackPane.setMargin(chartCaption, CAPTION_MARGIN);
         StackPane.setAlignment(moodGauge.node(), Pos.TOP_RIGHT);
         StackPane.setMargin(moodGauge.node(), GAUGE_MARGIN);
-        StackPane.setAlignment(marketStrip.node(), Pos.BOTTOM_RIGHT);
-        StackPane.setMargin(marketStrip.node(), STRIP_MARGIN);
-        Region strip = (Region) marketStrip.node();
+        StackPane.setAlignment(foot, Pos.BOTTOM_RIGHT);
+        StackPane.setMargin(foot, STRIP_MARGIN);
         strip.setMaxWidth(STRIP_WIDTH);
         scene.setMinSize(0, 0);
         return scene;
