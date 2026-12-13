@@ -1,5 +1,7 @@
 package glassfolio.model;
 
+import java.util.regex.Pattern;
+
 /**
  * A person using the app, with their budget and chosen risk profile.
  */
@@ -10,6 +12,14 @@ public class User {
     public static final int GROWTH_PROFILE = 2;
     /** The longest name the app accepts. */
     public static final int MAX_NAME_LENGTH = 60;
+    /**
+     * The characters a name may use: letters from any language (with their accents),
+     * spaces, hyphens, straight or curly apostrophes and periods. Emoji, digits and other
+     * symbols are left out, and so are the invisible emoji style marks (U+FE00 to U+FE0F)
+     * and the keycap mark (U+20E3), which count as accents in Unicode.
+     */
+    public static final String NAME_CHARACTERS = "[[\\p{L}\\p{M} .'\\u2019\\-]&&[^\\uFE00-\\uFE0F\\u20E3]]*";
+    private static final Pattern NAME_FORMAT = Pattern.compile(NAME_CHARACTERS + "\\p{L}" + NAME_CHARACTERS); // at least one letter
 
     private String username;
     private String password; // reserved for a future sign-in; the form passes an empty one today
@@ -46,12 +56,15 @@ public class User {
         return riskProfile;
     }
     /**
-     * @param username the new name, 1 to {@value #MAX_NAME_LENGTH} characters
-     * @throws IllegalArgumentException if the name is blank or too long
+     * @param username the new name, 1 to {@value #MAX_NAME_LENGTH} characters, see {@link #NAME_CHARACTERS}
+     * @throws IllegalArgumentException if the name is blank, too long or uses other characters
      */
     public final void setUsername(String username){
         if (username == null || username.isBlank() || username.length() > MAX_NAME_LENGTH) {
             throw new IllegalArgumentException("Enter a name of 1 to " + MAX_NAME_LENGTH + " characters.");
+        }
+        if (!NAME_FORMAT.matcher(username).matches()) {
+            throw new IllegalArgumentException("Use letters, spaces, hyphens, apostrophes or periods in your name.");
         }
         this.username = username;
     }

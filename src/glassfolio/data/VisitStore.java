@@ -31,8 +31,8 @@ public class VisitStore {
          * @throws IllegalArgumentException if any value is missing or out of range
          */
         public Visit {
-            if (name == null || name.isBlank() || name.length() > MAX_NAME_LENGTH) {
-                throw new IllegalArgumentException("A visit needs a name of at most " + MAX_NAME_LENGTH + " characters");
+            if (name == null || name.isBlank() || name.length() > MAX_NAME_LENGTH || !NAME_FORMAT.matcher(name).matches()) {
+                throw new IllegalArgumentException("A visit needs a name of at most " + MAX_NAME_LENGTH + " letters");
             }
             if (profile != STABILITY && profile != GROWTH) {
                 throw new IllegalArgumentException("Unknown profile");
@@ -53,6 +53,9 @@ public class VisitStore {
     }
 
     private static final int MAX_NAME_LENGTH = 60; // matches User.MAX_NAME_LENGTH
+    // a copy of User.NAME_CHARACTERS with at least one letter (data can't depend on model); a saved name with emoji is ignored
+    private static final Pattern NAME_FORMAT = Pattern.compile(
+            "[[\\p{L}\\p{M} .'\\u2019\\-]&&[^\\uFE00-\\uFE0F\\u20E3]]*\\p{L}[[\\p{L}\\p{M} .'\\u2019\\-]&&[^\\uFE00-\\uFE0F\\u20E3]]*");
     private static final Pattern TICKER_FORMAT = Pattern.compile("[A-Z0-9]{1,20}"); // FRED series ids
     private static final int STABILITY = 1; // matches User.STABILITY_PROFILE; data can't depend on model
     private static final int GROWTH = 2;    // matches User.GROWTH_PROFILE

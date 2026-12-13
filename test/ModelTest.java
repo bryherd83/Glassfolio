@@ -79,7 +79,7 @@ public class ModelTest {
                 "Stability math for a miss");
         check(stability.rule(stabilityUser).contains("less than 16.2% a year"), "Stability rule names the limit");
         // the score caption matches what each score counts (Stability's math says "points", Growth's says "rose")
-        check(stability.scoreLabel().contains("Points") && growth.scoreLabel().contains("rose"), "score captions name their unit");
+        check(stability.scoreLabel().contains("points") && growth.scoreLabel().contains("rose"), "score captions name their unit");
 
         // Suggestion.rank: filters zeros, best first, worth uses the budget
         List<Suggestion> ranked = Suggestion.rank(growth, growthUser,
@@ -277,6 +277,12 @@ public class ModelTest {
             check(visits.load() == null, "forget removes the visit");
             expectRejected(() -> new VisitStore.Visit(" ", 1, "SP500", "S&P 500", 1, java.time.LocalDate.now()),
                     "a visit without a name");
+            expectRejected(() -> new VisitStore.Visit("Alex 😀", 1, "SP500", "S&P 500", 1, java.time.LocalDate.now()),
+                    "a saved name with an emoji");
+            expectRejected(() -> new VisitStore.Visit("A\uFE0F", 1, "SP500", "S&P 500", 1,
+                    java.time.LocalDate.now()), "a saved name with a hidden emoji style mark");
+            check(new VisitStore.Visit("O\u2019Brien", 1, "SP500", "S&P 500", 1,
+                    java.time.LocalDate.now()).name().length() == 7, "a saved name with a curly apostrophe is kept");
             String longest = "a".repeat(User.MAX_NAME_LENGTH);
             check(new VisitStore.Visit(longest, User.STABILITY_PROFILE, "SP500", "S&P 500", 1,
                     java.time.LocalDate.now()).name().equals(longest), "a visit keeps every name a User accepts");
@@ -301,6 +307,20 @@ public class ModelTest {
         expectRejected(() -> new User("a", "b", 0, User.STABILITY_PROFILE), "budget of 0");
         expectRejected(() -> new User("a", "b", Double.POSITIVE_INFINITY, User.STABILITY_PROFILE), "infinite budget");
         expectRejected(() -> new User("a", "b", 100, 3), "risk profile 3");
+        expectRejected(() -> new User("Alex 😀", "", 100, User.STABILITY_PROFILE), "a name with an emoji");
+        expectRejected(() -> new User("❤️", "", 100, User.STABILITY_PROFILE), "a name that is only an emoji");
+        expectRejected(() -> new User("Alex2", "", 100, User.STABILITY_PROFILE), "a name with a digit");
+        expectRejected(() -> new User("...", "", 100, User.STABILITY_PROFILE), "a name with no letters");
+        check(new User("Zoë O'Brien-Lee Jr.", "", 100, User.STABILITY_PROFILE).getUsername().startsWith("Zoë"),
+                "a name with accents, an apostrophe, a hyphen and a period is accepted");
+        check(new User("José", "", 100, User.STABILITY_PROFILE).getUsername().equals("José"),
+                "a name with an accent is accepted");
+        check(!"😀".matches(User.NAME_CHARACTERS) && "Ana Li".matches(User.NAME_CHARACTERS),
+                "the form's name filter blocks an emoji and allows letters and spaces");
+        expectRejected(() -> new User("A\uFE0F", "", 100, User.STABILITY_PROFILE),
+                "a name with a hidden emoji style mark");
+        check(new User("O\u2019Brien", "", 100, User.STABILITY_PROFILE).getUsername().length() == 7,
+                "a name with a curly apostrophe is accepted");
         expectRejected(() -> new FredClient(" "), "blank API key");
         expectRejected(() -> new FredClient(FAKE_KEY + "&x=1"), "API key with extra URL text");
 

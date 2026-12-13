@@ -89,9 +89,16 @@ public class Stability extends Strategy {
     /** The score is the room left under the swing limit. */
     @Override
     public String scoreLabel() {
-        return "Points under your limit";
+        return "points of room under your limit";
     }
 
+    /**
+     * Checks the stability limit.
+     *
+     * @param limit the limit to check
+     * @return the limit, if it is above 0
+     * @throws IllegalArgumentException if it is not
+     */
     private static double checkLimit(double limit) {
         if (limit <= 0) {
             throw new IllegalArgumentException("Volatility limit must be above 0");
