@@ -46,7 +46,13 @@ classDiagram
     }
     class BootScreen {
         +BootScreen(Runnable onDone)
-        +show(Stage stage)
+        +show(Stage window)
+    }
+    class IntroFilm {
+        +IntroFilm(Region area, Duration cueBeforeEnd, Runnable onCue, Runnable onEnd, Runnable onFail)
+        +node() Node
+        +play()
+        +stop()
     }
     class ResultsData {
         <<record>>
@@ -221,10 +227,6 @@ classDiagram
         +images()$ List~Image~
         +mark()$ HBox
     }
-    class StarField {
-        <<utility>>
-        +build()$ Pane
-    }
     class ResultsScreen {
         +ResultsScreen(ResultsData data, ObjectProperty~Theme~ theme, String switchLabel, Runnable onSwitch, Runnable onBack)
         +show(Stage stage)
@@ -233,7 +235,10 @@ classDiagram
         <<utility>>
         +buildScene(ObjectProperty~Theme~ theme)$ Scene
         +buildRoot(Region content)$ Region
+        +buildRoot(Region content, boolean withArt)$ Region
         +showScreen(Stage stage, Region next)$
+        ~dissolveNextScreen(Scene scene)$
+        ~fadeThroughNextScreen(Scene scene)$
         ~finishWipe(Scene scene)$
         +applyTheme(Scene scene, ObservableValue~Theme~ theme)$
         +buildThemeSwitch(ObjectProperty~Theme~ theme)$ Button
@@ -265,7 +270,6 @@ classDiagram
         +String TINT_BOX$
         +String BOX_TITLE$
         +String CAPS$
-        +String BRAND_PILL$
         +String BOX_TEXT$
         +String UP$
         +String DOWN$
@@ -312,6 +316,7 @@ classDiagram
         +drawLines(Node area)$
         +addShine(Label label)$ StackPane
         +playShine(Node shined)$
+        +playShineWhenShown(Node shined, Duration delay)$
         +addHoverEdge(Region card)$
         +playEntrance(Node node)$
         +addHoverPop(Button button)$
@@ -334,7 +339,7 @@ classDiagram
     }
     class Backdrop {
         <<utility>>
-        +build()$ Pane
+        +build(boolean withArt)$ Pane
     }
 
     class User {
@@ -485,6 +490,7 @@ classDiagram
     FredClient ..> ApiKeyStore : checks format
     StockApp ..> ResultsScreen : creates
     StockApp ..> BootScreen : shows first
+    BootScreen ..> IntroFilm : plays
     ResultsScreen ..> ResultsData
     StockApp *-- HistoryCache
     StockApp *-- Market
@@ -500,7 +506,6 @@ classDiagram
     StockApp ..> AppIcon : window icon
     Styles ..> AppIcon : wordmark
     VisitStore ..> Visit : saves and loads
-    FormScreen ..> StarField
     FormScreen ..> ProfileGuide
     MarketStrip ..> Sparkline
     ResultsScreen ..> Sparkline
@@ -612,25 +617,25 @@ If loading fails (bad key, no internet), the task's `onFailed` shows the error o
 | Sanitization | Every URL value is encoded with `URLEncoder` before it goes into the request. The API key must also be exactly 32 lowercase letters and digits (FRED's format), so nothing else can reach the URL. | `FredClient.buildUrl`, `ApiKeyStore.isValidFormat` |
 | Untrusted data | The XML parser refuses DOCTYPEs, which blocks XXE attacks (a response trying to read local files). A value that isn't a number, or a date that isn't a real date, stops the load instead of being guessed. | `FredClient.parseValues` |
 | Input validation | The budget field only lets digits and one decimal point be typed (up to 2 decimals). The form also rejects empty, `NaN` and `Infinity` values, and every constructor rejects out-of-range values with `IllegalArgumentException`. | `FormScreen`, `User`, `Stock`, `FredClient` |
-| Exception handling | Only specific exceptions are caught, and each one is either shown to the user in plain words or rethrown with its cause. Nothing is silently swallowed. | `FredClient`, `FormScreen`, `StockApp`, `Chime` |
+| Exception handling | Only specific exceptions are caught, and each one is either shown to the user in plain words or rethrown with its cause. Nothing is silently swallowed. | `FredClient`, `FormScreen`, `StockApp`, `IntroFilm` |
 | Stored data | Only the API key (if the user asks) and the last visit are saved on the computer: the name, profile and top pick with its price, so the start screen can say "Welcome back", and only while "Remember me on this computer" is ticked (it starts unticked) (unticking it deletes the visit). "Not you?" deletes the visit but not the API key; if deleting fails, the form says so. Loaded values are checked (series id format, name lengths, no future dates). Only error types are logged, never the name. Both live in the current user's Java preferences and never leave the computer. A tampered key or visit is ignored, so the key screen opens again. No budget or name is stored or sent anywhere except the FRED request, which contains only series ids and dates. | `StockApp` |
 | No back doors | No hidden accounts, debug switches, shell commands or extra endpoints. The `password` field in `User` is a placeholder for a future sign-in; the form passes an empty one and it is never stored or sent. | `User` |
 | Threading | FRED data loads on a background `Task`; the screens only update on the JavaFX thread. The cache shared between the two uses a `ConcurrentHashMap`. | `StockApp`, `HistoryCache` |
-| Memory vs. speed | `HistoryCache` keeps each series after the first load, so charts never call FRED twice. The 3D chart's timer stops when nothing moves or the chart is off-screen. | `HistoryCache`, `LightRibbons` |
+| Memory vs. speed | `HistoryCache` keeps each series after the first load, so charts never call FRED twice. The light ribbon's timer stops when nothing moves or the ribbon is off-screen, and the startup film keeps only the next few frames in memory and drops each one once shown. | `HistoryCache`, `LightRibbons`, `IntroFilm` |
 
-**QA:** `test/ModelTest.java` runs 124 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, what a past investment became, the market mood bands, yearly returns, savings after inflation, the copied summary, recession dates, lining up ten years of indexes, the dated-series cache, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
+**QA:** `test/ModelTest.java` runs 136 checks with a fake data source (no internet): the math, both strategies, ranking, left-out reasons, the "Why this pick?" rule and score math, the savings comparison, chart periods, what a past investment became, the market mood bands, yearly returns, savings after inflation, the copied summary, recession dates, lining up ten years of indexes, the dated-series cache, the risk quiz, the saved visit, worst case and inflation math, the API key store, the chime's audio and input rejection (including NaN and infinite values, and names with emoji or symbols). Each change is compiled with `-Xlint:all` (no warnings) and the tests are run before committing.
 
 ## Window sizes
 
-Both screens stretch to fill the window, from the 860×640 minimum up to full screen (F11). The 3D chart scales with its area's height, the background blobs and stars keep their places relative to the window, and the results page caps its width at 1280 px so lines stay easy to read, with the chart growing into any spare height.
+Both screens stretch to fill the window, from the 860×640 minimum up to full screen (F11). The light ribbon scales with its area's height, the background's top light and dimmed corners scale with the window, and the results page caps its width at 1280 px so lines stay easy to read, with the chart growing into any spare height.
 
 Glassfolio is a desktop JavaFX app. It runs on Windows, macOS and Linux, not on phones.
 
 ## Themes
 
-The light theme is pink-violet glass with a violet accent; the dark theme is deep teal and navy with a lime accent. Type is Poppins throughout: Regular for body text, Medium for big numbers, SemiBold for headings, labels and buttons. The tinted boxes use four theme colors, `-tint-1`, `-tint-2`, `-glow` and `-edge`, so each theme has its own tint.
+The light theme is warm ivory with a bronze accent; the dark theme is near-black with a champagne-gold accent. Each has one accent color only, and the start chart is drawn in one warm tone. Type is Poppins throughout: Regular for body text, Medium for big numbers, SemiBold for headings, labels and buttons. The tinted boxes use four theme colors, `-tint-1`, `-tint-2`, `-glow` and `-edge`, so each theme has its own tint.
 
-Every style refers to named colors (`-text`, `-accent`, `-surface` and so on). `Theme` defines them once for light and once for dark, so switching only swaps one small stylesheet. The start screen's light ribbon is drawn on a canvas, which can't use CSS, so `Theme` also holds its two colors and whether its light adds up into a glow. The app starts in the dark theme, the night sky; the switch changes it for that session.
+Every style refers to named colors (`-text`, `-accent`, `-surface` and so on). `Theme` defines them once for light and once for dark, so switching only swaps one small stylesheet. The start screen's light ribbon is drawn on a canvas, which can't use CSS, so `Theme` also holds its two colors and whether its light adds up into a glow. The app starts in the dark theme; the switch changes it for that session.
 
 | Light | Dark |
 |---|---|
@@ -639,12 +644,12 @@ Every style refers to named colors (`-text`, `-accent`, `-surface` and so on). `
 
 ## Storyboard
 
-Screenshots use made-up sample data, not live FRED numbers, and the dark theme.
+Screenshots use live FRED data from December 2026. The storyboard is in the dark theme; the theme table above shows both.
 
 | Step | Screen |
 |---|---|
 | 0. A short startup animation; a click or key skips it. | (animation, no screenshot) |
-| 1. A ribbon of flowing light lines opens out across the night sky while the user fills in the form. Once data loads, the ribbon bends into the shape of the S&P 500's last 12 months. A market strip with the latest FRED values and a profile guide fill the rest of the screen. | ![Form](storyboard/1-form.png) |
+| 1. After the startup film, a ribbon of flowing light lines opens out across the dark stage while the user fills in the form. Once data loads, the ribbon bends into the shape of the S&P 500's last 12 months. A market strip with the latest FRED values and a profile guide fill the rest of the screen. | ![Form](storyboard/1-form.png) |
 | 2. Glassfolio loads FRED data and ranks the indexes. The best pick is highlighted, left-out indexes say why, and one click shows the other profile. | ![Results](storyboard/2-results.png) |
 | 3. If no index fits the profile, the app says so and still shows the chart. | ![No match](storyboard/3-no-match.png) |
-| 4. If the data can't load (for example a bad API key), the form shows why. | ![Error](storyboard/4-error.png) |
+| 4. If the data can't load (for example no internet), the form says what went wrong and what to try. | ![Error](storyboard/4-error.png) |

@@ -23,7 +23,7 @@ A Java desktop app that suggests a U.S. market index (S&P 500, NASDAQ Composite 
 - Copy summary puts the results on your clipboard as plain text.
 - Not sure which profile fits? A 3-question risk quiz suggests one.
 - "Remember me" (off by default) welcomes you back with your last name, budget and profile.
-- A night-sky dark theme at launch and a light glass theme, switchable from either screen.
+- A short gold-bar film at start, rendered in Blender, then a near-black theme with one champagne-gold accent, or a warm light theme, switchable from either screen.
 - Opens full screen; press F11 or Esc to switch to a window. Small windows get a simpler layout so nothing overlaps.
 
 ## Requirements
@@ -64,6 +64,8 @@ java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls --en
 Build it once (after the `javac` line above):
 ```powershell
 Copy-Item -Recurse src\fonts out\classes\fonts -Force
+Copy-Item -Recurse src\intro out\classes\intro -Force
+Copy-Item -Recurse src\backdrop out\classes\backdrop -Force
 jar --create --file out\glassfolio.jar --main-class glassfolio.Main -C out\classes .
 ```
 Run it (JavaFX isn't inside the JAR, so point to the SDK):
@@ -76,7 +78,7 @@ java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls --en
 `test/ModelTest.java` checks the math, strategies, ranking and input validation with fake data (no internet needed). It needs the JavaFX SDK on the module path, because a few checks use GUI helpers:
 ```powershell
 javac -d out\test --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls -sourcepath src test\ModelTest.java
-java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls -cp out\test ModelTest
+java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls --enable-native-access=javafx.graphics -cp out\test ModelTest
 ```
 
 ## Project layout
@@ -84,11 +86,13 @@ java --module-path "<path to javafx-sdk>\lib" --add-modules javafx.controls -cp 
 | Package | What it holds | Classes |
 |---|---|---|
 | `glassfolio` | Starts the app | `Main` |
-| `glassfolio.gui` | Screens and look | `StockApp`, `BootScreen`, `FormScreen`, `AppIcon`, `RiskQuizPanel`, `StarField`, `KeyScreen`, `LightRibbons`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `WhatIfCard`, `MoodGauge`, `YearBarsCard`, `CashCard`, `AboutDialog`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline`, `Chime` |
+| `glassfolio.gui` | Screens and look | `StockApp`, `BootScreen`, `IntroFilm`, `FormScreen`, `AppIcon`, `RiskQuizPanel`, `KeyScreen`, `LightRibbons`, `MarketStrip`, `ProfileGuide`, `ResultsScreen`, `ResultsData`, `IndexChart`, `ShadedLineChart`, `WhatIfCard`, `MoodGauge`, `YearBarsCard`, `CashCard`, `AboutDialog`, `ChartReadout`, `GlassTheme`, `Theme`, `Styles`, `Motion`, `Backdrop`, `Sparkline` |
 | `glassfolio.model` | Rules and market objects | `Strategy`, `Stability`, `Growth`, `Suggestion`, `User`, `Market`, `MarketConditions`, `Stock`, `EconomySnapshot`, `Period`, `LongHistory`, `Recession`, `PastInvestment`, `MarketMood`, `YearlyReturns`, `PickSummary`, `RiskQuiz` |
 | `glassfolio.data` | Loading data from FRED | `MarketDataSource`, `FredClient`, `HistoryCache`, `ApiKeyStore`, `VisitStore` |
 
 The model never imports the GUI, so the rules don't depend on the screens.
+
+The startup film is 96 frames in `src/intro`, rendered in Blender from `art/intro.py` and shown by the app at 24 a second. If the frames are missing, the boot screen draws the same three bars in JavaFX. The backgrounds in `src/backdrop` come from the same renders: `dark.jpg` and `light.jpg` are the film's last frame (dark and light theme) blurred with ffmpeg `gblur=sigma=18`, and `floor-dark.png` / `floor-light.png` are rendered by `art/floor.py` (see its header) and turned transparent with ffmpeg. The app runs without any of them; it then shows the plain background.
 
 Class diagram, sequence diagram, storyboard and [security and QA](docs/design.md#security-and-qa): [docs/design.md](docs/design.md). User-facing changes: [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
