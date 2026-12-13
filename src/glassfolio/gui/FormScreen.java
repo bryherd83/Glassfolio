@@ -62,6 +62,7 @@ public final class FormScreen {
     private static final double SPINNER_SIZE = 16; // sits inside the button, beside its text
     private static final String SUGGEST_TEXT = "Get suggestions";
     private static final String LOADING_TEXT = "Loading market data";
+    private static final double STATUS_LINE_HEIGHT = 18; // one line of the error text under the button
     private static final String SPINNER_ON_ACCENT = "-fx-progress-color: -accent-text;";
     private static final Insets CAPTION_PADDING = new Insets(0, 22, 0, 22); // lines the text up with the strip's own
     private static final Insets GAUGE_MARGIN = new Insets(18, 18, 0, 0);
@@ -173,8 +174,8 @@ public final class FormScreen {
         spinner.setMaxSize(SPINNER_SIZE, SPINNER_SIZE);
         spinner.setStyle(SPINNER_ON_ACCENT);
         statusLabel.setWrapText(true);
-        statusLabel.setMinHeight(Region.USE_PREF_SIZE);
-        statusLabel.managedProperty().bind(statusLabel.textProperty().isNotEmpty()); // no empty gap under the button
+        // one line is always kept for it, so an error never pushes the form up
+        statusLabel.setMinHeight(STATUS_LINE_HEIGHT); // a longer error still wraps to its full height
 
         chart = new LightRibbons(theme.get());
         theme.addListener((obs, oldTheme, newTheme) -> chart.setTheme(newTheme)); // this screen lives as long as the app

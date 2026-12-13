@@ -85,6 +85,7 @@ What changed for people using Glassfolio. Developer details are in the commit hi
 - Results: each pick's numbers sit in one plain row instead of four small boxes. Theme, Copy summary and Exit are round icon buttons (point at one to see its name).
 
 ### Fixed
+- The start form no longer jumps up when an error appears under the button.
 - The startup film can no longer freeze on a missing or broken frame: it checks every frame first and falls back to the drawn bars.
 - The scroll build-in for the results finished before the page was even shown, so it was never seen.
 - Changing screens twice quickly, or opening About while a screen was still opening, could leave the old screen behind. The start picture also resumes after you come back to it.
