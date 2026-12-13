@@ -2,7 +2,7 @@ package glassfolio.model;
 
 /**
  * How nervous the stock market is, read from the VIX: the market's own
- * estimate of how much the S&P 500 will swing over the next month, as a
+ * estimate of how much the S&amp;P 500 will swing over the next month, as a
  * yearly percent. The bands are chosen here around the VIX's long-run average
  * of about 19-20: under 20 calm, 30 and up jumpy. It describes today; it is
  * not a forecast of prices.

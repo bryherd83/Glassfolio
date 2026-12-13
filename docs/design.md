@@ -541,6 +541,7 @@ classDiagram
 | Strategy | `Strategy`, `Stability`, `Growth` | Each risk profile scores indexes its own way; callers only use `score()` and `explain()`. |
 | Decorator | `HistoryCache` | Same `MarketDataSource` interface as `FredClient`, adds remembering each series for the charts. |
 | Builder | `FredClient.buildUrl` (`StringBuilder`) | Builds the request URL step by step. |
+| Facade | `IntroFilm` | `BootScreen` only calls play and stop; the frames, the clock and the background image loading stay hidden behind them. |
 | Factory method | `Stock.fromPrices` | Builds a `Stock` from raw prices so callers don't do the math. |
 | Parameter object | `ResultsData` | Groups what the results screen shows, so its constructor stays short. |
 | One Scene, swapped roots (deliberate exception to "each screen is its own scene") | `StockApp`, `GlassTheme.buildScene` | Each screen still builds its own root, but they share one Scene so full screen and the theme stay on when switching. |

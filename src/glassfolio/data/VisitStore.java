@@ -20,7 +20,7 @@ public class VisitStore {
      * @param name      the name the user typed
      * @param profile   the risk profile they used (User.STABILITY_PROFILE or User.GROWTH_PROFILE)
      * @param ticker    the top pick's series id, for example "SP500"
-     * @param pickName  the top pick's display name, for example "S&P 500"
+     * @param pickName  the top pick's display name, for example "S&amp;P 500"
      * @param price     the top pick's price that day
      * @param date      the day of the visit
      */

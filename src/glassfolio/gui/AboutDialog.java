@@ -34,7 +34,7 @@ final class AboutDialog {
     private static final double LOGO_SCALE = 1.6; // the mark is sized for the 22px wordmark; this title is twice as tall
     private static final Insets CARD_PADDING = new Insets(36, 40, 32, 40);
     private static final Insets TILE_PADDING = new Insets(16, 18, 16, 18);
-    /** The three indexes Glassfolio compares: the S&P 500, the NASDAQ and the Dow. */
+    /** The three indexes Glassfolio compares: the S&amp;P 500, the NASDAQ and the Dow. */
     private static final int INDEXES_COMPARED = 3;
     /** FRED series the app reads: 3 indexes, interest rate, inflation, jobs, Treasury bills, the VIX, recessions (see FredClient). */
     private static final int FRED_SERIES = 9;

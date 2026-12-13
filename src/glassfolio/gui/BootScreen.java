@@ -241,7 +241,11 @@ public final class BootScreen {
         sequence.play();
     }
 
-    /** The wordmark fading in as it lifts into place. */
+    /**
+     * Builds the wordmark fading in as it lifts into place.
+     *
+     * @return the animation, not started yet
+     */
     private ParallelTransition wordmarkIn() {
         FadeTransition showWord = new FadeTransition(WORDMARK_FADE, wordmark);
         showWord.setToValue(1);

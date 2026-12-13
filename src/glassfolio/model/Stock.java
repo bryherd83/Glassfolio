@@ -3,7 +3,7 @@ package glassfolio.model;
 import java.util.List;
 
 /**
- * A market index (like the S&P 500) with stats calculated from its price history.
+ * A market index (like the S&amp;P 500) with stats calculated from its price history.
  * The class keeps the name Stock to match the class diagram.
  */
 public class Stock {
@@ -24,7 +24,7 @@ public class Stock {
      * is just the price and the biggest drop is 0; the tests use this.
      *
      * @param ticker        the series id, for example "SP500"
-     * @param name          the display name, for example "S&P 500"
+     * @param name          the display name, for example "S&amp;P 500"
      * @param price         the latest price, above 0
      * @param oneYearReturn the change over the last year, 0.12 means +12%
      * @param volatility    the yearly volatility, 0 or more
@@ -38,7 +38,7 @@ public class Stock {
      * Creates a Stock with its year range and biggest drop as well.
      *
      * @param ticker        the series id, for example "SP500"
-     * @param name          the display name, for example "S&P 500"
+     * @param name          the display name, for example "S&amp;P 500"
      * @param price         the latest price, above 0
      * @param oneYearReturn the change over the last year, 0.12 means +12%
      * @param volatility    the yearly volatility, 0 or more
@@ -149,7 +149,7 @@ public class Stock {
     public String getTicker(){
         return ticker;
     }
-    /** @return the display name, for example "S&P 500" */
+    /** @return the display name, for example "S&amp;P 500" */
     public String getName(){
         return name;
     }

@@ -33,6 +33,10 @@ import javafx.stage.Stage;
  * loads FRED data on a background thread so the window never freezes.
  */
 public class StockApp extends Application {
+
+    /** Creates the app. JavaFX calls this once, before {@link #start}. */
+    public StockApp() {
+    }
     private static final String KEY_TEST_SERIES = "SP500";
     private static final int KEY_TEST_DAYS = 14;
     private static final String KEY_TEST_UNITS = "lin";

@@ -16,7 +16,7 @@ public class Market {
      * One index the app can suggest.
      *
      * @param seriesId the data source's id for the index, for example "SP500"
-     * @param name     the name shown to the user, for example "S&P 500"
+     * @param name     the name shown to the user, for example "S&amp;P 500"
      */
     private record IndexInfo(String seriesId, String name) { }
 

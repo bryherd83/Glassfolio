@@ -9,6 +9,10 @@ import javafx.application.Application;
  */
 public class Main {
 
+    /** Not used: this class only holds the entry point. */
+    private Main() {
+    }
+
     /**
      * Opens the JavaFX window.
      *

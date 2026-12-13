@@ -20,12 +20,15 @@ import java.util.Objects;
  * @param history      where the chart and trend lines read each index's past year
  * @param economy      the current economy numbers, or null to leave that strip out
  * @param budget       the user's budget in dollars, for the savings comparison
- * @throws NullPointerException     if anything but economy is null
- * @throws IllegalArgumentException if budget is not positive
  */
 public record ResultsData(String strategyName, String rule, String scoreLabel, List<Suggestion> picks, List<Suggestion> missed,
                           List<Stock> indexes, HistoryCache history, EconomySnapshot economy, double budget) {
-    /** Checks the inputs and keeps unchangeable copies of the lists. */
+    /**
+     * Checks the inputs and keeps unchangeable copies of the lists.
+     *
+     * @throws NullPointerException     if anything but economy is null
+     * @throws IllegalArgumentException if budget is not positive
+     */
     public ResultsData {
         if (!(budget > 0) || !Double.isFinite(budget)) {
             throw new IllegalArgumentException("Budget must be positive");
