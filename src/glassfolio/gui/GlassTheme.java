@@ -1,13 +1,19 @@
 package glassfolio.gui;
 
+import java.util.ArrayList;
+import java.util.List;
+import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.beans.property.DoubleProperty;
 import javafx.beans.property.ObjectProperty;
+import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.beans.value.WeakChangeListener;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
@@ -16,6 +22,8 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
 import javafx.scene.transform.Transform;
 import javafx.stage.Stage;
 import javafx.util.Duration;
@@ -36,9 +44,25 @@ public final class GlassTheme {
     private static final Duration WIPE_TIME = Duration.millis(750);
     /** Scene property holding the running wipe's finish step, so a new swap or a layer can settle it first. */
     private static final String WIPE_KEY = "screenWipe";
+    /** Scene property naming how the next swap plays, when it isn't the lens opening. */
+    private static final String SWAP_KEY = "nextSwap";
+    // long and soft, like a camera pulling focus from the film's sharp bars to the blurred backdrop
+    private static final Duration DISSOLVE_TIME = Duration.millis(1100);
+    private static final Duration FADE_OUT_TIME = Duration.millis(320); // the old screen sinks into the page color
+    private static final Duration FADE_IN_TIME = Duration.millis(520);  // then the new one rises out of it
+    private static final String PAGE_COLOR_STYLE = "-fx-background-color: -bg;"; // black in the dark theme, ivory in the light
     private static final String LIGHT_TO_DARK = "Switch to dark theme";
     private static final String DARK_TO_LIGHT = "Switch to light theme";
 
+    /** The ways a screen swap can play besides the lens opening. */
+    private enum Swap {
+        /** The old screen melts away over the new one. */
+        DISSOLVE,
+        /** The old screen fades to the page color, then the new one fades in, like a cut in a film. */
+        THROUGH_PAGE
+    }
+
+    /** Not used: this class only holds static helpers. */
     private GlassTheme() {
     }
 
@@ -62,7 +86,18 @@ public final class GlassTheme {
      * @return the root to swap into the Scene
      */
     public static Region buildRoot(Region content) {
-        StackPane root = new StackPane(Backdrop.build(), content);
+        return buildRoot(content, true);
+    }
+
+    /**
+     * Puts a screen's content over the backdrop, with or without the rendered picture.
+     *
+     * @param content the screen's layout
+     * @param withArt whether the backdrop shows the rendered picture
+     * @return the root to swap into the Scene
+     */
+    static Region buildRoot(Region content, boolean withArt) {
+        StackPane root = new StackPane(Backdrop.build(withArt), content);
         root.setStyle(Styles.BACKGROUND);
         return root;
     }
@@ -85,9 +120,11 @@ public final class GlassTheme {
 
     /**
      * Swaps a new screen in with a circular reveal: the new screen opens out of
-     * the middle over a still of the old one, like a lens opening. The very first
-     * screen, or a window not laid out yet, swaps in at once. Everything uses the
-     * same Scene, because replacing the Scene ends full screen.
+     * the middle over a still of the old one, like a lens opening. After
+     * {@link #dissolveNextScreen} the still fades out over the new screen instead;
+     * after {@link #fadeThroughNextScreen} the old screen fades to the page color and the new
+     * one fades in out of it. The very first screen, or a window not laid out yet, swaps in at
+     * once. Everything uses the same Scene, because replacing the Scene ends full screen.
      *
      * @param stage the app's window
      * @param next  the new screen's root, from {@link #buildRoot}
@@ -95,31 +132,51 @@ public final class GlassTheme {
     public static void showScreen(Stage stage, Region next) {
         Scene scene = stage.getScene();
         finishWipe(scene);
+        Object swap = scene.getProperties().remove(SWAP_KEY); // cleared even when the swap is instant
         Parent old = scene.getRoot();
         double width = scene.getWidth();
         double height = scene.getHeight();
-        if (old == next || old.getChildrenUnmodifiable().isEmpty() || width <= 0 || height <= 0) {
+        if (old == next || old.getChildrenUnmodifiable().isEmpty() || width <= 0 || height <= 0
+                || !(next instanceof StackPane screen)) { // a StackPane sizes the page cover to the window
             scene.setRoot(next);
             return;
         }
-        // the still is taken at the screen's real pixel density, so it doesn't look soft while the lens opens
+        // the still is taken at the screen's real pixel density, so it doesn't look soft while it goes
         SnapshotParameters sharp = new SnapshotParameters();
         sharp.setTransform(Transform.scale(stage.getOutputScaleX(), stage.getOutputScaleY()));
         ImageView still = new ImageView(old.snapshot(sharp, null));
-        still.setFitWidth(width);
-        still.setFitHeight(height);
+        still.fitWidthProperty().bind(scene.widthProperty()); // follows the window if it is resized mid-swap
+        still.fitHeightProperty().bind(scene.heightProperty());
         still.setManaged(false);
-        Circle lens = new Circle(width / 2, height / 2, 0);
-        next.setClip(lens);
-        StackPane during = new StackPane(still, next);
-        scene.setRoot(during);
-        Timeline open = new Timeline(new KeyFrame(WIPE_TIME,
-                new KeyValue(lens.radiusProperty(), Math.hypot(width, height) / 2, Motion.EASE_OUT)));
+        // The new screen is the root from the start and the still lies on top of it, so no screen is ever
+        // moved between parents: a node taken out of the scene and put back is restyled without the theme's
+        // colors for a moment, and JavaFX logs a warning for each one.
+        List<Node> covers = new ArrayList<>(List.of(still));
+        Timeline open;
+        if (swap == Swap.DISSOLVE) {
+            open = new Timeline(new KeyFrame(DISSOLVE_TIME, new KeyValue(still.opacityProperty(), 0, Interpolator.EASE_BOTH)));
+        } else if (swap == Swap.THROUGH_PAGE) {
+            Region page = new Region();
+            page.setStyle(PAGE_COLOR_STYLE);
+            page.setOpacity(0);
+            covers.add(page);
+            open = new Timeline(
+                    new KeyFrame(FADE_OUT_TIME, new KeyValue(page.opacityProperty(), 1, Interpolator.EASE_IN)),
+                    new KeyFrame(FADE_OUT_TIME, e -> still.setVisible(false)), // the page color now hides the swap
+                    new KeyFrame(FADE_OUT_TIME.add(FADE_IN_TIME), new KeyValue(page.opacityProperty(), 0, Interpolator.EASE_OUT)));
+        } else { // the lens: a hole in the still grows from the middle until the new screen shows everywhere
+            DoubleProperty radius = new SimpleDoubleProperty();
+            radius.addListener((obs, oldRadius, now) -> still.setClip(Shape.subtract(new Rectangle(width, height),
+                    new Circle(width / 2, height / 2, now.doubleValue()))));
+            open = new Timeline(new KeyFrame(WIPE_TIME,
+                    new KeyValue(radius, Math.hypot(width, height) / 2, Motion.EASE_OUT)));
+        }
+        covers.forEach(cover -> cover.setMouseTransparent(true)); // the new screen takes clicks at once
+        screen.getChildren().addAll(covers);
+        scene.setRoot(next);
         Runnable finish = () -> {
             scene.getProperties().remove(WIPE_KEY);
-            next.setClip(null);
-            during.getChildren().clear(); // frees the new screen to become the root
-            scene.setRoot(next);
+            screen.getChildren().removeAll(covers);
         };
         scene.getProperties().put(WIPE_KEY, (Runnable) () -> {
             open.stop();
@@ -127,6 +184,28 @@ public final class GlassTheme {
         });
         open.setOnFinished(e -> finish.run());
         open.play();
+    }
+
+    /**
+     * Makes the next screen swap in this Scene a slow dissolve instead of the lens
+     * opening. The startup screen asks for it, so its film's last frame melts into
+     * the same picture, out of focus, behind the first screen.
+     *
+     * @param scene the app's scene
+     */
+    static void dissolveNextScreen(Scene scene) {
+        scene.getProperties().put(SWAP_KEY, Swap.DISSOLVE);
+    }
+
+    /**
+     * Makes the next screen swap in this Scene a cut through the page color: the
+     * old screen fades out, then the new one fades in. The results use it, so they
+     * arrive like the next shot of a film.
+     *
+     * @param scene the app's scene
+     */
+    static void fadeThroughNextScreen(Scene scene) {
+        scene.getProperties().put(SWAP_KEY, Swap.THROUGH_PAGE);
     }
 
     /**

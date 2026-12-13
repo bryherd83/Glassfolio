@@ -55,6 +55,7 @@ final class AboutDialog {
     private static final String RULE_STYLE = "-fx-background-color: -surface-border;";
     private static final String DIM_STYLE = "-fx-background-color: rgba(5, 6, 11, 0.55);";
 
+    /** Not used: this class only holds static helpers. */
     private AboutDialog() {
     }
 
@@ -65,7 +66,7 @@ final class AboutDialog {
      * @throws IllegalStateException if the scene's root can't hold a layer on top
      */
     static void show(Scene scene) {
-        GlassTheme.finishWipe(scene); // mid-wipe the root is a temporary stack that is about to be cleared
+        GlassTheme.finishWipe(scene); // so the old screen's still is gone before the box opens
         if (!(scene.getRoot() instanceof StackPane screen)) {
             throw new IllegalStateException("The About box needs a screen built by GlassTheme.buildRoot");
         }
