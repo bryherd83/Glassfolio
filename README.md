@@ -6,6 +6,10 @@ A Java desktop app that suggests a U.S. market index (S&P 500, NASDAQ Composite 
 
 *Results screen with real FRED data.*
 
+## Website
+
+The project page shows the screens in both themes and how to run the app: https://bryherd83.github.io/Glassfolio/
+
 ## What it does
 
 - **Stability** profile: picks the index whose price moved the least over the last year (lowest volatility).
